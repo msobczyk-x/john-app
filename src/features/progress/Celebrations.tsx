@@ -22,7 +22,7 @@ const TOAST_MS = 3200;
  * achievement once (a toast), based on what the store says was already seen.
  */
 export function Celebrations() {
-  const { colors } = useTheme();
+  const { colors, dark } = useTheme();
   const insets = useSafeAreaInsets();
   const progress = useProgress();
   const seenLevel = useAppStore((s) => s.seenLevel);
@@ -55,7 +55,8 @@ export function Celebrations() {
       <Modal visible={levelUp} transparent animationType="fade" statusBarTranslucent>
         <View style={styles.scrim}>
           <Animated.View entering={appear()}>
-            <Card style={styles.levelCard}>
+            {/* On a dark UI the card needs the raised surface to lift off the scrim. */}
+            <Card style={[styles.levelCard, dark && { backgroundColor: colors.raised }]}>
               <XPRing ratio={1} size={128} stroke={8}>
                 <AppText variant="display">{level}</AppText>
               </XPRing>
