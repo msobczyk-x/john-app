@@ -36,7 +36,8 @@
           "imageWidth": 76
         }
       ],
-      "expo-screen-time"
+      "expo-screen-time",
+      "expo-sqlite"
     ],
     "experiments": {
       "typedRoutes": true,

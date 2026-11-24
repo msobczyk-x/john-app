@@ -1,4 +1,5 @@
 allowBuilds:
+  '@parcel/watcher': false
   lefthook: true
 # React Native / Metro and several native modules still expect a flat node_modules.
 nodeLinker: hoisted
