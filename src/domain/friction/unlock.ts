@@ -34,3 +34,23 @@ export function frictionCopy(mode: FrictionMode): { title: string; subtitle: str
       };
   }
 }
+
+export type UnlockFilter = {
+  kind: 'unlock' | 'hard-pass';
+  since: number;
+  groupId?: string;
+  mode?: FrictionMode;
+};
+
+export function countUnlocks(
+  unlocks: { groupId: string; mode: FrictionMode; kind: string; timestamp: number }[],
+  f: UnlockFilter,
+): number {
+  return unlocks.filter(
+    (u) =>
+      u.kind === f.kind &&
+      u.timestamp >= f.since &&
+      (f.groupId === undefined || u.groupId === f.groupId) &&
+      (f.mode === undefined || u.mode === f.mode),
+  ).length;
+}

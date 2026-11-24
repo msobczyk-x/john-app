@@ -2,7 +2,8 @@ import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef } from 'react';
 import { AppState } from 'react-native';
 
-import { interactionsSince, markInteractionHandled } from '@/data/events';
+import { backend } from '@/backend';
+import { invalidateHistory } from '@/backend/queries';
 import { pendingUnlockRequest, UNLOCK_REQUEST_MAX_AGE_MS } from '@/domain/friction/requests';
 import { baselineDaysLeft } from '@/domain/usage/usage';
 import { useAppStore } from '@/stores/app-store';
@@ -45,11 +46,13 @@ export function useNativeSync(enabled: boolean) {
     } catch (error) {
       console.warn('Native event import failed', error);
     }
-    useRuntimeStore.getState().bumpEvents();
+    useRuntimeStore.getState().tick();
+    await invalidateHistory();
     const now = Date.now();
-    const request = pendingUnlockRequest(interactionsSince(now - UNLOCK_REQUEST_MAX_AGE_MS), now);
+    const presses = await backend().shieldPresses.list({ since: now - UNLOCK_REQUEST_MAX_AGE_MS });
+    const request = pendingUnlockRequest(presses, now);
     if (request) {
-      markInteractionHandled(request.pressId);
+      await backend().shieldPresses.markHandled(request.pressId);
       router.push({ pathname: '/unlock/[groupId]', params: { groupId: request.groupId } });
     }
   }, [router]);

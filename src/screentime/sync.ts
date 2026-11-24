@@ -1,11 +1,7 @@
 import ExpoScreenTime, { isScreenTimeError, type ShieldConfig } from 'expo-screen-time';
 
-import {
-  insertMonitorEvents,
-  insertShieldInteractions,
-  type StoredInteraction,
-  upsertEnforcementGaps,
-} from '@/data/events';
+import { backend } from '@/backend';
+import type { ShieldPress } from '@/domain/friction/requests';
 import {
   buildLimitConfig,
   buildScheduleConfig,
@@ -96,13 +92,14 @@ export async function syncMonitoring(
  * Pull everything the native side recorded while the app was closed into
  * SQLite. Returns the shield presses that are new since the last import.
  */
-export async function importNativeEvents(): Promise<StoredInteraction[]> {
+export async function importNativeEvents(): Promise<ShieldPress[]> {
+  const b = backend();
   const events = await ExpoScreenTime.getMonitorEvents();
-  insertMonitorEvents(events);
+  await b.monitorEvents.insert(events);
   if (events.length) await ExpoScreenTime.clearMonitorEvents();
   // Android only: the user can stop the engine; iOS blocking is enforced by the OS.
   if (ExpoScreenTime.getCapabilities().blocking === 'friction') {
-    upsertEnforcementGaps(await ExpoScreenTime.getEnforcementGaps());
+    await b.enforcementGaps.upsert(await ExpoScreenTime.getEnforcementGaps());
   }
-  return insertShieldInteractions(ExpoScreenTime.drainShieldInteractions());
+  return b.shieldPresses.insert(ExpoScreenTime.drainShieldInteractions());
 }

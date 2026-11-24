@@ -84,13 +84,7 @@ export default function Limits() {
           <Button
             variant="ghost"
             label="Seed demo history"
-            onPress={() => {
-              try {
-                seedDemoHistory();
-              } catch (e) {
-                Alert.alert('Could not seed', String(e));
-              }
-            }}
+            onPress={() => seedDemoHistory().catch((e) => Alert.alert('Could not seed', String(e)))}
           />
           <Button
             variant="ghost"

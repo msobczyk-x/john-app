@@ -4,8 +4,10 @@ import { useState } from 'react';
 import { StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown, FadeOut } from 'react-native-reanimated';
 
-import { countUnlocks, recordUnlock } from '@/data/events';
+import { backend } from '@/backend';
+import { invalidateHistory, useHistoryQuery } from '@/backend/queries';
 import {
+  countUnlocks,
   frictionCopy,
   hardPassAvailable,
   intentionIsValid,
@@ -18,7 +20,6 @@ import type { AppGroup } from '@/domain/groups/types';
 import { DAY_MS, startOfDay } from '@/domain/time';
 import { useProgress } from '@/features/progress/useProgress';
 import { useAppStore } from '@/stores/app-store';
-import { useRuntimeStore } from '@/stores/runtime-store';
 import { AppText, Button, Screen } from '@/ui/components';
 import { BreathingOrb } from '@/ui/skia/BreathingOrb';
 import { Companion } from '@/ui/skia/companion';
@@ -57,15 +58,24 @@ function UnlockFlow({
   const { width } = useWindowDimensions();
   const { colors } = useTheme();
   const [now] = useState(() => Date.now());
-  const [unlocksToday] = useState(() =>
-    countUnlocks({ groupId: group.id, kind: 'unlock', since: startOfDay(now) }),
-  );
-  const [passUsed] = useState(() => countUnlocks({ kind: 'hard-pass', since: now - 7 * DAY_MS }));
-  const [mediumToday] = useState(() =>
-    countUnlocks({ kind: 'unlock', since: startOfDay(now), mode: 'medium' }),
-  );
+  const today = startOfDay(now);
+  const { history, ready } = useHistoryQuery(now - 7 * DAY_MS);
+  const unlocksToday = countUnlocks(history.unlocks, {
+    kind: 'unlock',
+    since: today,
+    groupId: group.id,
+  });
+  const passUsed = countUnlocks(history.unlocks, { kind: 'hard-pass', since: now - 7 * DAY_MS });
+  const mediumToday = countUnlocks(history.unlocks, {
+    kind: 'unlock',
+    since: today,
+    mode: 'medium',
+  });
   const xp = useProgress().xp;
   const cost = mediumUnlockCost(mediumToday);
+  // Freeze the pause length once history has loaded so it cannot change mid-breath.
+  const [breathSeconds, setBreathSeconds] = useState<number | null>(null);
+  if (ready && breathSeconds === null) setBreathSeconds(softBreathSeconds(unlocksToday));
   const [step, setStep] = useState<Step>(group.friction === 'soft' ? 'pause' : 'confirm');
   const [intention, setIntention] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -74,14 +84,14 @@ function UnlockFlow({
   const unlock = async (kind: 'unlock' | 'hard-pass') => {
     try {
       await ExpoScreenTime.temporaryUnlock(UNLOCK_BUDGET_SEC);
-      recordUnlock({
+      await backend().unlocks.insert({
         groupId: group.id,
         mode: group.friction,
         kind,
         intention: intention.trim() || undefined,
         timestamp: Date.now(),
       });
-      useRuntimeStore.getState().bumpUnlocks();
+      await invalidateHistory();
       setStep('done');
     } catch (e) {
       setError(
@@ -130,13 +140,9 @@ function UnlockFlow({
       </Animated.View>
 
       <View style={styles.stage}>
-        {step === 'pause' ? (
+        {step === 'pause' && breathSeconds !== null ? (
           <Animated.View exiting={FadeOut}>
-            <BreathingOrb
-              size={stage}
-              seconds={softBreathSeconds(unlocksToday)}
-              onDone={() => setStep('confirm')}
-            />
+            <BreathingOrb size={stage} seconds={breathSeconds} onDone={() => setStep('confirm')} />
           </Animated.View>
         ) : null}
 

@@ -1,11 +1,21 @@
+import { QueryClientProvider } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
+import { queryClient } from '@/backend/queries';
 import { useNativeSync } from '@/screentime/useNativeSync';
 import { useAppStore } from '@/stores/app-store';
 import { useTheme } from '@/ui/theme';
 
 export default function RootLayout() {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <App />
+    </QueryClientProvider>
+  );
+}
+
+function App() {
   const onboardingDone = useAppStore((s) => s.onboardingDone);
   const { colors } = useTheme();
   useNativeSync(onboardingDone);

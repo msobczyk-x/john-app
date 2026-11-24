@@ -3,6 +3,7 @@ import {
   intentionIsValid,
   SOFT_MAX_BREATH_SEC,
   softBreathSeconds,
+  countUnlocks,
 } from '../friction/unlock';
 
 describe('friction', () => {
@@ -20,5 +21,22 @@ describe('friction', () => {
   it('allows one hard pass a week', () => {
     expect(hardPassAvailable(0)).toBe(true);
     expect(hardPassAvailable(1)).toBe(false);
+  });
+});
+
+describe('countUnlocks', () => {
+  const unlocks = [
+    { groupId: 'a', mode: 'soft' as const, kind: 'unlock', timestamp: 10 },
+    { groupId: 'a', mode: 'medium' as const, kind: 'unlock', timestamp: 20 },
+    { groupId: 'b', mode: 'medium' as const, kind: 'unlock', timestamp: 30 },
+    { groupId: 'b', mode: 'hard' as const, kind: 'hard-pass', timestamp: 40 },
+  ];
+
+  it('filters by kind, time, group and mode', () => {
+    expect(countUnlocks(unlocks, { kind: 'unlock', since: 0 })).toBe(3);
+    expect(countUnlocks(unlocks, { kind: 'unlock', since: 15 })).toBe(2);
+    expect(countUnlocks(unlocks, { kind: 'unlock', since: 0, groupId: 'a' })).toBe(2);
+    expect(countUnlocks(unlocks, { kind: 'unlock', since: 0, mode: 'medium' })).toBe(2);
+    expect(countUnlocks(unlocks, { kind: 'hard-pass', since: 0 })).toBe(1);
   });
 });
