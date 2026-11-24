@@ -144,14 +144,22 @@ export default function ProgressScreen() {
               entering={FadeInDown.delay(160 + i * 30)
                 .springify()
                 .damping(16)}
-              style={[styles.badge, { backgroundColor: colors.card, opacity: unlocked ? 1 : 0.4 }]}
-              accessible
-              accessibilityLabel={`${a.title}, ${unlocked ? 'unlocked' : 'locked'}. ${a.description}`}
+              style={styles.badgeSlot}
             >
-              <AppText variant="title">{unlocked ? a.emoji : '🔒'}</AppText>
-              <AppText variant="caption" align="center" numberOfLines={2}>
-                {a.title}
-              </AppText>
+              {/* Opacity lives on an inner view: the entering animation owns the outer one. */}
+              <View
+                style={[
+                  styles.badge,
+                  { backgroundColor: colors.card, opacity: unlocked ? 1 : 0.4 },
+                ]}
+                accessible
+                accessibilityLabel={`${a.title}, ${unlocked ? 'unlocked' : 'locked'}. ${a.description}`}
+              >
+                <AppText variant="title">{unlocked ? a.emoji : '🔒'}</AppText>
+                <AppText variant="caption" align="center" numberOfLines={2}>
+                  {a.title}
+                </AppText>
+              </View>
             </Animated.View>
           );
         })}
@@ -175,8 +183,8 @@ const styles = StyleSheet.create({
   track: { height: 10, borderRadius: radius.pill, overflow: 'hidden' },
   fill: { height: '100%', borderRadius: radius.pill },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
+  badgeSlot: { width: '31.5%' },
   badge: {
-    width: '31.5%',
     aspectRatio: 1,
     borderRadius: radius.md,
     alignItems: 'center',

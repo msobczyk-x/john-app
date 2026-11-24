@@ -40,6 +40,16 @@ export function useWidgetSync() {
   );
   const key = JSON.stringify(snapshot);
 
+  // The layout ships with the JS bundle (and so with OTA updates); redraw once
+  // per launch so a new layout shows even when the data has not changed.
+  useEffect(() => {
+    try {
+      CompanionWidget.reload();
+    } catch (error) {
+      console.warn('Widget reload failed', error);
+    }
+  }, []);
+
   useEffect(() => {
     try {
       CompanionWidget.updateSnapshot(JSON.parse(key));
