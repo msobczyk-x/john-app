@@ -2,7 +2,6 @@ import type { CompanionMood } from '@/domain/companion/mood';
 
 import type { CompanionWidgetProps } from './types';
 
-const FACES: Record<CompanionMood, string> = { happy: '😊', neutral: '😐', sleepy: '😴' };
 const TITLES: Record<CompanionMood, (name: string) => string> = {
   happy: (n) => `${n} is thriving`,
   neutral: (n) => `${n} is a bit worried`,
@@ -22,7 +21,6 @@ export type SnapshotInput = {
 /** Pre-formats everything the widget shows (layouts cannot compute). */
 export function widgetSnapshot(i: SnapshotInput): CompanionWidgetProps {
   return {
-    face: FACES[i.mood],
     title: TITLES[i.mood](i.name),
     budget: budgetLine(i),
     streak: i.streak,

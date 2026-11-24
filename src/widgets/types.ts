@@ -3,8 +3,6 @@
  * compute, so the app formats every string before sending a snapshot.
  */
 export type CompanionWidgetProps = {
-  /** e.g. "😊" — the companion's face for the current mood. */
-  face: string;
   title: string;
   /** e.g. "Social · 18 min left" or "All limits kept". */
   budget: string;
@@ -13,7 +11,6 @@ export type CompanionWidgetProps = {
 };
 
 export const EMPTY_WIDGET: CompanionWidgetProps = {
-  face: '🥚',
   title: 'Open the app to hatch',
   budget: '',
   streak: 0,

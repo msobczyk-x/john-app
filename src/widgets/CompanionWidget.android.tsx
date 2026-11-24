@@ -11,25 +11,22 @@ import type { CompanionWidgetProps } from './types';
 const CompanionWidgetLayout = (props: CompanionWidgetProps, env: WidgetEnvironment) => {
   'widget';
   const dark = env.colorScheme === 'dark';
-  const muted = dark ? '#A9A8C8' : '#6B6A8F';
+  const muted = dark ? '#8A847A' : '#7B7266';
   return (
-    <Box modifiers={[fillMaxSize(), background(dark ? '#1B1A3A' : '#EEEDFF'), paddingAll(14)]}>
+    <Box modifiers={[fillMaxSize(), background(dark ? '#1C1A18' : '#FDFBF7'), paddingAll(16)]}>
       <Box contentAlignment="topStart" modifiers={[fillMaxSize()]}>
-        <Text style={{ fontSize: 34 }}>{props.face}</Text>
+        <Text style={{ fontSize: 14, fontWeight: '500' }} color={dark ? '#7FB069' : '#5E8C4A'}>
+          {`${props.streak}-day streak`}
+        </Text>
       </Box>
       <Box contentAlignment="topEnd" modifiers={[fillMaxSize()]}>
-        <Column horizontalAlignment="end">
-          <Text style={{ fontSize: 16, fontWeight: 'bold' }} color="#FF8A3D">
-            {`🔥 ${props.streak}`}
-          </Text>
-          <Text style={{ fontSize: 12 }} color={muted}>
-            {`Lv ${props.level}`}
-          </Text>
-        </Column>
+        <Text style={{ fontSize: 12 }} color={muted}>
+          {`Level ${props.level}`}
+        </Text>
       </Box>
       <Box contentAlignment="bottomStart" modifiers={[fillMaxSize()]}>
         <Column>
-          <Text style={{ fontSize: 15, fontWeight: 'bold' }} color={dark ? '#F2F1FF' : '#1E1D4A'}>
+          <Text style={{ fontSize: 15, fontWeight: '500' }} color={dark ? '#EFE9DE' : '#1F1B16'}>
             {props.title}
           </Text>
           <Text style={{ fontSize: 12 }} color={muted}>
@@ -42,7 +39,6 @@ const CompanionWidgetLayout = (props: CompanionWidgetProps, env: WidgetEnvironme
 };
 
 export default createWidget('CompanionWidget', CompanionWidgetLayout, {
-  face: '🥚',
   title: 'Open the app to hatch',
   budget: '',
   streak: 0,

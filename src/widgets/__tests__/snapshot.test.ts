@@ -16,7 +16,6 @@ const base = {
 describe('widgetSnapshot', () => {
   it('shows the tightest remaining budget', () => {
     expect(widgetSnapshot(base)).toEqual({
-      face: '😊',
       title: 'Pip is thriving',
       budget: 'Video · 5 min left',
       streak: 4,
@@ -31,7 +30,6 @@ describe('widgetSnapshot', () => {
       budgets: [{ name: 'Social', used: 30, limit: 30 }],
     });
     expect(s).toMatchObject({
-      face: '😴',
       title: 'Pip is napping',
       budget: 'Social limit reached',
     });
