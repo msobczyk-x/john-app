@@ -99,7 +99,10 @@ export async function importNativeEvents(): Promise<ShieldPress[]> {
   if (events.length) await ExpoScreenTime.clearMonitorEvents();
   // Android only: the user can stop the engine; iOS blocking is enforced by the OS.
   if (ExpoScreenTime.getCapabilities().blocking === 'friction') {
-    await b.enforcementGaps.upsert(await ExpoScreenTime.getEnforcementGaps());
+    // `otherProfiles` gaps mean only the optional accessibility detector was off while the main
+    // profile stayed enforced. Turning an opt-in feature off must not cost the user their streak.
+    const gaps = await ExpoScreenTime.getEnforcementGaps();
+    await b.enforcementGaps.upsert(gaps.filter((g) => g.scope !== 'otherProfiles'));
   }
   return b.shieldPresses.insert(ExpoScreenTime.drainShieldInteractions());
 }
