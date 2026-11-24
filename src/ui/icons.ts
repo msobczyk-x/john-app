@@ -20,7 +20,7 @@ const byId: Record<string, IconName> = {
   // achievements
   'first-good-day': icon('sun.max', 'wb_sunny'),
   baseline: icon('ruler', 'straighten'),
-  'urges-10': icon('shield.lefthalf.filled', 'shield'),
+  'urges-10': icon('shield', 'shield'),
   'urges-100': icon('building.columns', 'castle'),
   'streak-7': icon('flame', 'local_fire_department'),
   'streak-30': icon('mountain.2', 'volcano'),

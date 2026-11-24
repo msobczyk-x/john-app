@@ -172,7 +172,7 @@ function UnlockFlow({
             <AppText variant="caption" tone="secondary" style={styles.tabular}>
               Costs {cost} XP · you have {xp} XP
             </AppText>
-            <View style={styles.center}>
+            <View style={styles.holdSlot}>
               <HoldToConfirm
                 label="Hold to unlock"
                 disabled={!intentionIsValid(intention)}
@@ -185,7 +185,7 @@ function UnlockFlow({
         {step === 'confirm' && group.friction === 'hard' ? (
           <Animated.View entering={appear()} style={styles.center}>
             <View style={styles.sleeper}>
-              <Companion size={stage} mood="sleepy" health={70} />
+              <Companion size={Math.round(stage * 0.75)} mood="sleepy" health={70} />
             </View>
             <AppText variant="heading" align="center" style={styles.tabular}>
               {companionName} wakes up in {Math.floor(minutesToMidnight / 60)} h{' '}
@@ -196,7 +196,7 @@ function UnlockFlow({
             </AppText>
             {hardPassAvailable(passUsed) ? (
               <HoldToConfirm
-                label="Use weekly emergency pass"
+                label="Emergency pass"
                 durationMs={3000}
                 onConfirm={() => unlock('hard-pass')}
               />
@@ -225,6 +225,7 @@ const styles = StyleSheet.create({
   sleeper: { borderRadius: 24, overflow: 'hidden' },
   tabular: { fontVariant: ['tabular-nums'] },
   medium: { alignSelf: 'stretch', gap: space.sm },
+  holdSlot: { alignItems: 'center', marginTop: space.md },
   intention: {
     minHeight: 96,
     fontSize: 17,

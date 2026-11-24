@@ -17,7 +17,7 @@ const COPY: Partial<Record<PermissionStep['id'], { title: string; body: string }
   },
   notifications: {
     title: 'Notifications',
-    body: 'So "Unlock" on a blocked app can bring you here for a mindful pause.',
+    body: 'So “Unlock” on a blocked app can bring you here for a mindful pause.',
   },
   usageAccess: { title: 'Usage access', body: 'Lets us notice when a limited app is opened.' },
   overlay: {

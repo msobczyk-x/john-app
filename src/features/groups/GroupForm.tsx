@@ -1,7 +1,8 @@
-import { StyleSheet, Switch, TextInput, View } from 'react-native';
+import { useState } from 'react';
+import { StyleSheet, TextInput, View } from 'react-native';
 
 import { BEDTIME_PRESET, type AppGroup } from '@/domain/groups/types';
-import { AppText, PressableScale } from '@/ui/components';
+import { AppText, PressableScale, Toggle } from '@/ui/components';
 import { fieldStyle, radius, space, useTheme } from '@/ui/theme';
 
 import { AppsPickerField, isSelectionEmpty } from './AppsPickerField';
@@ -20,6 +21,12 @@ type Props = {
 export function GroupForm({ group, onChange, onSelectionEmptyChange }: Props) {
   const { colors } = useTheme();
   const bedtime = group.schedules.some((s) => s.id === BEDTIME_ID);
+  const [rowWidth, setRowWidth] = useState(0);
+  // All icons share one row; cells shrink on narrow phones instead of wrapping one onto a new line.
+  const cell = Math.max(
+    0,
+    Math.min(48, (rowWidth - space.xs * (EMOJIS.length - 1)) / EMOJIS.length),
+  );
 
   return (
     <View style={styles.form}>
@@ -32,7 +39,7 @@ export function GroupForm({ group, onChange, onSelectionEmptyChange }: Props) {
           maxLength={24}
           style={[styles.input, fieldStyle(colors), { color: colors.ink }]}
         />
-        <View style={styles.emojis}>
+        <View style={styles.emojis} onLayout={(e) => setRowWidth(e.nativeEvent.layout.width)}>
           {EMOJIS.map((emoji) => (
             <PressableScale
               key={emoji}
@@ -40,7 +47,12 @@ export function GroupForm({ group, onChange, onSelectionEmptyChange }: Props) {
               accessibilityLabel={`Icon ${emoji}`}
               accessibilityState={{ selected: group.emoji === emoji }}
               onPress={() => onChange({ ...group, emoji })}
-              style={[styles.emoji, fieldStyle(colors, group.emoji === emoji), styles.emojiRadius]}
+              style={[
+                styles.emoji,
+                { width: cell, height: cell },
+                fieldStyle(colors, group.emoji === emoji),
+                styles.emojiRadius,
+              ]}
             >
               <AppText variant="heading" style={styles.emojiGlyph}>
                 {emoji}
@@ -76,9 +88,8 @@ export function GroupForm({ group, onChange, onSelectionEmptyChange }: Props) {
             Blocked 23:00–07:00 every night
           </AppText>
         </View>
-        <Switch
+        <Toggle
           value={bedtime}
-          trackColor={{ true: colors.accent }}
           onValueChange={(on) =>
             onChange({
               ...group,
@@ -112,10 +123,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.md,
     paddingVertical: 12,
   },
-  emojis: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
+  emojis: { flexDirection: 'row', gap: space.xs },
   emoji: {
-    width: 44,
-    height: 44,
     alignItems: 'center',
     justifyContent: 'center',
   },

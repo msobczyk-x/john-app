@@ -1,7 +1,7 @@
 import { Canvas, Circle, Group, Path, rect, Skia, vec } from '@shopify/react-native-skia';
 import * as Haptics from 'expo-haptics';
 import { useMemo, useState } from 'react';
-import { Pressable, StyleSheet } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, {
   Easing,
   type SharedValue,
@@ -126,7 +126,9 @@ export function EggHatch({ size, onHatched }: Props) {
       style={{ width: size, height: size }}
     >
       <Animated.View style={[StyleSheet.absoluteFill, styles.center, companionStyle]}>
-        <Companion size={size * 0.8} mood="happy" health={100} />
+        <View style={styles.companion}>
+          <Companion size={size * 0.8} mood="happy" health={100} />
+        </View>
       </Animated.View>
 
       <Canvas style={StyleSheet.absoluteFill} pointerEvents="none">
@@ -203,4 +205,5 @@ function Particle({
 
 const styles = StyleSheet.create({
   center: { alignItems: 'center', justifyContent: 'center' },
+  companion: { borderRadius: 24, overflow: 'hidden' },
 });
