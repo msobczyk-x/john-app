@@ -4,7 +4,16 @@ const expoConfig = require('eslint-config-expo/flat');
 const prettierConfig = require('eslint-config-prettier/flat');
 
 module.exports = defineConfig([
-  globalIgnores(['dist/**', '.expo/**', 'ios/**', 'android/**', 'expo-env.d.ts']),
+  globalIgnores([
+    'dist/**',
+    '.expo/**',
+    'ios/**',
+    'android/**',
+    'expo-env.d.ts',
+    // Agent tooling (installed skills), not app code.
+    '.agents/**',
+    '.claude/**',
+  ]),
   expoConfig,
   prettierConfig,
   {

@@ -6,3 +6,6 @@ android
 pnpm-lock.yaml
 expo-env.d.ts
 assets/expo.icon
+.agents
+.claude/skills
+skills-lock.json
