@@ -30,6 +30,7 @@ export function PressableScale({
   onPressOut,
   onPress,
   disabled,
+  accessibilityState,
   ...rest
 }: Props) {
   const scale = useSharedValue(1);
@@ -39,7 +40,7 @@ export function PressableScale({
     <AnimatedPressable
       {...rest}
       disabled={disabled}
-      accessibilityState={{ disabled: !!disabled }}
+      accessibilityState={{ ...accessibilityState, disabled: !!disabled }}
       onPressIn={(e) => {
         scale.set(withSpring(pressedScale, springs.snappy));
         onPressIn?.(e);
