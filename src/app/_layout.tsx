@@ -1,13 +1,48 @@
 import { Stack } from 'expo-router';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
+import { useNativeSync } from '@/screentime/useNativeSync';
+import { useAppStore } from '@/stores/app-store';
+import { useTheme } from '@/ui/theme';
+
 export default function RootLayout() {
+  const onboardingDone = useAppStore((s) => s.onboardingDone);
+  const { colors } = useTheme();
+  useNativeSync(onboardingDone);
+
   return (
-    <GestureHandlerRootView style={{ flex: 1 }}>
-      <Stack screenOptions={{ headerLargeTitle: false }}>
-        <Stack.Screen name="index" options={{ title: 'Phase 0 spikes' }} />
-        <Stack.Screen name="spike/companion" options={{ title: 'Companion' }} />
-        <Stack.Screen name="spike/screen-time" options={{ title: 'Screen Time' }} />
+    <GestureHandlerRootView style={{ flex: 1, backgroundColor: colors.surface }}>
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          contentStyle: { backgroundColor: colors.surface },
+          headerTintColor: colors.accent,
+          headerTitleStyle: { color: colors.ink },
+          headerStyle: { backgroundColor: colors.surface },
+        }}
+      >
+        <Stack.Protected guard={!onboardingDone}>
+          <Stack.Screen name="(onboarding)" />
+        </Stack.Protected>
+        <Stack.Protected guard={onboardingDone}>
+          <Stack.Screen name="(tabs)" options={{ title: 'Home' }} />
+          <Stack.Screen
+            name="group/[id]"
+            options={{ presentation: 'modal', headerShown: true, title: 'App group' }}
+          />
+          <Stack.Screen
+            name="unlock/[groupId]"
+            options={{ presentation: 'fullScreenModal', animation: 'fade_from_bottom' }}
+          />
+          <Stack.Screen
+            name="spike/companion"
+            options={{ headerShown: true, title: 'Companion' }}
+          />
+          <Stack.Screen
+            name="spike/screen-time"
+            options={{ headerShown: true, title: 'Screen Time spike' }}
+          />
+        </Stack.Protected>
       </Stack>
     </GestureHandlerRootView>
   );
