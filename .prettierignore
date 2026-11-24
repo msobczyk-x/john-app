@@ -1,0 +1,8 @@
+node_modules
+dist
+.expo
+ios
+android
+pnpm-lock.yaml
+expo-env.d.ts
+assets/expo.icon
