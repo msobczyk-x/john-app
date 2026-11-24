@@ -16,6 +16,7 @@ import type { StyleProp, ViewStyle } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import {
   interpolateColor,
+  type SharedValue,
   useDerivedValue,
   useReducedMotion,
   useSharedValue,
@@ -26,10 +27,11 @@ import {
 import { scheduleOnRN } from 'react-native-worklets';
 
 import type { Accessory, CompanionStage } from '@/domain/gamification/companion';
-import { springs } from '@/ui/theme';
+import { springs, useTheme } from '@/ui/theme';
 
 import { Accessories } from './Accessories';
 import { Garden } from './Garden';
+import { skyFor } from './sky';
 import { type CompanionMood, moodPose } from './types';
 
 type Props = {
@@ -42,6 +44,8 @@ type Props = {
   accessories?: Accessory[];
   /** Plants in the garden around it (one per recent good day). */
   plants?: number;
+  /** Local hour 0–23; picks the dawn, day, dusk or night sky. Defaults to midday. */
+  hour?: number;
   style?: StyleProp<ViewStyle>;
 };
 
@@ -67,10 +71,13 @@ export function Companion({
   stage = 1,
   accessories = [],
   plants = 0,
+  hour = 12,
   style,
 }: Props) {
   const reduceMotion = useReducedMotion();
   const clock = useClock();
+  const { dark } = useTheme();
+  const sky = skyFor(hour, mood, dark);
 
   const smile = useSharedValue(moodPose[mood].smile);
   const eyeOpen = useSharedValue(moodPose[mood].eyeOpen);
@@ -183,12 +190,9 @@ export function Companion({
     <GestureDetector gesture={pan}>
       <Canvas style={[{ width: size, height: size }, style]}>
         <Rect x={0} y={0} width={size} height={size}>
-          <LinearGradient
-            start={vec(0, 0)}
-            end={vec(0, size)}
-            colors={mood === 'sleepy' ? ['#23263A', '#4A4560'] : ['#DCE8E4', '#F7F4EE']}
-          />
+          <LinearGradient start={vec(0, 0)} end={vec(0, size)} colors={sky.colors} />
         </Rect>
+        {sky.phase === 'night' ? <Stars size={size} /> : null}
 
         <Garden size={size} groundY={groundY} plants={plants} />
 
@@ -262,4 +266,56 @@ function blobPath(cx: number, groundY: number, w: number, h: number) {
     .quadTo(cx, groundY + h * 0.06, cx - half, groundY)
     .close()
     .detach();
+}
+
+/** Fixed star positions as fractions of the scene, kept to the upper sky. */
+const STARS = [
+  [0.14, 0.12],
+  [0.31, 0.2],
+  [0.52, 0.08],
+  [0.7, 0.17],
+  [0.86, 0.1],
+  [0.92, 0.3],
+  [0.08, 0.32],
+] as const;
+
+function Stars({ size }: { size: number }) {
+  const reduceMotion = useReducedMotion();
+  const clock = useClock();
+  return (
+    <Group>
+      {STARS.map(([x, y], i) => (
+        <Star
+          key={i}
+          index={i}
+          x={x * size}
+          y={y * size}
+          r={size * 0.006}
+          clock={clock}
+          still={reduceMotion}
+        />
+      ))}
+    </Group>
+  );
+}
+
+function Star({
+  index,
+  x,
+  y,
+  r,
+  clock,
+  still,
+}: {
+  index: number;
+  x: number;
+  y: number;
+  r: number;
+  clock: SharedValue<number>;
+  still: boolean;
+}) {
+  const opacity = useDerivedValue(() =>
+    still ? 0.7 : 0.45 + 0.35 * Math.sin(clock.get() / 900 + index * 1.7),
+  );
+  return <Circle cx={x} cy={y} r={r} color="#F7F4EE" opacity={opacity} />;
 }

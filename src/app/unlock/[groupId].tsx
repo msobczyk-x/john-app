@@ -210,7 +210,7 @@ function UnlockFlow({
 
         {step === 'done' ? (
           <Animated.View entering={appear()} style={styles.sleeper}>
-            <Companion size={stage} mood="neutral" health={90} />
+            <Companion size={stage} mood="neutral" health={90} hour={new Date(now).getHours()} />
           </Animated.View>
         ) : null}
       </View>

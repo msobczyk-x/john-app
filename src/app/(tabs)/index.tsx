@@ -81,6 +81,7 @@ export default function Today() {
             stage={progress.stage}
             accessories={progress.accessories}
             plants={progress.plants}
+            hour={new Date(now).getHours()}
           />
         </View>
         <AppText variant="body" tone="secondary" align="center">

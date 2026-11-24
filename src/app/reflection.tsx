@@ -154,6 +154,7 @@ export default function Reflection() {
           stage={progress.stage}
           accessories={progress.accessories}
           plants={progress.plants}
+          hour={new Date(now).getHours()}
         />
       </Animated.View>
       <AppText variant="title" tone="light" align="center">
