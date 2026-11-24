@@ -8,7 +8,9 @@
     "scheme": "screentimeblock",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/expo.icon"
+      "icon": "./assets/expo.icon",
+      "bundleIdentifier": "com.maciejsobczyk.screentimeblock",
+      "appleTeamId": "D3UX58G858"
     },
     "android": {
       "adaptiveIcon": {
@@ -17,7 +19,8 @@
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "com.maciejsobczyk.screentimeblock"
     },
     "web": {
       "output": "server",
@@ -32,11 +35,19 @@
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
         }
-      ]
+      ],
+      "expo-screen-time"
     ],
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "extra": {
+      "expoScreenTime": {
+        "android": {
+          "features": ["blocking", "monitoring", "usageReports", "shieldOpenApp"]
+        }
+      }
     }
   }
 }
