@@ -7,7 +7,15 @@ export function Card({ children, style }: { children: ReactNode; style?: StylePr
   const { colors, dark } = useTheme();
   return (
     <View
-      style={[styles.card, { backgroundColor: colors.card, shadowOpacity: dark ? 0 : 0.06 }, style]}
+      style={[
+        styles.card,
+        {
+          backgroundColor: colors.card,
+          borderColor: colors.hairline,
+          shadowOpacity: dark ? 0 : 0.05,
+        },
+        style,
+      ]}
     >
       {children}
     </View>
@@ -17,11 +25,11 @@ export function Card({ children, style }: { children: ReactNode; style?: StylePr
 const styles = StyleSheet.create({
   card: {
     borderRadius: radius.lg,
+    borderWidth: 1,
     padding: space.md,
     gap: space.sm,
-    shadowColor: '#1E1D4A',
-    shadowRadius: 16,
-    shadowOffset: { width: 0, height: 6 },
-    elevation: 2,
+    shadowColor: '#000000',
+    shadowRadius: 2,
+    shadowOffset: { width: 0, height: 1 },
   },
 });

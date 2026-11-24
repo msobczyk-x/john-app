@@ -16,9 +16,10 @@ export function Button({ label, onPress, variant = 'primary', disabled }: Props)
   const { colors } = useTheme();
   const look = {
     primary: { backgroundColor: colors.accent, borderColor: colors.accent },
-    secondary: { backgroundColor: colors.card, borderColor: colors.accentSoft },
+    secondary: { backgroundColor: colors.raised, borderColor: colors.hairline },
     ghost: { backgroundColor: 'transparent', borderColor: 'transparent' },
   }[variant];
+  const tone = { primary: 'inverse', secondary: 'default', ghost: 'secondary' } as const;
   return (
     <PressableScale
       accessibilityRole="button"
@@ -27,7 +28,7 @@ export function Button({ label, onPress, variant = 'primary', disabled }: Props)
       disabled={disabled}
       style={[styles.base, look]}
     >
-      <AppText variant="heading" tone={variant === 'primary' ? 'inverse' : 'accent'}>
+      <AppText variant="heading" tone={tone[variant]}>
         {label}
       </AppText>
     </PressableScale>
@@ -36,9 +37,9 @@ export function Button({ label, onPress, variant = 'primary', disabled }: Props)
 
 const styles = StyleSheet.create({
   base: {
-    minHeight: 52,
-    borderRadius: radius.pill,
-    borderWidth: 1.5,
+    minHeight: 48,
+    borderRadius: radius.md,
+    borderWidth: StyleSheet.hairlineWidth * 2,
     paddingHorizontal: space.lg,
     alignItems: 'center',
     justifyContent: 'center',

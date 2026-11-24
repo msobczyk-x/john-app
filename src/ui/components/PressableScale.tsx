@@ -1,9 +1,14 @@
 import * as Haptics from 'expo-haptics';
 import type { ReactNode } from 'react';
 import { Pressable, type PressableProps, type StyleProp, type ViewStyle } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+  withTiming,
+} from 'react-native-reanimated';
 
-import { springs } from '@/ui/theme';
+import { durations, ease, springs } from '@/ui/theme';
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
@@ -15,11 +20,11 @@ type Props = Omit<PressableProps, 'style' | 'children'> & {
   haptic?: boolean;
 };
 
-/** Pressable that springs down under the finger and gives a light tick. */
+/** Pressable that dips slightly under the finger and gives a light tick. */
 export function PressableScale({
   style,
   children,
-  pressedScale = 0.96,
+  pressedScale = 0.97,
   haptic = true,
   onPressIn,
   onPressOut,
@@ -40,7 +45,7 @@ export function PressableScale({
         onPressIn?.(e);
       }}
       onPressOut={(e) => {
-        scale.set(withSpring(1, springs.bouncy));
+        scale.set(withTiming(1, { duration: durations.press, easing: ease }));
         onPressOut?.(e);
       }}
       onPress={(e) => {
