@@ -11,7 +11,7 @@ import {
 
 /** Where plant n grows, as a fraction of the width, alternating around the companion. */
 const SLOTS = [0.14, 0.86, 0.06, 0.94, 0.24, 0.76, 0.32];
-const BLOOMS = ['#FF8FA8', '#FFC83D', '#A5A3FF', '#FFFFFF', '#FF8FA8', '#7FE0B0', '#FFC83D'];
+const BLOOMS = ['#FF8FA8', '#FFC83D', '#D98E6A', '#FFFFFF', '#FF8FA8', '#7FE0B0', '#FFC83D'];
 
 /** One plant per recent good day; new plants draw their stem, then bloom. */
 export function Garden({

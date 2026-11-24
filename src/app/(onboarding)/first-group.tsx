@@ -7,7 +7,7 @@ import { draftGroup } from '@/features/groups/draft';
 import { GroupForm } from '@/features/groups/GroupForm';
 import { useAppStore } from '@/stores/app-store';
 import { AppText, Button, PressableScale, Screen } from '@/ui/components';
-import { radius, space, useTheme } from '@/ui/theme';
+import { fieldStyle, space, useTheme } from '@/ui/theme';
 
 export default function FirstGroup() {
   const router = useRouter();
@@ -35,7 +35,7 @@ export default function FirstGroup() {
       }
     >
       <AppText variant="title">Your first limit</AppText>
-      <AppText variant="body" tone="muted">
+      <AppText variant="body" tone="secondary">
         For the next 7 days nothing gets blocked. We just learn your habits so we can show real
         progress afterwards.
       </AppText>
@@ -48,15 +48,9 @@ export default function FirstGroup() {
               accessibilityRole="button"
               accessibilityState={{ selected: active }}
               onPress={() => setGroup({ ...group, ...p })}
-              style={[
-                styles.preset,
-                {
-                  backgroundColor: active ? colors.accent : colors.card,
-                  borderColor: active ? colors.accent : colors.accentSoft,
-                },
-              ]}
+              style={[styles.preset, fieldStyle(colors, active)]}
             >
-              <AppText variant="heading" tone={active ? 'inverse' : 'default'}>
+              <AppText variant="heading">
                 {p.emoji} {p.name}
               </AppText>
             </PressableScale>
@@ -73,7 +67,5 @@ const styles = StyleSheet.create({
   preset: {
     paddingHorizontal: space.md,
     paddingVertical: space.sm,
-    borderRadius: radius.pill,
-    borderWidth: 1.5,
   },
 });

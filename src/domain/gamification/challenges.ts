@@ -3,7 +3,6 @@ import type { DaySummary } from './summary';
 
 export type ChallengeDef = {
   id: string;
-  emoji: string;
   title: string;
   description: string;
   target: number;
@@ -15,7 +14,6 @@ export type ChallengeDef = {
 export const CHALLENGES: ChallengeDef[] = [
   {
     id: 'good-days-5',
-    emoji: '🌱',
     title: 'Five good days',
     description: 'Stay under every limit on 5 days this week.',
     target: 5,
@@ -24,7 +22,6 @@ export const CHALLENGES: ChallengeDef[] = [
   },
   {
     id: 'urges-10',
-    emoji: '🛡️',
     title: 'Resist 10 urges',
     description: 'Tap "I\'ll skip it" on the block screen 10 times.',
     target: 10,
@@ -33,7 +30,6 @@ export const CHALLENGES: ChallengeDef[] = [
   },
   {
     id: 'no-unlocks-3',
-    emoji: '🔒',
     title: 'Hold the line',
     description: 'Go 3 days without unlocking anything.',
     target: 3,
@@ -43,7 +39,6 @@ export const CHALLENGES: ChallengeDef[] = [
   },
   {
     id: 'cut-20',
-    emoji: '✂️',
     title: 'Cut 20%',
     description: 'Use your limited apps 20% less than your baseline on 4 days.',
     target: 4,

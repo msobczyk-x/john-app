@@ -186,7 +186,7 @@ export function Companion({
           <LinearGradient
             start={vec(0, 0)}
             end={vec(0, size)}
-            colors={mood === 'sleepy' ? ['#2B2A5E', '#5E5CE6'] : ['#DCDBFF', '#F7F6FF']}
+            colors={mood === 'sleepy' ? ['#23263A', '#4A4560'] : ['#DCE8E4', '#F7F4EE']}
           />
         </Rect>
 
@@ -213,8 +213,8 @@ export function Companion({
               </Group>
             ))}
             <Group transform={eyeScaleY} origin={vec(cx, eyeY)}>
-              <Circle c={leftPupil} r={eyeR * 0.5} color="#1E1D4A" />
-              <Circle c={rightPupil} r={eyeR * 0.5} color="#1E1D4A" />
+              <Circle c={leftPupil} r={eyeR * 0.5} color="#1F1B16" />
+              <Circle c={rightPupil} r={eyeR * 0.5} color="#1F1B16" />
             </Group>
 
             <Circle
@@ -235,7 +235,7 @@ export function Companion({
               style="stroke"
               strokeWidth={size * 0.018}
               strokeCap="round"
-              color="#1E1D4A"
+              color="#1F1B16"
             />
             <Accessories
               items={accessories}

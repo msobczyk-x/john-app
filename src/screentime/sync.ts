@@ -21,16 +21,16 @@ const SHIELD_BUTTON: Record<FrictionMode, string> = {
 
 function shieldFor(group: AppGroup, companionName: string): ShieldConfig {
   return {
-    title: { text: `${companionName} is guarding ${group.name}`, color: '#1E1D4A' },
+    title: { text: `${companionName} is guarding ${group.name}`, color: '#1F1B16' },
     subtitle: {
       text: 'You set this limit for a reason. Closing now counts as a win.',
-      color: '#6B6A8F',
+      color: '#5E554A',
     },
     icon: 'leaf.fill',
-    backgroundColor: '#F7F6FF',
+    backgroundColor: '#F7F4EE',
     backgroundBlurStyle: 'systemUltraThinMaterial',
-    primaryButton: { text: "I'll skip it", color: '#FFFFFF', backgroundColor: '#5E5CE6' },
-    secondaryButton: { text: SHIELD_BUTTON[group.friction], color: '#5E5CE6' },
+    primaryButton: { text: "I'll skip it", color: '#FFFFFF', backgroundColor: '#3F6B3A' },
+    secondaryButton: { text: SHIELD_BUTTON[group.friction], color: '#3F6B3A' },
   };
 }
 

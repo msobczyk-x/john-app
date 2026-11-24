@@ -1,12 +1,13 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
-import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
 
 import { useAppStore } from '@/stores/app-store';
 import { AppText, Button, Screen } from '@/ui/components';
+import { enter } from '@/ui/motion';
 import { EggHatch } from '@/ui/skia/EggHatch';
-import { radius, space, useTheme } from '@/ui/theme';
+import { fieldStyle, space, useTheme } from '@/ui/theme';
 
 export default function Hatch() {
   const router = useRouter();
@@ -22,7 +23,7 @@ export default function Hatch() {
       footer={
         hatched ? (
           <Button
-            label={`Hi, ${name.trim() || 'friend'}!`}
+            label={name.trim() ? `Say hi to ${name.trim()}` : 'Say hi'}
             disabled={!name.trim()}
             onPress={() => router.push('/permissions')}
           />
@@ -32,33 +33,28 @@ export default function Hatch() {
       <AppText variant="title" align="center">
         {hatched ? 'Say hello' : 'Something is about to hatch'}
       </AppText>
-      <AppText variant="body" tone="muted" align="center">
+      <AppText variant="body" tone="secondary" align="center">
         {hatched
-          ? 'It grows when you stick to your limits and naps when you do not.'
-          : 'Tap the egg a few times.'}
+          ? 'It grows when you stick to your limits and naps when you do not'
+          : 'Tap the egg a few times'}
       </AppText>
       <View style={styles.stage}>
         <EggHatch size={Math.min(width - space.md * 2, 340)} onHatched={() => setHatched(true)} />
       </View>
       {hatched ? (
-        <Animated.View entering={FadeInDown.springify().damping(16)} style={styles.nameRow}>
-          <AppText variant="caption" tone="muted">
-            NAME YOUR COMPANION
+        <Animated.View entering={enter()} style={styles.nameRow}>
+          <AppText variant="label" tone="secondary">
+            Name your companion
           </AppText>
           <TextInput
             value={name}
             onChangeText={setName}
             maxLength={16}
             autoCorrect={false}
-            style={[
-              styles.input,
-              { color: colors.ink, backgroundColor: colors.card, borderColor: colors.accentSoft },
-            ]}
+            style={[styles.input, fieldStyle(colors), { color: colors.ink }]}
           />
         </Animated.View>
-      ) : (
-        <Animated.View entering={FadeIn} />
-      )}
+      ) : null}
     </Screen>
   );
 }
@@ -68,10 +64,8 @@ const styles = StyleSheet.create({
   nameRow: { gap: space.sm },
   input: {
     fontSize: 20,
-    fontWeight: '600',
+    fontWeight: '500',
     textAlign: 'center',
-    borderWidth: 1.5,
-    borderRadius: radius.md,
-    paddingVertical: space.sm + 4,
+    paddingVertical: 12,
   },
 });

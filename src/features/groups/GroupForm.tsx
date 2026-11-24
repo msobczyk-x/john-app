@@ -2,7 +2,7 @@ import { StyleSheet, Switch, TextInput, View } from 'react-native';
 
 import { BEDTIME_PRESET, type AppGroup } from '@/domain/groups/types';
 import { AppText, PressableScale } from '@/ui/components';
-import { radius, space, useTheme } from '@/ui/theme';
+import { fieldStyle, radius, space, useTheme } from '@/ui/theme';
 
 import { AppsPickerField, isSelectionEmpty } from './AppsPickerField';
 import { FrictionPicker } from './FrictionPicker';
@@ -30,10 +30,7 @@ export function GroupForm({ group, onChange, onSelectionEmptyChange }: Props) {
           placeholder="e.g. Social"
           placeholderTextColor={colors.inkMuted}
           maxLength={24}
-          style={[
-            styles.input,
-            { color: colors.ink, backgroundColor: colors.card, borderColor: colors.accentSoft },
-          ]}
+          style={[styles.input, fieldStyle(colors), { color: colors.ink }]}
         />
         <View style={styles.emojis}>
           {EMOJIS.map((emoji) => (
@@ -43,15 +40,11 @@ export function GroupForm({ group, onChange, onSelectionEmptyChange }: Props) {
               accessibilityLabel={`Icon ${emoji}`}
               accessibilityState={{ selected: group.emoji === emoji }}
               onPress={() => onChange({ ...group, emoji })}
-              pressedScale={0.85}
-              style={[
-                styles.emoji,
-                {
-                  backgroundColor: group.emoji === emoji ? colors.accentSoft : colors.card,
-                },
-              ]}
+              style={[styles.emoji, fieldStyle(colors, group.emoji === emoji), styles.emojiRadius]}
             >
-              <AppText variant="title">{emoji}</AppText>
+              <AppText variant="heading" style={styles.emojiGlyph}>
+                {emoji}
+              </AppText>
             </PressableScale>
           ))}
         </View>
@@ -76,7 +69,7 @@ export function GroupForm({ group, onChange, onSelectionEmptyChange }: Props) {
         />
       </Section>
 
-      <View style={[styles.toggle, { backgroundColor: colors.card }]}>
+      <View style={[styles.toggle, fieldStyle(colors), styles.toggleRadius]}>
         <View style={{ flex: 1 }}>
           <AppText variant="heading">Bedtime lock</AppText>
           <AppText variant="caption" tone="muted">
@@ -103,8 +96,8 @@ export function GroupForm({ group, onChange, onSelectionEmptyChange }: Props) {
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <View style={styles.section}>
-      <AppText variant="caption" tone="muted" style={styles.sectionTitle}>
-        {title.toUpperCase()}
+      <AppText variant="label" tone="secondary">
+        {title}
       </AppText>
       {children}
     </View>
@@ -114,19 +107,15 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 const styles = StyleSheet.create({
   form: { gap: space.lg },
   section: { gap: space.sm },
-  sectionTitle: { letterSpacing: 0.6 },
   input: {
     fontSize: 17,
-    borderWidth: 1.5,
-    borderRadius: radius.md,
     paddingHorizontal: space.md,
-    paddingVertical: space.sm + 4,
+    paddingVertical: 12,
   },
   emojis: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   emoji: {
-    width: 48,
-    height: 48,
-    borderRadius: 14,
+    width: 44,
+    height: 44,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -134,7 +123,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     padding: space.md,
-    borderRadius: radius.md,
     gap: space.md,
   },
+  toggleRadius: { borderRadius: radius.md },
+  emojiRadius: { borderRadius: radius.sm },
+  emojiGlyph: { fontSize: 22, lineHeight: 28 },
 });

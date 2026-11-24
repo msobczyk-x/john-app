@@ -61,7 +61,7 @@ function Chip({
 const styles = StyleSheet.create({
   container: { padding: space.md, gap: space.sm },
   canvas: { borderRadius: radius.lg, overflow: 'hidden' },
-  label: { marginTop: space.sm, fontSize: 13, fontWeight: '600', color: palette.inkMuted },
+  label: { marginTop: space.sm, fontSize: 13, fontWeight: '500', color: palette.inkMuted },
   row: { flexDirection: 'row', gap: space.sm },
   chip: {
     paddingHorizontal: space.md,

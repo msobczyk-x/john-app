@@ -13,6 +13,8 @@ import {
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { AppText } from '@/ui/components/AppText';
+import { Icon } from '@/ui/components/Icon';
+import { icons } from '@/ui/icons';
 import { space, useTheme } from '@/ui/theme';
 
 export type ChartDay = { label: string; minutes: number; success: boolean | null };
@@ -21,7 +23,8 @@ type Props = { days: ChartDay[]; baseline: number | null; width: number; height?
 
 /**
  * Daily minutes as bars against the baseline. Bars rise on mount; dragging
- * across scrubs between days with a haptic tick per day.
+ * across scrubs between days with a haptic tick per day. Days kept under
+ * budget carry a small leaf under their label.
  */
 export function WeekChart({ days, baseline, width, height = 140 }: Props) {
   const { colors } = useTheme();
@@ -63,7 +66,7 @@ export function WeekChart({ days, baseline, width, height = 140 }: Props) {
     <View style={{ gap: space.sm }}>
       <View style={styles.readout}>
         <AppText variant="title">{day ? `${day.minutes} min` : '—'}</AppText>
-        <AppText variant="caption" tone="muted">
+        <AppText variant="caption" tone="muted" style={styles.tabular}>
           {day?.label}
           {baseline !== null ? ` · baseline ${baseline} min` : ''}
         </AppText>
@@ -83,10 +86,9 @@ export function WeekChart({ days, baseline, width, height = 140 }: Props) {
                   ? colors.accent
                   : d.success === false
                     ? colors.danger
-                    : d.success
-                      ? colors.success
-                      : colors.accentSoft
+                    : colors.inkMuted
               }
+              opacity={i === selected ? 1 : d.success === false ? 0.55 : 0.3}
             />
           ))}
           {baseline !== null ? (
@@ -94,24 +96,28 @@ export function WeekChart({ days, baseline, width, height = 140 }: Props) {
               p1={vec(0, y(baseline))}
               p2={vec(width, y(baseline))}
               color={colors.inkMuted}
-              strokeWidth={1.5}
+              strokeWidth={1}
             >
-              <DashPathEffect intervals={[6, 6]} />
+              <DashPathEffect intervals={[4, 4]} />
             </Line>
           ) : null}
         </Canvas>
       </GestureDetector>
       <View style={styles.labels}>
         {days.map((d, i) => (
-          <AppText
-            key={i}
-            variant="caption"
-            tone={i === selected ? 'accent' : 'muted'}
-            align="center"
-            style={{ width: slot }}
-          >
-            {d.label.slice(0, 1)}
-          </AppText>
+          <View key={i} style={[styles.day, { width: slot }]}>
+            <AppText
+              variant="caption"
+              tone={i === selected ? 'accent' : 'muted'}
+              align="center"
+              style={styles.dayLabel}
+            >
+              {d.label}
+            </AppText>
+            <View style={styles.leafSlot}>
+              {d.success ? <Icon name={icons.leaf} size={12} color={colors.success} /> : null}
+            </View>
+          </View>
         ))}
       </View>
     </View>
@@ -125,6 +131,7 @@ function Bar({
   bottom,
   rise,
   color,
+  opacity,
 }: {
   x: number;
   width: number;
@@ -132,14 +139,21 @@ function Bar({
   bottom: number;
   rise: SharedValue<number>;
   color: string;
+  opacity: number;
 }) {
   const full = Math.max(4, bottom - top);
   const h = useDerivedValue(() => Math.max(4, full * rise.get()));
   const yy = useDerivedValue(() => bottom - h.get());
-  return <RoundedRect x={x} y={yy} width={width} height={h} r={width / 3} color={color} />;
+  return (
+    <RoundedRect x={x} y={yy} width={width} height={h} r={4} color={color} opacity={opacity} />
+  );
 }
 
 const styles = StyleSheet.create({
   readout: { gap: 2 },
+  tabular: { fontVariant: ['tabular-nums'] },
   labels: { flexDirection: 'row' },
+  day: { alignItems: 'center', gap: space.xs },
+  dayLabel: { fontSize: 12, lineHeight: 16 },
+  leafSlot: { height: 12 },
 });

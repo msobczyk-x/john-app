@@ -1,13 +1,4 @@
-import {
-  BlurMask,
-  Canvas,
-  Circle,
-  Path,
-  RadialGradient,
-  rect,
-  Skia,
-  vec,
-} from '@shopify/react-native-skia';
+import { Canvas, Circle, Path, RadialGradient, rect, Skia, vec } from '@shopify/react-native-skia';
 import * as Haptics from 'expo-haptics';
 import { useEffect, useEffectEvent, useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -34,7 +25,7 @@ type Props = {
 
 /** Guided 4s-in / 4s-out breathing with a countdown ring and a haptic on each turn. */
 export function BreathingOrb({ seconds, size, onDone }: Props) {
-  const { colors } = useTheme();
+  const { colors, dark } = useTheme();
   const reduceMotion = useReducedMotion();
   const breath = useSharedValue(0);
   const elapsed = useSharedValue(0);
@@ -82,7 +73,6 @@ export function BreathingOrb({ seconds, size, onDone }: Props) {
   const minR = size * 0.2;
   const maxR = size * 0.34;
   const radius = useDerivedValue(() => minR + (maxR - minR) * breath.get());
-  const glow = useDerivedValue(() => radius.get() * 1.15);
   const ring = useMemo(
     () =>
       Skia.PathBuilder.Make()
@@ -94,7 +84,7 @@ export function BreathingOrb({ seconds, size, onDone }: Props) {
   return (
     <View style={{ width: size, height: size }}>
       <Canvas style={StyleSheet.absoluteFill}>
-        <Path path={ring} style="stroke" strokeWidth={4} color={colors.accentSoft} opacity={0.35} />
+        <Path path={ring} style="stroke" strokeWidth={4} color={colors.hairline} />
         <Path
           path={ring}
           style="stroke"
@@ -103,11 +93,12 @@ export function BreathingOrb({ seconds, size, onDone }: Props) {
           color={colors.accent}
           end={elapsed}
         />
-        <Circle cx={c} cy={c} r={glow} color={colors.accentSoft} opacity={0.5}>
-          <BlurMask blur={24} style="normal" />
-        </Circle>
         <Circle cx={c} cy={c} r={radius}>
-          <RadialGradient c={vec(c * 0.85, c * 0.8)} r={maxR} colors={['#C8C7FF', colors.accent]} />
+          <RadialGradient
+            c={vec(c * 0.85, c * 0.8)}
+            r={maxR}
+            colors={[dark ? '#B3CFA7' : '#6F9466', colors.accent]}
+          />
         </Circle>
       </Canvas>
       <View style={[StyleSheet.absoluteFill, styles.center]} pointerEvents="none">

@@ -1,5 +1,4 @@
 import {
-  BlurMask,
   Canvas,
   Group,
   LinearGradient,
@@ -34,19 +33,14 @@ export function StreakFlame({ streak, size = 56 }: { streak: number; size?: numb
   return (
     <Canvas style={{ width: size, height: size }}>
       <Group transform={flicker} origin={vec(size / 2, size * 0.95)}>
-        {lit ? (
-          <Path path={outer} color="#FFB23F" opacity={0.45}>
-            <BlurMask blur={size * 0.12} style="normal" />
-          </Path>
-        ) : null}
         <Path path={outer}>
           <LinearGradient
             start={vec(0, size * 0.1)}
             end={vec(0, size)}
-            colors={lit ? ['#FFD25E', '#FF8A3D', '#FF5C7A'] : ['#C9C9D6', '#9A9AAE']}
+            colors={lit ? ['#F2C14E', '#E07A3A', '#B4532A'] : ['#CFC7BA', '#A39A8C']}
           />
         </Path>
-        <Path path={inner} color={lit ? '#FFF2B8' : '#E4E4EC'} />
+        <Path path={inner} color={lit ? '#FBE7B0' : '#E8E1D5'} />
       </Group>
     </Canvas>
   );

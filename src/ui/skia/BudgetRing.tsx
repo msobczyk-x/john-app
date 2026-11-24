@@ -20,7 +20,7 @@ type Props = {
 
 /** Ring that fills as a budget is spent, shifting green → amber → red. */
 export function BudgetRing({ progress, size = 72, stroke = 8, children }: Props) {
-  const { colors, dark } = useTheme();
+  const { colors } = useTheme();
   const value = useSharedValue(0);
 
   useEffect(() => {
@@ -43,12 +43,7 @@ export function BudgetRing({ progress, size = 72, stroke = 8, children }: Props)
   return (
     <View style={{ width: size, height: size }}>
       <Canvas style={StyleSheet.absoluteFill}>
-        <Path
-          path={arc}
-          style="stroke"
-          strokeWidth={stroke}
-          color={dark ? 'rgba(255,255,255,0.08)' : 'rgba(30,29,74,0.07)'}
-        />
+        <Path path={arc} style="stroke" strokeWidth={stroke} color={colors.hairline} />
         <Path
           path={arc}
           style="stroke"

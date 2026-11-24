@@ -1,15 +1,17 @@
 import * as Haptics from 'expo-haptics';
 import { useEffect, useState } from 'react';
 import { Modal, StyleSheet, View } from 'react-native';
-import Animated, { FadeInUp, FadeOutUp, ZoomIn } from 'react-native-reanimated';
+import Animated, { FadeInUp, FadeOutUp } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ACHIEVEMENTS } from '@/domain/gamification/achievements';
 import { useAppStore } from '@/stores/app-store';
-import { AppText, Button, Card } from '@/ui/components';
+import { AppText, Button, Card, Icon } from '@/ui/components';
+import { iconFor } from '@/ui/icons';
+import { appear } from '@/ui/motion';
 import { Confetti } from '@/ui/skia/Confetti';
 import { XPRing } from '@/ui/skia/XPRing';
-import { radius, space, useTheme } from '@/ui/theme';
+import { durations, ease, radius, space, useTheme } from '@/ui/theme';
 
 import { useProgress } from './useProgress';
 
@@ -51,17 +53,14 @@ export function Celebrations() {
   return (
     <>
       <Modal visible={levelUp} transparent animationType="fade" statusBarTranslucent>
-        <View style={[styles.scrim, { backgroundColor: 'rgba(14,13,36,0.55)' }]}>
-          <Animated.View entering={ZoomIn.springify().damping(12)}>
+        <View style={styles.scrim}>
+          <Animated.View entering={appear()}>
             <Card style={styles.levelCard}>
-              <XPRing ratio={1} size={140}>
-                <AppText variant="caption" tone="muted">
-                  LEVEL
-                </AppText>
+              <XPRing ratio={1} size={128} stroke={8}>
                 <AppText variant="display">{level}</AppText>
               </XPRing>
               <AppText variant="title" align="center">
-                Level up!
+                Level {level}
               </AppText>
               <AppText variant="body" tone="muted" align="center">
                 Every minute you take back makes your companion stronger.
@@ -76,7 +75,7 @@ export function Celebrations() {
       {toast ? (
         <Animated.View
           key={toast.id}
-          entering={FadeInUp.springify().damping(14)}
+          entering={FadeInUp.duration(durations.enter).easing(ease)}
           exiting={FadeOutUp}
           pointerEvents="none"
           style={[styles.toast, { top: insets.top + space.sm }]}
@@ -84,13 +83,15 @@ export function Celebrations() {
           <View
             style={[
               styles.toastInner,
-              { backgroundColor: colors.card, borderColor: colors.accentSoft },
+              { backgroundColor: colors.card, borderColor: colors.hairline },
             ]}
           >
-            <AppText variant="title">{toast.emoji}</AppText>
+            <View style={[styles.iconTile, { backgroundColor: colors.raised }]}>
+              <Icon name={iconFor(toast.id)} size={20} color={colors.accent} />
+            </View>
             <View style={{ flex: 1 }}>
-              <AppText variant="caption" tone="accent">
-                ACHIEVEMENT UNLOCKED
+              <AppText variant="caption" tone="muted">
+                New achievement
               </AppText>
               <AppText variant="heading">{toast.title}</AppText>
             </View>
@@ -102,20 +103,33 @@ export function Celebrations() {
 }
 
 const styles = StyleSheet.create({
-  scrim: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: space.lg },
+  scrim: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: space.lg,
+    backgroundColor: 'rgba(22,21,19,0.55)',
+  },
   levelCard: { alignItems: 'center', gap: space.md, padding: space.lg, minWidth: 280 },
   toast: { position: 'absolute', left: space.md, right: space.md },
   toastInner: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: space.md,
-    padding: space.md,
+    gap: 12,
+    padding: 12,
     borderRadius: radius.lg,
-    borderWidth: 1.5,
-    shadowColor: '#1E1D4A',
-    shadowOpacity: 0.15,
-    shadowRadius: 16,
-    shadowOffset: { width: 0, height: 6 },
-    elevation: 6,
+    borderWidth: 1,
+    shadowColor: '#000000',
+    shadowOpacity: 0.06,
+    shadowRadius: 24,
+    shadowOffset: { width: 0, height: 8 },
+    elevation: 4,
+  },
+  iconTile: {
+    width: 40,
+    height: 40,
+    borderRadius: radius.sm,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });

@@ -44,10 +44,10 @@ function applyShield() {
     title: { text: 'Pip is guarding this app' },
     subtitle: { text: 'Take a breath. Do you really need it right now?' },
     icon: 'leaf.fill',
-    backgroundColor: '#F7F6FF',
+    backgroundColor: '#F7F4EE',
     backgroundBlurStyle: 'systemUltraThinMaterial',
-    primaryButton: { text: "I'll skip it", color: '#FFFFFF', backgroundColor: '#5E5CE6' },
-    secondaryButton: { text: 'Unlock mindfully', color: '#5E5CE6' },
+    primaryButton: { text: "I'll skip it", color: '#FFFFFF', backgroundColor: '#3F6B3A' },
+    secondaryButton: { text: 'Unlock mindfully', color: '#3F6B3A' },
   });
   ExpoScreenTime.setShieldActions({
     primaryAction: 'close',
@@ -253,7 +253,7 @@ const styles = StyleSheet.create({
     padding: space.md,
     gap: space.sm,
   },
-  sectionTitle: { fontSize: 15, fontWeight: '700', color: palette.ink },
+  sectionTitle: { fontSize: 15, fontWeight: '500', color: palette.ink },
   mono: { fontFamily: 'Menlo', fontSize: 12, color: palette.inkMuted, flexShrink: 1 },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   icon: { width: 24, height: 24 },
@@ -264,7 +264,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   pressed: { opacity: 0.75, transform: [{ scale: 0.98 }] },
-  buttonText: { color: 'white', fontWeight: '600' },
+  buttonText: { color: 'white', fontWeight: '500' },
   modal: { flex: 1, padding: space.md, gap: space.md, backgroundColor: palette.surface },
   picker: { flex: 1 },
 });

@@ -1,28 +1,35 @@
 import { useRouter } from 'expo-router';
-import { StyleSheet } from 'react-native';
-import Animated, { FadeInDown } from 'react-native-reanimated';
+import { StyleSheet, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 
 import { type Goal, useAppStore } from '@/stores/app-store';
-import { AppText, Button, PressableScale, Screen } from '@/ui/components';
-import { radius, space, useTheme } from '@/ui/theme';
+import { AppText, Button, Icon, PressableScale, Screen } from '@/ui/components';
+import type { IconName } from '@/ui/icons';
+import { enter } from '@/ui/motion';
+import { fieldStyle, radius, space, useTheme } from '@/ui/theme';
 
-const GOALS: { goal: Goal; emoji: string; title: string; body: string }[] = [
+const GOALS: { goal: Goal; icon: IconName; title: string; body: string }[] = [
   {
     goal: 'less-scrolling',
-    emoji: '🌀',
+    icon: { ios: 'wind', android: 'air' },
     title: 'Stop doom-scrolling',
     body: 'Break the endless feed loop',
   },
   {
     goal: 'better-sleep',
-    emoji: '🌙',
+    icon: { ios: 'moon', android: 'bedtime' },
     title: 'Sleep better',
     body: 'Keep the phone out of bedtime',
   },
-  { goal: 'more-focus', emoji: '🎯', title: 'Focus deeper', body: 'Protect time for real work' },
+  {
+    goal: 'more-focus',
+    icon: { ios: 'scope', android: 'target' },
+    title: 'Focus deeper',
+    body: 'Protect time for real work',
+  },
   {
     goal: 'be-present',
-    emoji: '🌿',
+    icon: { ios: 'person.2', android: 'group' },
     title: 'Be present',
     body: 'More time with people and things you love',
   },
@@ -40,40 +47,35 @@ export default function GoalScreen() {
       footer={<Button label="Continue" disabled={!goal} onPress={() => router.push('/hatch')} />}
     >
       <AppText variant="title">What do you want more of?</AppText>
-      <AppText variant="body" tone="muted">
-        Pick one. We will tune nudges and challenges around it.
+      <AppText variant="body" tone="secondary">
+        Pick one. Nudges and challenges are tuned around it.
       </AppText>
       {GOALS.map((g, i) => {
         const active = g.goal === goal;
         return (
-          <Animated.View
-            key={g.goal}
-            entering={FadeInDown.delay(i * 60)
-              .springify()
-              .damping(16)}
-          >
+          <Animated.View key={g.goal} entering={enter(i)}>
             <PressableScale
               accessibilityRole="radio"
               accessibilityState={{ selected: active }}
               onPress={() => setGoal(g.goal)}
               pressedScale={0.98}
-              style={[
-                styles.option,
-                {
-                  backgroundColor: active ? colors.accent : colors.card,
-                  borderColor: active ? colors.accent : colors.accentSoft,
-                },
-              ]}
+              style={[styles.option, fieldStyle(colors, active), styles.optionRadius]}
             >
-              <AppText variant="title">{g.emoji}</AppText>
-              <Animated.View style={{ flex: 1 }}>
-                <AppText variant="heading" tone={active ? 'inverse' : 'default'}>
-                  {g.title}
-                </AppText>
-                <AppText variant="caption" tone={active ? 'inverse' : 'muted'}>
+              <View
+                style={[styles.iconTile, { backgroundColor: active ? colors.card : colors.raised }]}
+              >
+                <Icon
+                  name={g.icon}
+                  size={20}
+                  color={active ? colors.accent : colors.inkSecondary}
+                />
+              </View>
+              <View style={styles.optionText}>
+                <AppText variant="heading">{g.title}</AppText>
+                <AppText variant="caption" tone={active ? 'secondary' : 'muted'}>
                   {g.body}
                 </AppText>
-              </Animated.View>
+              </View>
             </PressableScale>
           </Animated.View>
         );
@@ -86,9 +88,16 @@ const styles = StyleSheet.create({
   option: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: space.md,
+    gap: 12,
     padding: space.md,
-    borderRadius: radius.lg,
-    borderWidth: 1.5,
+  },
+  optionRadius: { borderRadius: radius.lg },
+  optionText: { flex: 1, gap: 2 },
+  iconTile: {
+    width: 40,
+    height: 40,
+    borderRadius: radius.sm,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });

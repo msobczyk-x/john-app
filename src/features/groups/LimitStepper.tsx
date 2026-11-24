@@ -1,8 +1,9 @@
 import { StyleSheet, View } from 'react-native';
 import Animated, { LinearTransition } from 'react-native-reanimated';
 
-import { AppText, PressableScale } from '@/ui/components';
-import { radius, space, useTheme } from '@/ui/theme';
+import { AppText, Icon, PressableScale } from '@/ui/components';
+import { icons } from '@/ui/icons';
+import { fieldStyle, radius, space, useTheme } from '@/ui/theme';
 
 const STEPS = [5, 10, 15, 20, 30, 45, 60, 90, 120, 180];
 
@@ -28,27 +29,27 @@ export function LimitStepper({
   const step = (dir: -1 | 1) => onChange(STEPS[Math.min(STEPS.length - 1, Math.max(0, idx + dir))]);
 
   return (
-    <View style={[styles.row, { backgroundColor: colors.card, borderColor: colors.accentSoft }]}>
-      <Round label="−" onPress={() => step(-1)} disabled={idx === 0} />
+    <View style={[styles.row, fieldStyle(colors), styles.rowRadius]}>
+      <Round more={false} onPress={() => step(-1)} disabled={idx === 0} />
       <Animated.View layout={LinearTransition} style={styles.value}>
-        <AppText variant="title" align="center">
+        <AppText variant="title" align="center" style={styles.tabular}>
           {formatMinutes(value)}
         </AppText>
         <AppText variant="caption" tone="muted" align="center">
           a day
         </AppText>
       </Animated.View>
-      <Round label="+" onPress={() => step(1)} disabled={idx === STEPS.length - 1} />
+      <Round more onPress={() => step(1)} disabled={idx === STEPS.length - 1} />
     </View>
   );
 }
 
 function Round({
-  label,
+  more,
   onPress,
   disabled,
 }: {
-  label: string;
+  more: boolean;
   onPress: () => void;
   disabled: boolean;
 }) {
@@ -56,15 +57,12 @@ function Round({
   return (
     <PressableScale
       accessibilityRole="button"
-      accessibilityLabel={label === '+' ? 'More time' : 'Less time'}
+      accessibilityLabel={more ? 'More time' : 'Less time'}
       onPress={onPress}
       disabled={disabled}
-      pressedScale={0.88}
-      style={[styles.round, { backgroundColor: colors.accent }]}
+      style={[styles.round, { backgroundColor: colors.raised }]}
     >
-      <AppText variant="title" tone="inverse">
-        {label}
-      </AppText>
+      <Icon name={more ? icons.plus : icons.minus} size={20} color={colors.ink} />
     </PressableScale>
   );
 }
@@ -74,14 +72,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     padding: space.sm,
-    borderRadius: radius.pill,
-    borderWidth: 1.5,
   },
+  rowRadius: { borderRadius: radius.lg },
+  tabular: { fontVariant: ['tabular-nums'] },
   value: { flex: 1 },
   round: {
     width: 48,
     height: 48,
-    borderRadius: 24,
+    borderRadius: radius.sm,
     alignItems: 'center',
     justifyContent: 'center',
   },

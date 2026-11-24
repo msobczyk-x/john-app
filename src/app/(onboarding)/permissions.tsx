@@ -2,11 +2,13 @@ import { useRouter } from 'expo-router';
 import ExpoScreenTime, { type PermissionStep, useScreenTimePermissions } from 'expo-screen-time';
 import { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import Animated, { FadeInDown, LinearTransition } from 'react-native-reanimated';
+import Animated, { LinearTransition } from 'react-native-reanimated';
 
 import { FEATURES } from '@/screentime/permissions';
-import { AppText, Button, Card, Screen } from '@/ui/components';
-import { space, useTheme } from '@/ui/theme';
+import { AppText, Button, Card, Icon, Screen } from '@/ui/components';
+import { icons } from '@/ui/icons';
+import { enter } from '@/ui/motion';
+import { useTheme } from '@/ui/theme';
 
 const COPY: Partial<Record<PermissionStep['id'], { title: string; body: string }>> = {
   screenTime: {
@@ -76,30 +78,25 @@ export default function Permissions() {
       }
     >
       <AppText variant="title">A few permissions</AppText>
-      <AppText variant="body" tone="muted">
+      <AppText variant="body" tone="secondary">
         Blocking happens on your phone. Nothing about the apps you use ever leaves it.
       </AppText>
       {required.map((step, i) => {
         const copy = COPY[step.id];
         const granted = step.status === 'granted';
         return (
-          <Animated.View
-            key={step.id}
-            entering={FadeInDown.delay(i * 80)
-              .springify()
-              .damping(16)}
-            layout={LinearTransition}
-          >
+          <Animated.View key={step.id} entering={enter(i)} layout={LinearTransition}>
             <Card style={styles.row}>
               <View
-                style={[
-                  styles.dot,
-                  { backgroundColor: granted ? colors.success : colors.accentSoft },
-                ]}
+                style={[styles.dot, { backgroundColor: granted ? colors.success : colors.raised }]}
               >
-                <AppText variant="caption" tone="inverse">
-                  {granted ? '✓' : i + 1}
-                </AppText>
+                {granted ? (
+                  <Icon name={icons.check} size={14} color={colors.card} />
+                ) : (
+                  <AppText variant="label" tone="secondary">
+                    {i + 1}
+                  </AppText>
+                )}
               </View>
               <View style={{ flex: 1, gap: 2 }}>
                 <AppText variant="heading">{copy?.title ?? step.id}</AppText>
@@ -121,6 +118,6 @@ export default function Permissions() {
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   dot: { width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
 });

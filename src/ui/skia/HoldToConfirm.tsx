@@ -63,7 +63,7 @@ export function HoldToConfirm({
       style={{ width: size, height: size, opacity: disabled ? 0.4 : 1 }}
     >
       <Canvas style={StyleSheet.absoluteFill}>
-        <Path path={ring} style="stroke" strokeWidth={6} color={colors.accentSoft} opacity={0.35} />
+        <Path path={ring} style="stroke" strokeWidth={6} color={colors.hairline} />
         <Path
           path={ring}
           style="stroke"

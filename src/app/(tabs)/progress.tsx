@@ -1,16 +1,19 @@
 import { useRouter } from 'expo-router';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
-import Animated, { FadeInDown } from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
 
 import { ACHIEVEMENTS } from '@/domain/gamification/achievements';
 import { useProgress } from '@/features/progress/useProgress';
-import { AppText, Card, PressableScale, Screen } from '@/ui/components';
+import { AppText, Card, Icon, PressableScale, Screen } from '@/ui/components';
+import { iconFor, icons } from '@/ui/icons';
+import { enter } from '@/ui/motion';
 import { StreakFlame } from '@/ui/skia/StreakFlame';
 import { WeekChart } from '@/ui/skia/WeekChart';
 import { XPRing } from '@/ui/skia/XPRing';
 import { radius, space, useTheme } from '@/ui/theme';
 
 const WEEKDAY = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const GRID_COLUMNS = 3;
 
 function formatSaved(min: number): string {
   if (min < 60) return `${min} min`;
@@ -28,29 +31,36 @@ export default function ProgressScreen() {
     success: s.final ? s.success : null,
   }));
   const challenge = p.challenge;
+  const badgeWidth = (width - space.md * 2 - space.sm * (GRID_COLUMNS - 1)) / GRID_COLUMNS;
 
   return (
     <Screen padTop tabBar>
       <AppText variant="title">Progress</AppText>
 
-      <Animated.View entering={FadeInDown.springify().damping(16)}>
+      <Animated.View entering={enter()}>
         <Card style={styles.hero}>
-          <XPRing ratio={p.level.ratio} size={112}>
+          <XPRing ratio={p.level.ratio} size={96} stroke={8}>
             <AppText variant="caption" tone="muted">
-              LEVEL
+              Level
             </AppText>
             <AppText variant="title">{p.level.level}</AppText>
           </XPRing>
           <View style={styles.heroStats}>
-            <AppText variant="heading">{p.xp} XP</AppText>
-            <AppText variant="caption" tone="muted">
-              {p.level.needed - p.level.into} XP to level {p.level.level + 1}
-            </AppText>
+            <View style={styles.tight}>
+              <AppText variant="heading" style={styles.tabular}>
+                {p.xp} XP
+              </AppText>
+              <AppText variant="caption" tone="muted" style={styles.tabular}>
+                {p.level.needed - p.level.into} XP to level {p.level.level + 1}
+              </AppText>
+            </View>
             <View style={styles.streakRow}>
-              <StreakFlame streak={p.streak.current} size={40} />
-              <View>
-                <AppText variant="heading">{p.streak.current}-day streak</AppText>
-                <AppText variant="caption" tone="muted">
+              <StreakFlame streak={p.streak.current} size={28} />
+              <View style={styles.tight}>
+                <AppText variant="heading" style={styles.tabular}>
+                  {p.streak.current}-day streak
+                </AppText>
+                <AppText variant="caption" tone="muted" style={styles.tabular}>
                   Best {p.streak.best} · {p.streak.freezes} freeze
                   {p.streak.freezes === 1 ? '' : 's'}
                 </AppText>
@@ -60,59 +70,62 @@ export default function ProgressScreen() {
         </Card>
       </Animated.View>
 
-      <Animated.View entering={FadeInDown.delay(30).springify().damping(16)}>
+      <Animated.View entering={enter(1)}>
         <PressableScale
           accessibilityRole="button"
           accessibilityLabel="Open your week in review"
           pressedScale={0.98}
           onPress={() => router.push('/reflection')}
-          style={[styles.review, { backgroundColor: colors.accent }]}
         >
-          <AppText variant="title">✨</AppText>
-          <View style={{ flex: 1 }}>
-            <AppText variant="heading" tone="inverse">
-              Your week in review
-            </AppText>
-            <AppText variant="caption" tone="inverse">
-              A quick look back, story style
-            </AppText>
-          </View>
-          <AppText variant="title" tone="inverse">
-            ›
-          </AppText>
+          <Card style={styles.review}>
+            <View style={styles.flex}>
+              <AppText variant="heading">Your week in review</AppText>
+              <AppText variant="caption" tone="muted">
+                A quick look back, story style
+              </AppText>
+            </View>
+            <Icon name={icons.chevron} />
+          </Card>
         </PressableScale>
       </Animated.View>
 
-      <Animated.View entering={FadeInDown.delay(60).springify().damping(16)}>
+      <Animated.View entering={enter(2)}>
         <Card>
-          <AppText variant="caption" tone="muted">
-            LAST 7 DAYS
+          <AppText variant="label" tone="secondary">
+            Last 7 days
           </AppText>
-          <WeekChart days={week} baseline={p.baseline} width={width - space.md * 4} />
+          <WeekChart days={week} baseline={p.baseline} width={width - space.md * 4 - 2} />
           {p.minutesSaved > 0 ? (
-            <AppText variant="caption" tone="accent">
-              {formatSaved(p.minutesSaved)} reclaimed since your baseline week
-            </AppText>
+            <View style={[styles.saved, { borderTopColor: colors.hairline }]}>
+              <AppText variant="title" tone="accent">
+                {formatSaved(p.minutesSaved)}
+              </AppText>
+              <AppText variant="caption" tone="muted">
+                reclaimed since your baseline week
+              </AppText>
+            </View>
           ) : null}
         </Card>
       </Animated.View>
 
       {challenge ? (
-        <Animated.View entering={FadeInDown.delay(120).springify().damping(16)}>
-          <Card>
-            <AppText variant="caption" tone="muted">
-              THIS WEEK&apos;S CHALLENGE
+        <Animated.View entering={enter(3)}>
+          <Card style={styles.challenge}>
+            <AppText variant="label" tone="secondary">
+              This week&apos;s challenge
             </AppText>
             <View style={styles.challengeRow}>
-              <AppText variant="display">{challenge.def.emoji}</AppText>
-              <View style={{ flex: 1, gap: 2 }}>
+              <View style={[styles.iconTile, { backgroundColor: colors.raised }]}>
+                <Icon name={iconFor(challenge.def.id)} size={20} color={colors.inkSecondary} />
+              </View>
+              <View style={[styles.flex, styles.tight]}>
                 <AppText variant="heading">{challenge.def.title}</AppText>
                 <AppText variant="caption" tone="muted">
                   {challenge.def.description}
                 </AppText>
               </View>
             </View>
-            <View style={[styles.track, { backgroundColor: colors.surface }]}>
+            <View style={[styles.track, { backgroundColor: colors.raised }]}>
               <View
                 style={[
                   styles.fill,
@@ -123,73 +136,104 @@ export default function ProgressScreen() {
                 ]}
               />
             </View>
-            <AppText variant="caption" tone={challenge.done ? 'accent' : 'muted'}>
+            <AppText
+              variant="caption"
+              tone={challenge.done ? 'accent' : 'muted'}
+              style={styles.tabular}
+            >
               {challenge.done
-                ? `Done! +${challenge.def.reward} XP`
+                ? `Done · +${challenge.def.reward} XP`
                 : `${challenge.progress} of ${challenge.def.target} · +${challenge.def.reward} XP`}
             </AppText>
           </Card>
         </Animated.View>
       ) : null}
 
-      <AppText variant="caption" tone="muted">
-        ACHIEVEMENTS · {p.achievements.length} of {ACHIEVEMENTS.length}
-      </AppText>
-      <View style={styles.grid}>
-        {ACHIEVEMENTS.map((a, i) => {
-          const unlocked = p.achievements.includes(a.id);
-          return (
-            <Animated.View
-              key={a.id}
-              entering={FadeInDown.delay(160 + i * 30)
-                .springify()
-                .damping(16)}
-              style={styles.badgeSlot}
-            >
-              {/* Opacity lives on an inner view: the entering animation owns the outer one. */}
-              <View
-                style={[
-                  styles.badge,
-                  { backgroundColor: colors.card, opacity: unlocked ? 1 : 0.4 },
-                ]}
-                accessible
-                accessibilityLabel={`${a.title}, ${unlocked ? 'unlocked' : 'locked'}. ${a.description}`}
-              >
-                <AppText variant="title">{unlocked ? a.emoji : '🔒'}</AppText>
-                <AppText variant="caption" align="center" numberOfLines={2}>
-                  {a.title}
-                </AppText>
-              </View>
-            </Animated.View>
-          );
-        })}
+      <View style={styles.section}>
+        <View style={styles.sectionHeader}>
+          <AppText variant="label" tone="secondary">
+            Achievements
+          </AppText>
+          <AppText variant="caption" tone="muted" style={styles.tabular}>
+            {p.achievements.length} of {ACHIEVEMENTS.length}
+          </AppText>
+        </View>
+        <View style={styles.grid}>
+          {ACHIEVEMENTS.map((a, i) => {
+            const unlocked = p.achievements.includes(a.id);
+            return (
+              <Animated.View key={a.id} entering={enter(4 + i)} style={{ width: badgeWidth }}>
+                {/* Opacity lives on an inner view: the entering animation owns the outer one. */}
+                <View
+                  style={[
+                    styles.badge,
+                    {
+                      backgroundColor: colors.card,
+                      borderColor: colors.hairline,
+                      opacity: unlocked ? 1 : 0.5,
+                    },
+                  ]}
+                  accessible
+                  accessibilityLabel={`${a.title}, ${unlocked ? 'unlocked' : 'locked'}. ${a.description}`}
+                >
+                  <Icon
+                    name={unlocked ? iconFor(a.id) : icons.lock}
+                    size={24}
+                    color={unlocked ? colors.accent : colors.inkMuted}
+                  />
+                  <AppText
+                    variant="caption"
+                    tone={unlocked ? 'default' : 'muted'}
+                    align="center"
+                    numberOfLines={2}
+                  >
+                    {a.title}
+                  </AppText>
+                </View>
+              </Animated.View>
+            );
+          })}
+        </View>
       </View>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
+  flex: { flex: 1 },
+  tight: { gap: 2 },
+  tabular: { fontVariant: ['tabular-nums'] },
   hero: { flexDirection: 'row', alignItems: 'center', gap: space.md },
-  review: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.md,
-    padding: space.md,
-    borderRadius: radius.lg,
+  heroStats: { flex: 1, gap: 12 },
+  streakRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  saved: {
+    borderTopWidth: StyleSheet.hairlineWidth,
+    paddingTop: 12,
+    marginTop: space.xs,
+    gap: 2,
   },
-  heroStats: { flex: 1, gap: 4 },
-  streakRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm, marginTop: space.sm },
-  challengeRow: { flexDirection: 'row', alignItems: 'center', gap: space.md },
-  track: { height: 10, borderRadius: radius.pill, overflow: 'hidden' },
-  fill: { height: '100%', borderRadius: radius.pill },
+  review: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  challenge: { gap: 12 },
+  challengeRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  iconTile: {
+    width: 44,
+    height: 44,
+    borderRadius: radius.sm,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  track: { height: 8, borderRadius: 4, overflow: 'hidden' },
+  fill: { height: '100%', borderRadius: 4 },
+  section: { gap: space.sm, marginTop: space.sm },
+  sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
-  badgeSlot: { width: '31.5%' },
   badge: {
     aspectRatio: 1,
     borderRadius: radius.md,
+    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
     padding: space.sm,
-    gap: 4,
+    gap: space.sm,
   },
 });

@@ -2,7 +2,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { FRICTION_MODES, type FrictionMode } from '@/domain/groups/types';
 import { AppText, PressableScale } from '@/ui/components';
-import { radius, space, useTheme } from '@/ui/theme';
+import { fieldStyle, space, useTheme } from '@/ui/theme';
 
 export function FrictionPicker({
   value,
@@ -23,18 +23,10 @@ export function FrictionPicker({
             accessibilityState={{ selected: active }}
             onPress={() => onChange(mode)}
             pressedScale={0.98}
-            style={[
-              styles.option,
-              {
-                backgroundColor: active ? colors.accent : colors.card,
-                borderColor: active ? colors.accent : colors.accentSoft,
-              },
-            ]}
+            style={[styles.option, fieldStyle(colors, active)]}
           >
-            <AppText variant="heading" tone={active ? 'inverse' : 'default'}>
-              {title}
-            </AppText>
-            <AppText variant="caption" tone={active ? 'inverse' : 'muted'}>
+            <AppText variant="heading">{title}</AppText>
+            <AppText variant="caption" tone={active ? 'secondary' : 'muted'}>
               {blurb}
             </AppText>
           </PressableScale>
@@ -46,5 +38,5 @@ export function FrictionPicker({
 
 const styles = StyleSheet.create({
   list: { gap: space.sm },
-  option: { padding: space.md, borderRadius: radius.md, borderWidth: 1.5, gap: 2 },
+  option: { padding: space.md, gap: 2 },
 });

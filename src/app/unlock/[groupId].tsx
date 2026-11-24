@@ -2,7 +2,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import ExpoScreenTime, { isScreenTimeError } from 'expo-screen-time';
 import { useState } from 'react';
 import { StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
-import Animated, { FadeIn, FadeInDown, FadeOut } from 'react-native-reanimated';
+import Animated, { FadeOut } from 'react-native-reanimated';
 
 import { backend } from '@/backend';
 import { invalidateHistory, useHistoryQuery } from '@/backend/queries';
@@ -21,10 +21,11 @@ import { DAY_MS, startOfDay } from '@/domain/time';
 import { useProgress } from '@/features/progress/useProgress';
 import { useAppStore } from '@/stores/app-store';
 import { AppText, Button, Screen } from '@/ui/components';
+import { appear, enter } from '@/ui/motion';
 import { BreathingOrb } from '@/ui/skia/BreathingOrb';
 import { Companion } from '@/ui/skia/companion';
 import { HoldToConfirm } from '@/ui/skia/HoldToConfirm';
-import { radius, space, useTheme } from '@/ui/theme';
+import { fieldStyle, space, useTheme } from '@/ui/theme';
 
 type Step = 'pause' | 'confirm' | 'done' | 'failed';
 
@@ -119,9 +120,9 @@ function UnlockFlow({
         )
       }
     >
-      <Animated.View entering={FadeInDown.springify().damping(16)} style={styles.header}>
-        <AppText variant="caption" tone="muted">
-          {group.emoji} {group.name.toUpperCase()}
+      <Animated.View entering={enter()} style={styles.header}>
+        <AppText variant="label" tone="secondary">
+          {group.emoji} {group.name}
         </AppText>
         <AppText variant="title" align="center">
           {step === 'done'
@@ -132,7 +133,7 @@ function UnlockFlow({
         </AppText>
         <AppText variant="body" tone="muted" align="center">
           {step === 'done'
-            ? 'Make them count. The lock comes back on its own.'
+            ? 'The lock comes back on its own'
             : step === 'failed'
               ? error
               : copy.subtitle}
@@ -147,13 +148,13 @@ function UnlockFlow({
         ) : null}
 
         {step === 'confirm' && group.friction === 'soft' ? (
-          <Animated.View entering={FadeIn.duration(400)} style={styles.center}>
+          <Animated.View entering={appear()} style={styles.center}>
             <HoldToConfirm label="Hold to unlock" onConfirm={() => unlock('unlock')} />
           </Animated.View>
         ) : null}
 
         {step === 'confirm' && group.friction === 'medium' ? (
-          <Animated.View entering={FadeIn} style={styles.medium}>
+          <Animated.View entering={appear()} style={styles.medium}>
             <TextInput
               value={intention}
               onChangeText={setIntention}
@@ -161,17 +162,14 @@ function UnlockFlow({
               placeholderTextColor={colors.inkMuted}
               multiline
               maxLength={140}
-              style={[
-                styles.intention,
-                { color: colors.ink, backgroundColor: colors.card, borderColor: colors.accentSoft },
-              ]}
+              style={[styles.intention, fieldStyle(colors), { color: colors.ink }]}
             />
             <AppText variant="caption" tone="muted">
               {intentionIsValid(intention)
-                ? 'Got it. Hold when you are sure.'
+                ? 'Hold when you are sure'
                 : `At least ${MEDIUM_MIN_INTENTION_CHARS} characters`}
             </AppText>
-            <AppText variant="caption" tone="accent">
+            <AppText variant="caption" tone="secondary" style={styles.tabular}>
               Costs {cost} XP · you have {xp} XP
             </AppText>
             <View style={styles.center}>
@@ -185,11 +183,11 @@ function UnlockFlow({
         ) : null}
 
         {step === 'confirm' && group.friction === 'hard' ? (
-          <Animated.View entering={FadeIn} style={styles.center}>
+          <Animated.View entering={appear()} style={styles.center}>
             <View style={styles.sleeper}>
               <Companion size={stage} mood="sleepy" health={70} />
             </View>
-            <AppText variant="heading" align="center">
+            <AppText variant="heading" align="center" style={styles.tabular}>
               {companionName} wakes up in {Math.floor(minutesToMidnight / 60)} h{' '}
               {minutesToMidnight % 60} min
             </AppText>
@@ -204,14 +202,14 @@ function UnlockFlow({
               />
             ) : (
               <AppText variant="caption" tone="muted" align="center">
-                This week’s emergency pass is used.
+                This week’s emergency pass is used
               </AppText>
             )}
           </Animated.View>
         ) : null}
 
         {step === 'done' ? (
-          <Animated.View entering={FadeIn} style={styles.sleeper}>
+          <Animated.View entering={appear()} style={styles.sleeper}>
             <Companion size={stage} mood="neutral" health={90} />
           </Animated.View>
         ) : null}
@@ -224,13 +222,12 @@ const styles = StyleSheet.create({
   header: { alignItems: 'center', gap: space.sm },
   stage: { alignItems: 'center', gap: space.md, marginTop: space.md },
   center: { alignItems: 'center', gap: space.md },
-  sleeper: { borderRadius: 32, overflow: 'hidden' },
+  sleeper: { borderRadius: 24, overflow: 'hidden' },
+  tabular: { fontVariant: ['tabular-nums'] },
   medium: { alignSelf: 'stretch', gap: space.sm },
   intention: {
     minHeight: 96,
     fontSize: 17,
-    borderWidth: 1.5,
-    borderRadius: radius.md,
     padding: space.md,
     textAlignVertical: 'top',
   },

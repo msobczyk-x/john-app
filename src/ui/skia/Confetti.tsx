@@ -10,7 +10,8 @@ import {
   withTiming,
 } from 'react-native-reanimated';
 
-const COLORS = ['#5E5CE6', '#34C77B', '#FFB23F', '#FF5C7A', '#C86BFA', '#4FC3F7'];
+// Moss, leaf, amber, clay, cream: the garden's own colours.
+const COLORS = ['#3F6B3A', '#7FB069', '#D9A441', '#B4532A', '#F2E6CF', '#D98E6A'];
 const PIECES = 70;
 
 type Piece = {

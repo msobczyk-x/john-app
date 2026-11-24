@@ -4,7 +4,7 @@ import { Modal, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText, Button, PressableScale } from '@/ui/components';
-import { radius, space, useTheme } from '@/ui/theme';
+import { fieldStyle, space, useTheme } from '@/ui/theme';
 
 function describe(meta: SelectionMetadata | null): string {
   if (!meta) return 'No apps chosen yet';
@@ -65,7 +65,7 @@ export function AppsPickerField({ selectionId, onChange }: Props) {
         accessibilityRole="button"
         accessibilityLabel="Choose apps"
         onPress={() => setOpen(true)}
-        style={[styles.field, { borderColor: colors.accentSoft, backgroundColor: colors.card }]}
+        style={[styles.field, fieldStyle(colors)]}
       >
         <View style={{ flex: 1 }}>
           <AppText variant="heading">Apps</AppText>
@@ -112,8 +112,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: space.md,
     padding: space.md,
-    borderRadius: radius.md,
-    borderWidth: 1.5,
   },
   sheet: { flex: 1, padding: space.md, gap: space.md },
   picker: { flex: 1 },

@@ -15,7 +15,7 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { Companion } from '@/ui/skia/companion';
-import { springs, useTheme } from '@/ui/theme';
+import { springs } from '@/ui/theme';
 
 export const TAPS_TO_HATCH = 3;
 const PARTICLES = 14;
@@ -30,7 +30,6 @@ type Props = {
  * shell, bursts confetti and reveals the companion.
  */
 export function EggHatch({ size, onHatched }: Props) {
-  const { colors } = useTheme();
   const [taps, setTaps] = useState(0);
   const hatched = taps >= TAPS_TO_HATCH;
 
@@ -142,24 +141,19 @@ export function EggHatch({ size, onHatched }: Props) {
                 cx={cx - eggW * 0.18}
                 cy={top + eggH * 0.25}
                 r={eggW * 0.07}
-                color={colors.accentSoft}
+                color="#C5D3B5"
               />
             </Group>
           </Group>
           <Group transform={bottomTransform}>
             <Group clip={rect(0, crackY, size, size)}>
               <Path path={egg} color="#FFF6E5" />
-              <Circle
-                cx={cx + eggW * 0.2}
-                cy={top + eggH * 0.7}
-                r={eggW * 0.09}
-                color={colors.accentSoft}
-              />
+              <Circle cx={cx + eggW * 0.2} cy={top + eggH * 0.7} r={eggW * 0.09} color="#C5D3B5" />
               <Circle
                 cx={cx - eggW * 0.22}
                 cy={top + eggH * 0.82}
                 r={eggW * 0.05}
-                color={colors.accentSoft}
+                color="#C5D3B5"
               />
             </Group>
           </Group>
@@ -194,7 +188,7 @@ function Particle({
 }) {
   const angle = (index / PARTICLES) * Math.PI * 2;
   const distance = size * (0.28 + (index % 3) * 0.07);
-  const palette = ['#5E5CE6', '#34C77B', '#FFB23F', '#FF5C7A'];
+  const palette = ['#3F6B3A', '#7FB069', '#D9A441', '#D98E6A'];
   const pos = useDerivedValue(() =>
     vec(
       cx + Math.cos(angle) * distance * burst.get(),
