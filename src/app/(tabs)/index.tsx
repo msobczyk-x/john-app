@@ -5,6 +5,7 @@ import Animated, { FadeInDown, LinearTransition } from 'react-native-reanimated'
 
 import { moodFromBudgets } from '@/domain/companion/mood';
 import { baselineDaysLeft, BASELINE_DAYS } from '@/domain/usage/usage';
+import { useProgress } from '@/features/progress/useProgress';
 import { useTodayUsage } from '@/features/today/useTodayUsage';
 import { FEATURES } from '@/screentime/permissions';
 import { useAppStore } from '@/stores/app-store';
@@ -12,6 +13,7 @@ import { useRuntimeStore } from '@/stores/runtime-store';
 import { AppText, Button, Card, PressableScale, Screen } from '@/ui/components';
 import { BudgetRing } from '@/ui/skia/BudgetRing';
 import { Companion } from '@/ui/skia/companion';
+import { StreakFlame } from '@/ui/skia/StreakFlame';
 import { space, useTheme } from '@/ui/theme';
 
 function greeting(hour: number): string {
@@ -31,6 +33,7 @@ export default function Today() {
   const syncError = useRuntimeStore((s) => s.syncError);
   const now = useRuntimeStore((s) => s.now);
   const usage = useTodayUsage(groups);
+  const progress = useProgress();
 
   const daysLeft = baselineDaysLeft(baselineStartedAt, now);
   const mood = moodFromBudgets(usage.map((u) => u.progress));
@@ -42,15 +45,38 @@ export default function Today() {
 
   return (
     <Screen padTop tabBar>
-      <Animated.View entering={FadeInDown.springify().damping(16)}>
-        <AppText variant="caption" tone="muted">
-          {greeting(new Date(now).getHours()).toUpperCase()}
-        </AppText>
-        <AppText variant="title">{moodLine}</AppText>
+      <Animated.View entering={FadeInDown.springify().damping(16)} style={styles.header}>
+        <View style={{ flex: 1 }}>
+          <AppText variant="caption" tone="muted">
+            {greeting(new Date(now).getHours()).toUpperCase()}
+          </AppText>
+          <AppText variant="title">{moodLine}</AppText>
+        </View>
+        <PressableScale
+          accessibilityRole="button"
+          accessibilityLabel={`Level ${progress.level.level}, ${progress.streak.current}-day streak. Open progress`}
+          onPress={() => router.push('/progress')}
+          style={[styles.chip, { backgroundColor: colors.card }]}
+        >
+          <StreakFlame streak={progress.streak.current} size={32} />
+          <View>
+            <AppText variant="heading">{progress.streak.current}</AppText>
+            <AppText variant="caption" tone="muted">
+              Lv {progress.level.level}
+            </AppText>
+          </View>
+        </PressableScale>
       </Animated.View>
 
       <View style={styles.companion}>
-        <Companion size={Math.min(width - space.md * 2, 300)} mood={mood} health={100} />
+        <Companion
+          size={Math.min(width - space.md * 2, 300)}
+          mood={mood}
+          health={progress.health}
+          stage={progress.stage}
+          accessories={progress.accessories}
+          plants={progress.plants}
+        />
       </View>
 
       {syncError ? (
@@ -134,6 +160,16 @@ export default function Today() {
 }
 
 const styles = StyleSheet.create({
+  header: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  chip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingVertical: 6,
+    paddingLeft: 6,
+    paddingRight: 14,
+    borderRadius: 999,
+  },
   companion: { borderRadius: 32, overflow: 'hidden', alignSelf: 'center' },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md },
 });

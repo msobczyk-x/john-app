@@ -13,9 +13,12 @@ import {
   softBreathSeconds,
   UNLOCK_BUDGET_SEC,
 } from '@/domain/friction/unlock';
+import { mediumUnlockCost } from '@/domain/gamification/xp';
 import type { AppGroup } from '@/domain/groups/types';
 import { DAY_MS, startOfDay } from '@/domain/time';
+import { useProgress } from '@/features/progress/useProgress';
 import { useAppStore } from '@/stores/app-store';
+import { useRuntimeStore } from '@/stores/runtime-store';
 import { AppText, Button, Screen } from '@/ui/components';
 import { BreathingOrb } from '@/ui/skia/BreathingOrb';
 import { Companion } from '@/ui/skia/companion';
@@ -58,6 +61,11 @@ function UnlockFlow({
     countUnlocks({ groupId: group.id, kind: 'unlock', since: startOfDay(now) }),
   );
   const [passUsed] = useState(() => countUnlocks({ kind: 'hard-pass', since: now - 7 * DAY_MS }));
+  const [mediumToday] = useState(() =>
+    countUnlocks({ kind: 'unlock', since: startOfDay(now), mode: 'medium' }),
+  );
+  const xp = useProgress().xp;
+  const cost = mediumUnlockCost(mediumToday);
   const [step, setStep] = useState<Step>(group.friction === 'soft' ? 'pause' : 'confirm');
   const [intention, setIntention] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -73,6 +81,7 @@ function UnlockFlow({
         intention: intention.trim() || undefined,
         timestamp: Date.now(),
       });
+      useRuntimeStore.getState().bumpUnlocks();
       setStep('done');
     } catch (e) {
       setError(
@@ -155,6 +164,9 @@ function UnlockFlow({
               {intentionIsValid(intention)
                 ? 'Got it. Hold when you are sure.'
                 : `At least ${MEDIUM_MIN_INTENTION_CHARS} characters`}
+            </AppText>
+            <AppText variant="caption" tone="accent">
+              Costs {cost} XP · you have {xp} XP
             </AppText>
             <View style={styles.center}>
               <HoldToConfirm

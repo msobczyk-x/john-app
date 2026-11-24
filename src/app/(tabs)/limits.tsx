@@ -1,9 +1,10 @@
 import { useRouter } from 'expo-router';
-import { StyleSheet, Switch, View } from 'react-native';
+import { Alert, StyleSheet, Switch, View } from 'react-native';
 import Animated, { FadeInDown, LinearTransition } from 'react-native-reanimated';
 
 import { activityCount, MAX_ACTIVITIES } from '@/domain/groups/activities';
 import { FRICTION_MODES } from '@/domain/groups/types';
+import { resetApp, seedDemoHistory } from '@/features/dev/demo';
 import { useAppStore } from '@/stores/app-store';
 import { AppText, Button, Card, PressableScale, Screen } from '@/ui/components';
 import { space, useTheme } from '@/ui/theme';
@@ -79,6 +80,27 @@ export default function Limits() {
             variant="ghost"
             label="Screen Time spike"
             onPress={() => router.push('/spike/screen-time')}
+          />
+          <Button
+            variant="ghost"
+            label="Seed demo history"
+            onPress={() => {
+              try {
+                seedDemoHistory();
+              } catch (e) {
+                Alert.alert('Could not seed', String(e));
+              }
+            }}
+          />
+          <Button
+            variant="ghost"
+            label="Reset app"
+            onPress={() =>
+              Alert.alert('Reset everything?', 'History and settings are wiped.', [
+                { text: 'Cancel', style: 'cancel' },
+                { text: 'Reset', style: 'destructive', onPress: resetApp },
+              ])
+            }
           />
         </View>
       ) : null}
