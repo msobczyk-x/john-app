@@ -1,6 +1,7 @@
-import type { MonitorEvent, ShieldInteraction } from 'expo-screen-time';
+import type { EnforcementGap, MonitorEvent, ShieldInteraction } from 'expo-screen-time';
 
 import type { ShieldPress } from '@/domain/friction/requests';
+import type { GapRecord, UnlockRecord } from '@/domain/gamification/summary';
 import type { FrictionMode } from '@/domain/groups/types';
 import type { StoredMonitorEvent } from '@/domain/usage/usage';
 
@@ -96,20 +97,52 @@ export function recordUnlock(entry: {
 
 export function countUnlocks(filter: {
   groupId?: string;
+  mode?: FrictionMode;
   kind: UnlockKind;
   since: number;
 }): number {
-  const row = filter.groupId
-    ? db().getFirstSync<{ n: number }>(
-        'SELECT COUNT(*) AS n FROM unlocks WHERE kind = ? AND ts >= ? AND group_id = ?',
-        filter.kind,
-        filter.since,
-        filter.groupId,
-      )
-    : db().getFirstSync<{ n: number }>(
-        'SELECT COUNT(*) AS n FROM unlocks WHERE kind = ? AND ts >= ?',
-        filter.kind,
-        filter.since,
-      );
+  const where = ['kind = ?', 'ts >= ?'];
+  const params: (string | number)[] = [filter.kind, filter.since];
+  if (filter.groupId) {
+    where.push('group_id = ?');
+    params.push(filter.groupId);
+  }
+  if (filter.mode) {
+    where.push('mode = ?');
+    params.push(filter.mode);
+  }
+  const row = db().getFirstSync<{ n: number }>(
+    `SELECT COUNT(*) AS n FROM unlocks WHERE ${where.join(' AND ')}`,
+    params,
+  );
   return row?.n ?? 0;
+}
+
+export function unlocksSince(since: number): UnlockRecord[] {
+  return db().getAllSync<UnlockRecord>(
+    'SELECT group_id AS groupId, mode, kind, ts AS timestamp FROM unlocks WHERE ts >= ? ORDER BY ts',
+    since,
+  );
+}
+
+/** Upsert by start time: an open gap (to = null) gets its end once it closes. */
+export function upsertEnforcementGaps(gaps: EnforcementGap[]) {
+  if (gaps.length === 0) return;
+  db().withTransactionSync(() => {
+    for (const g of gaps) {
+      db().runSync(
+        'INSERT OR REPLACE INTO enforcement_gaps (from_ts, to_ts, reason) VALUES (?, ?, ?)',
+        g.from,
+        g.to,
+        g.reason,
+      );
+    }
+  });
+}
+
+export function enforcementGapsSince(since: number): GapRecord[] {
+  return db().getAllSync<GapRecord>(
+    'SELECT from_ts AS "from", to_ts AS "to", reason FROM enforcement_gaps WHERE to_ts IS NULL OR to_ts >= ?',
+    since,
+  );
 }

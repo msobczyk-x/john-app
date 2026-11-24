@@ -12,6 +12,12 @@ type AppState = {
   companionName: string;
   baselineStartedAt: number | null;
   groups: AppGroup[];
+  /** Highest level already celebrated. */
+  seenLevel: number;
+  /** Achievements already celebrated. */
+  seenAchievements: string[];
+  markLevelSeen: (level: number) => void;
+  markAchievementsSeen: (ids: string[]) => void;
   setGoal: (goal: Goal) => void;
   setCompanionName: (name: string) => void;
   completeOnboarding: (now: number) => void;
@@ -26,6 +32,8 @@ const initial = {
   companionName: 'Pip',
   baselineStartedAt: null,
   groups: [],
+  seenLevel: 1,
+  seenAchievements: [] as string[],
 } satisfies Partial<AppState>;
 
 export const useAppStore = create<AppState>()(
@@ -33,6 +41,9 @@ export const useAppStore = create<AppState>()(
     (set) => ({
       ...initial,
       setGoal: (goal) => set({ goal }),
+      markLevelSeen: (level) => set((s) => ({ seenLevel: Math.max(s.seenLevel, level) })),
+      markAchievementsSeen: (ids) =>
+        set((s) => ({ seenAchievements: [...new Set([...s.seenAchievements, ...ids])] })),
       setCompanionName: (companionName) => set({ companionName }),
       completeOnboarding: (now) => set({ onboardingDone: true, baselineStartedAt: now }),
       upsertGroup: (group) =>
@@ -49,7 +60,12 @@ export const useAppStore = create<AppState>()(
     }),
     {
       name: 'app-store',
-      version: 1,
+      version: 2,
+      migrate: (persisted, version) => {
+        const state = persisted as Partial<AppState>;
+        if (version < 2) return { ...state, seenLevel: 1, seenAchievements: [] };
+        return state;
+      },
       // Synchronous reads hydrate the store before the first render, so the
       // onboarding gate never flashes the wrong stack.
       storage: createJSONStorage(() => ({

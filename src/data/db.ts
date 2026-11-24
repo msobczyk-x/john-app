@@ -30,6 +30,11 @@ const MIGRATIONS: string[] = [
      ts INTEGER NOT NULL
    );
    CREATE INDEX unlocks_ts ON unlocks (ts);`,
+  `CREATE TABLE enforcement_gaps (
+     from_ts INTEGER PRIMARY KEY NOT NULL,
+     to_ts INTEGER,
+     reason TEXT NOT NULL
+   );`,
 ];
 
 let instance: SQLiteDatabase | null = null;

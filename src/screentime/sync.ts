@@ -4,6 +4,7 @@ import {
   insertMonitorEvents,
   insertShieldInteractions,
   type StoredInteraction,
+  upsertEnforcementGaps,
 } from '@/data/events';
 import {
   buildLimitConfig,
@@ -99,5 +100,9 @@ export async function importNativeEvents(): Promise<StoredInteraction[]> {
   const events = await ExpoScreenTime.getMonitorEvents();
   insertMonitorEvents(events);
   if (events.length) await ExpoScreenTime.clearMonitorEvents();
+  // Android only: the user can stop the engine; iOS blocking is enforced by the OS.
+  if (ExpoScreenTime.getCapabilities().blocking === 'friction') {
+    upsertEnforcementGaps(await ExpoScreenTime.getEnforcementGaps());
+  }
   return insertShieldInteractions(ExpoScreenTime.drainShieldInteractions());
 }

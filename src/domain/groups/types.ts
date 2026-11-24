@@ -30,7 +30,7 @@ export const FRICTION_MODES: { mode: FrictionMode; title: string; blurb: string 
     title: 'Soft',
     blurb: 'Breathe for 30s, then 5 minutes. Each unlock waits longer.',
   },
-  { mode: 'medium', title: 'Medium', blurb: 'Write why you need it. Unlocks will cost XP.' },
+  { mode: 'medium', title: 'Medium', blurb: 'Write why you need it. Each unlock costs XP.' },
   { mode: 'hard', title: 'Hard', blurb: 'No unlocks until tomorrow. One emergency pass a week.' },
 ];
 
