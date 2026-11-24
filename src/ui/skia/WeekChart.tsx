@@ -2,7 +2,12 @@ import { Canvas, DashPathEffect, Line, RoundedRect, vec } from '@shopify/react-n
 import * as Haptics from 'expo-haptics';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
+import {
+  GestureDetector,
+  useCompetingGestures,
+  usePanGesture,
+  useTapGesture,
+} from 'react-native-gesture-handler';
 import {
   Easing,
   type SharedValue,
@@ -48,17 +53,27 @@ export function WeekChart({ days, baseline, width, height = 140 }: Props) {
     setPicked(i);
   };
 
+  const last = days.length - 1;
+  // Horizontal drags scrub; vertical drags fail the pan so the parent ScrollView keeps scrolling.
   const pan = usePanGesture({
-    minDistance: 0,
-    onBegin: (e) => {
+    activeOffsetX: [-8, 8],
+    failOffsetY: [-8, 8],
+    onActivate: (e) => {
       'worklet';
-      scheduleOnRN(select, Math.max(0, Math.min(days.length - 1, Math.floor(e.x / slot))));
+      scheduleOnRN(select, Math.max(0, Math.min(last, Math.floor(e.x / slot))));
     },
     onUpdate: (e) => {
       'worklet';
-      scheduleOnRN(select, Math.max(0, Math.min(days.length - 1, Math.floor(e.x / slot))));
+      scheduleOnRN(select, Math.max(0, Math.min(last, Math.floor(e.x / slot))));
     },
   });
+  const tap = useTapGesture({
+    onActivate: (e) => {
+      'worklet';
+      scheduleOnRN(select, Math.max(0, Math.min(last, Math.floor(e.x / slot))));
+    },
+  });
+  const gesture = useCompetingGestures(pan, tap);
 
   const day = days[selected];
 
@@ -71,7 +86,7 @@ export function WeekChart({ days, baseline, width, height = 140 }: Props) {
           {baseline !== null ? ` · baseline ${baseline} min` : ''}
         </AppText>
       </View>
-      <GestureDetector gesture={pan}>
+      <GestureDetector gesture={gesture}>
         <Canvas style={{ width, height }}>
           {days.map((d, i) => (
             <Bar
@@ -82,10 +97,10 @@ export function WeekChart({ days, baseline, width, height = 140 }: Props) {
               bottom={height}
               rise={rise}
               color={
-                i === selected
-                  ? colors.accent
-                  : d.success === false
-                    ? colors.danger
+                d.success === false
+                  ? colors.danger
+                  : i === selected
+                    ? colors.accent
                     : colors.inkMuted
               }
               opacity={i === selected ? 1 : d.success === false ? 0.55 : 0.3}
@@ -115,7 +130,14 @@ export function WeekChart({ days, baseline, width, height = 140 }: Props) {
               {d.label}
             </AppText>
             <View style={styles.leafSlot}>
-              {d.success ? <Icon name={icons.leaf} size={12} color={colors.success} /> : null}
+              {d.success ? (
+                <Icon
+                  name={icons.leaf}
+                  size={12}
+                  color={colors.success}
+                  accessibilityLabel="Under budget"
+                />
+              ) : null}
             </View>
           </View>
         ))}
