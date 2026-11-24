@@ -1,3 +1,4 @@
+import { useColorScheme } from 'react-native';
 import type { WithSpringConfig } from 'react-native-reanimated';
 
 export type Palette = Record<
@@ -48,3 +49,11 @@ export const springs = {
   /** Mood/colour transitions: slow and soft. */
   gentle: { damping: 20, stiffness: 60, mass: 1 },
 } satisfies Record<string, WithSpringConfig>;
+
+export function useTheme() {
+  const scheme = useColorScheme();
+  const dark = scheme === 'dark';
+  return { dark, colors: dark ? darkPalette : palette };
+}
+
+export type Theme = ReturnType<typeof useTheme>;
