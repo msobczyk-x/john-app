@@ -1,9 +1,10 @@
+import { useRouter } from 'expo-router';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import { ACHIEVEMENTS } from '@/domain/gamification/achievements';
 import { useProgress } from '@/features/progress/useProgress';
-import { AppText, Card, Screen } from '@/ui/components';
+import { AppText, Card, PressableScale, Screen } from '@/ui/components';
 import { StreakFlame } from '@/ui/skia/StreakFlame';
 import { WeekChart } from '@/ui/skia/WeekChart';
 import { XPRing } from '@/ui/skia/XPRing';
@@ -17,6 +18,7 @@ function formatSaved(min: number): string {
 }
 
 export default function ProgressScreen() {
+  const router = useRouter();
   const { width } = useWindowDimensions();
   const { colors } = useTheme();
   const p = useProgress();
@@ -56,6 +58,29 @@ export default function ProgressScreen() {
             </View>
           </View>
         </Card>
+      </Animated.View>
+
+      <Animated.View entering={FadeInDown.delay(30).springify().damping(16)}>
+        <PressableScale
+          accessibilityRole="button"
+          accessibilityLabel="Open your week in review"
+          pressedScale={0.98}
+          onPress={() => router.push('/reflection')}
+          style={[styles.review, { backgroundColor: colors.accent }]}
+        >
+          <AppText variant="title">✨</AppText>
+          <View style={{ flex: 1 }}>
+            <AppText variant="heading" tone="inverse">
+              Your week in review
+            </AppText>
+            <AppText variant="caption" tone="inverse">
+              A quick look back, story style
+            </AppText>
+          </View>
+          <AppText variant="title" tone="inverse">
+            ›
+          </AppText>
+        </PressableScale>
       </Animated.View>
 
       <Animated.View entering={FadeInDown.delay(60).springify().damping(16)}>
@@ -137,6 +162,13 @@ export default function ProgressScreen() {
 
 const styles = StyleSheet.create({
   hero: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  review: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.md,
+    padding: space.md,
+    borderRadius: radius.lg,
+  },
   heroStats: { flex: 1, gap: 4 },
   streakRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm, marginTop: space.sm },
   challengeRow: { flexDirection: 'row', alignItems: 'center', gap: space.md },

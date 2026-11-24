@@ -45,6 +45,13 @@ function App() {
             options={{ presentation: 'fullScreenModal', animation: 'fade_from_bottom' }}
           />
           <Stack.Screen
+            name="reflection"
+            options={{ presentation: 'fullScreenModal', animation: 'fade' }}
+          />
+        </Stack.Protected>
+        {/* Phase 0 spikes: debug builds only. */}
+        <Stack.Protected guard={__DEV__ && onboardingDone}>
+          <Stack.Screen
             name="spike/companion"
             options={{ headerShown: true, title: 'Companion' }}
           />
