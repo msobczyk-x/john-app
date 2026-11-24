@@ -9,7 +9,12 @@ export default function TabsLayout() {
   useWidgetSync();
   return (
     <>
-      <NativeTabs tintColor={colors.accent}>
+      <NativeTabs
+        tintColor={colors.accent}
+        backgroundColor={colors.card}
+        indicatorColor={colors.raised}
+        rippleColor={colors.hairline}
+      >
         <NativeTabs.Trigger name="index">
           <NativeTabs.Trigger.Icon sf={{ default: 'leaf', selected: 'leaf.fill' }} md="eco" />
           <NativeTabs.Trigger.Label>Today</NativeTabs.Trigger.Label>

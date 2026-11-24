@@ -1,4 +1,5 @@
 import { useRouter } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { type ReactNode, useRef, useState } from 'react';
 import {
   type NativeScrollEvent,
@@ -174,6 +175,7 @@ export default function Reflection() {
 
   return (
     <View style={styles.root}>
+      <StatusBar style="light" />
       <StoryBackground colors={PALETTES[index % PALETTES.length]} />
       <ScrollView
         ref={scroller}

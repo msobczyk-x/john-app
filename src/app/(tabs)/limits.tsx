@@ -1,12 +1,12 @@
 import { useRouter } from 'expo-router';
-import { Alert, StyleSheet, Switch, View } from 'react-native';
+import { Alert, StyleSheet, View } from 'react-native';
 import Animated, { LinearTransition } from 'react-native-reanimated';
 
 import { activityCount, MAX_ACTIVITIES } from '@/domain/groups/activities';
 import { FRICTION_MODES } from '@/domain/groups/types';
 import { resetApp, seedDemoHistory } from '@/features/dev/demo';
 import { useAppStore } from '@/stores/app-store';
-import { AppText, Button, Card, PressableScale, Screen } from '@/ui/components';
+import { AppText, Button, Card, PressableScale, Screen, Toggle } from '@/ui/components';
 import { enter } from '@/ui/motion';
 import { radius, space, useTheme } from '@/ui/theme';
 
@@ -58,10 +58,9 @@ export default function Limits() {
                       : ''}
                   </AppText>
                 </View>
-                <Switch
+                <Toggle
                   accessibilityLabel={`${group.name} enabled`}
                   value={group.enabled}
-                  trackColor={{ true: colors.accent }}
                   onValueChange={(enabled) => upsertGroup({ ...group, enabled })}
                 />
               </Card>
