@@ -46,6 +46,7 @@ function App() {
             name="unlock/[groupId]"
             options={{ presentation: 'fullScreenModal', animation: 'fade_from_bottom' }}
           />
+          <Stack.Screen name="protection" options={{ presentation: 'modal' }} />
           <Stack.Screen
             name="reflection"
             options={{ presentation: 'fullScreenModal', animation: 'fade' }}

@@ -5,6 +5,7 @@ import Animated, { LinearTransition } from 'react-native-reanimated';
 import { activityCount, MAX_ACTIVITIES } from '@/domain/groups/activities';
 import { FRICTION_MODES } from '@/domain/groups/types';
 import { resetApp, seedDemoHistory } from '@/features/dev/demo';
+import { ProtectionCard } from '@/features/protection/ProtectionCard';
 import { useAppStore } from '@/stores/app-store';
 import { AppText, Button, Card, PressableScale, Screen, Toggle } from '@/ui/components';
 import { enter } from '@/ui/motion';
@@ -68,6 +69,8 @@ export default function Limits() {
           </Animated.View>
         );
       })}
+
+      <ProtectionCard />
 
       {__DEV__ ? (
         <View style={styles.dev}>

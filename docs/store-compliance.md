@@ -65,10 +65,39 @@ boot time, file timestamps). The widget and Screen Time extensions share the
 | `POST_NOTIFICATIONS`                                    | The engine's ongoing notification and the "open app to unlock" notice                | —                                                                                                                                                                                                |
 | `RECEIVE_BOOT_COMPLETED`                                | Restarts enforcement after a reboot                                                  | —                                                                                                                                                                                                |
 
-Not declared: `QUERY_ALL_PACKAGES` (the library uses a `<queries>` block instead),
-`BIND_ACCESSIBILITY_SERVICE` (the optional accessibility engine is off; enabling
-it later needs Play's accessibility declaration and a prominent in-app
-disclosure).
+| `BIND_ACCESSIBILITY_SERVICE` (on the library's service) | Optional detector: sees a limited app opened from a work profile, Private Space or a cloned copy, which usage access cannot | **AccessibilityService API declaration** (see below) |
+
+Not declared: `QUERY_ALL_PACKAGES` (the library uses a `<queries>` block instead).
+
+### Accessibility service (`android.accessibilityEngine: true`)
+
+The service is the library's `ScreenTimeAccessibilityService`, listed in
+Settings › Accessibility as "Screen Time protection". It listens to window-state
+changes only (`canRetrieveWindowContent` is off, `isAccessibilityTool="false"`),
+so it learns which app came to the foreground and nothing on screen.
+
+- **Off by default.** Onboarding never asks for it. The only entry is
+  Limits › Protection › "Cloned and work-profile apps", which opens the prominent
+  disclosure (`src/app/protection.tsx`). Settings opens only after the user taps
+  "Agree and open Settings"; "Not now" leaves it off.
+- **Declaration form text:**
+
+  > The app limits the apps the user chooses to restrict on their own device.
+  > Its accessibility service receives only window-state change events to learn
+  > that a restricted app came to the foreground, including from a work
+  > profile, Private Space or a cloned app, which usage access cannot see, and
+  > then shows the app's blocking screen. It does not read screen content or
+  > user input, and nothing it receives leaves the device. The user enables it
+  > after an in-app disclosure and can turn it off at any time.
+
+- **Video:** record Limits › Protection → the disclosure → "Agree and open
+  Settings" → Settings › Accessibility › Screen Time protection → switch on →
+  back in the app the card reads "On", then a cloned or work-profile copy of a
+  limited app showing the block screen.
+- The Settings description shown next to the switch is the library string
+  `expo_st_accessibility_description`; it matches the disclosure's wording.
+- Sideloaded builds on Android 13+ hit "restricted settings"; the disclosure
+  explains how to allow them. Play-installed builds are not affected.
 
 ### Data safety form
 
@@ -86,3 +115,4 @@ Category: Health & Fitness or Productivity. No user-generated content, no ads.
 - [ ] App name and icon (still the Expo template assets in `assets/`).
 - [x] Spike routes (`src/app/spike/*`) and the Limits dev buttons are `__DEV__`-only.
 - [ ] Test the block screen and widget on a physical iPhone.
+- [ ] Submit the AccessibilityService declaration and video, or set `accessibilityEngine` to `false` to ship without it.

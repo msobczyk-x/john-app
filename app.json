@@ -70,7 +70,8 @@
     "extra": {
       "expoScreenTime": {
         "android": {
-          "features": ["blocking", "monitoring", "usageReports", "shieldOpenApp"]
+          "features": ["blocking", "monitoring", "usageReports", "shieldOpenApp"],
+          "accessibilityEngine": true
         }
       }
     }
