@@ -2,9 +2,11 @@ import { NativeTabs } from 'expo-router/native-tabs';
 
 import { Celebrations } from '@/features/progress/Celebrations';
 import { useTheme } from '@/ui/theme';
+import { useWidgetSync } from '@/widgets/useWidgetSync';
 
 export default function TabsLayout() {
   const { colors } = useTheme();
+  useWidgetSync();
   return (
     <>
       <NativeTabs tintColor={colors.accent}>

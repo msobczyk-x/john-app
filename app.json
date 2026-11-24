@@ -37,7 +37,31 @@
         }
       ],
       "expo-screen-time",
-      "expo-sqlite"
+      "expo-sqlite",
+      [
+        "expo-widgets",
+        {
+          "groupIdentifier": "group.com.maciejsobczyk.screentimeblock",
+          "enableAndroid": true,
+          "widgets": [
+            {
+              "name": "CompanionWidget",
+              "displayName": "Companion",
+              "description": "Your companion, streak and today's budget.",
+              "ios": {
+                "supportedFamilies": ["systemSmall", "systemMedium"],
+                "initialLayout": "./src/widgets/CompanionWidget.ios.tsx"
+              },
+              "android": {
+                "targetCellWidth": 2,
+                "targetCellHeight": 2,
+                "resizeMode": "both",
+                "initialLayout": "./src/widgets/CompanionWidget.android.tsx"
+              }
+            }
+          ]
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
