@@ -25,8 +25,11 @@ import {
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
+import type { Accessory, CompanionStage } from '@/domain/gamification/companion';
 import { springs } from '@/ui/theme';
 
+import { Accessories } from './Accessories';
+import { Garden } from './Garden';
 import { type CompanionMood, moodPose } from './types';
 
 type Props = {
@@ -34,8 +37,15 @@ type Props = {
   mood: CompanionMood;
   /** 0 (wilted) … 100 (thriving). Drives colour saturation and posture. */
   health: number;
+  /** Growth stage 0–3; the companion springs bigger when it changes. */
+  stage?: CompanionStage;
+  accessories?: Accessory[];
+  /** Plants in the garden around it (one per recent good day). */
+  plants?: number;
   style?: StyleProp<ViewStyle>;
 };
+
+const STAGE_SCALE: Record<CompanionStage, number> = { 0: 0.78, 1: 0.88, 2: 0.96, 3: 1.04 };
 
 const BLINK_PERIOD_MS = 3800;
 const BLINK_DURATION_MS = 160;
@@ -50,7 +60,15 @@ function lightTap() {
  * derived from shared values on the UI thread, so expressions blend smoothly
  * instead of swapping sprites.
  */
-export function Companion({ size, mood, health, style }: Props) {
+export function Companion({
+  size,
+  mood,
+  health,
+  stage = 1,
+  accessories = [],
+  plants = 0,
+  style,
+}: Props) {
   const reduceMotion = useReducedMotion();
   const clock = useClock();
 
@@ -59,6 +77,12 @@ export function Companion({ size, mood, health, style }: Props) {
   const vitality = useSharedValue(health / 100);
   const squash = useSharedValue(0);
   const look = useSharedValue({ x: 0, y: 0 });
+  const growth = useSharedValue(STAGE_SCALE[stage]);
+
+  useEffect(() => {
+    growth.set(withSpring(STAGE_SCALE[stage], springs.bouncy));
+  }, [stage, growth]);
+  const growthTransform = useDerivedValue(() => [{ scale: growth.get() }]);
 
   useEffect(() => {
     smile.set(withSpring(moodPose[mood].smile, springs.gentle));
@@ -166,50 +190,62 @@ export function Companion({ size, mood, health, style }: Props) {
           />
         </Rect>
 
-        <Oval rect={shadowRect} color="rgba(30,29,74,0.15)" />
+        <Garden size={size} groundY={groundY} plants={plants} />
 
-        <Group transform={bodyTransform} origin={vec(cx, groundY)}>
-          <Path path={body} color={bodyColor} />
-          <Oval
-            rect={{
-              x: cx - bodyW * 0.28,
-              y: groundY - bodyH * 0.28,
-              width: bodyW * 0.56,
-              height: bodyH * 0.26,
-            }}
-            color={bellyColor}
-          />
+        <Group transform={growthTransform} origin={vec(cx, groundY)}>
+          <Oval rect={shadowRect} color="rgba(30,29,74,0.15)" />
 
-          {[cx - eyeDX, cx + eyeDX].map((ex) => (
-            <Group key={ex} transform={eyeScaleY} origin={vec(ex, eyeY)}>
-              <Circle cx={ex} cy={eyeY} r={eyeR} color="white" />
+          <Group transform={bodyTransform} origin={vec(cx, groundY)}>
+            <Path path={body} color={bodyColor} />
+            <Oval
+              rect={{
+                x: cx - bodyW * 0.28,
+                y: groundY - bodyH * 0.28,
+                width: bodyW * 0.56,
+                height: bodyH * 0.26,
+              }}
+              color={bellyColor}
+            />
+
+            {[cx - eyeDX, cx + eyeDX].map((ex) => (
+              <Group key={ex} transform={eyeScaleY} origin={vec(ex, eyeY)}>
+                <Circle cx={ex} cy={eyeY} r={eyeR} color="white" />
+              </Group>
+            ))}
+            <Group transform={eyeScaleY} origin={vec(cx, eyeY)}>
+              <Circle c={leftPupil} r={eyeR * 0.5} color="#1E1D4A" />
+              <Circle c={rightPupil} r={eyeR * 0.5} color="#1E1D4A" />
             </Group>
-          ))}
-          <Group transform={eyeScaleY} origin={vec(cx, eyeY)}>
-            <Circle c={leftPupil} r={eyeR * 0.5} color="#1E1D4A" />
-            <Circle c={rightPupil} r={eyeR * 0.5} color="#1E1D4A" />
+
+            <Circle
+              cx={cx - eyeDX * 1.7}
+              cy={eyeY + size * 0.07}
+              r={size * 0.028}
+              color="rgba(255,120,145,0.35)"
+            />
+            <Circle
+              cx={cx + eyeDX * 1.7}
+              cy={eyeY + size * 0.07}
+              r={size * 0.028}
+              color="rgba(255,120,145,0.35)"
+            />
+
+            <Path
+              path={mouth}
+              style="stroke"
+              strokeWidth={size * 0.018}
+              strokeCap="round"
+              color="#1E1D4A"
+            />
+            <Accessories
+              items={accessories}
+              size={size}
+              cx={cx}
+              groundY={groundY}
+              bodyW={bodyW}
+              bodyH={bodyH}
+            />
           </Group>
-
-          <Circle
-            cx={cx - eyeDX * 1.7}
-            cy={eyeY + size * 0.07}
-            r={size * 0.028}
-            color="rgba(255,120,145,0.35)"
-          />
-          <Circle
-            cx={cx + eyeDX * 1.7}
-            cy={eyeY + size * 0.07}
-            r={size * 0.028}
-            color="rgba(255,120,145,0.35)"
-          />
-
-          <Path
-            path={mouth}
-            style="stroke"
-            strokeWidth={size * 0.018}
-            strokeCap="round"
-            color="#1E1D4A"
-          />
         </Group>
       </Canvas>
     </GestureDetector>
