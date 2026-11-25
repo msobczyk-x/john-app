@@ -117,9 +117,25 @@ export function createSqliteBackend(): Backend {
         ),
     },
 
+    purchases: {
+      async insert(p) {
+        await db().runAsync(
+          'INSERT INTO purchases (item_id, currency, price, ts) VALUES (?, ?, ?, ?)',
+          p.itemId,
+          p.currency,
+          p.price,
+          p.timestamp,
+        );
+      },
+      list: () =>
+        db().getAllAsync(
+          'SELECT item_id AS itemId, currency, price, ts AS timestamp FROM purchases ORDER BY ts',
+        ),
+    },
+
     async reset() {
       await db().execAsync(
-        'DELETE FROM monitor_events; DELETE FROM shield_interactions; DELETE FROM unlocks; DELETE FROM enforcement_gaps;',
+        'DELETE FROM monitor_events; DELETE FROM shield_interactions; DELETE FROM unlocks; DELETE FROM enforcement_gaps; DELETE FROM purchases;',
       );
     },
   };

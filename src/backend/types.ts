@@ -3,6 +3,7 @@ import type { EnforcementGap, MonitorEvent, ShieldInteraction } from 'expo-scree
 import type { ShieldPress } from '@/domain/friction/requests';
 import type { GapRecord, UnlockRecord } from '@/domain/gamification/summary';
 import type { FrictionMode } from '@/domain/groups/types';
+import type { Purchase } from '@/domain/life/shop';
 import type { StoredMonitorEvent } from '@/domain/usage/usage';
 
 /**
@@ -16,6 +17,7 @@ export type Backend = {
   shieldPresses: ShieldPressesRepository;
   unlocks: UnlocksRepository;
   enforcementGaps: EnforcementGapsRepository;
+  purchases: PurchasesRepository;
   /** Delete every row the current user owns. */
   reset(): Promise<void>;
 };
@@ -54,4 +56,10 @@ export type EnforcementGapsRepository = {
   /** Upsert by start time: an open gap gets its end once it closes. */
   upsert(gaps: EnforcementGap[]): Promise<void>;
   list(query: Since): Promise<GapRecord[]>;
+};
+
+/** Append-only: what John bought. Nothing is ever taken away. */
+export type PurchasesRepository = {
+  insert(purchase: Purchase): Promise<void>;
+  list(): Promise<Purchase[]>;
 };

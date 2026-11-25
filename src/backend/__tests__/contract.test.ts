@@ -56,10 +56,31 @@ export function backendContract(name: string, make: () => Backend) {
       ]);
     });
 
+    it('keeps purchases in time order', async () => {
+      await b.purchases.insert({
+        itemId: 'rug-round',
+        currency: 'money',
+        price: 1600,
+        timestamp: 9,
+      });
+      await b.purchases.insert({
+        itemId: 'plant-small',
+        currency: 'money',
+        price: 300,
+        timestamp: 3,
+      });
+      expect(await b.purchases.list()).toEqual([
+        { itemId: 'plant-small', currency: 'money', price: 300, timestamp: 3 },
+        { itemId: 'rug-round', currency: 'money', price: 1600, timestamp: 9 },
+      ]);
+    });
+
     it('resets everything', async () => {
       await b.unlocks.insert({ groupId: 'g1', mode: 'soft', kind: 'unlock', timestamp: 1 });
+      await b.purchases.insert({ itemId: 'radio', currency: 'money', price: 900, timestamp: 1 });
       await b.reset();
       expect(await b.unlocks.list({ since: 0 })).toEqual([]);
+      expect(await b.purchases.list()).toEqual([]);
     });
   });
 }

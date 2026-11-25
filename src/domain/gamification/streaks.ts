@@ -14,6 +14,8 @@ export type StreakState = {
   milestones: number[];
   /** Today is going well so far (not counted until it ends). */
   todayOnTrack: boolean;
+  /** The streak at the end of each finished day. */
+  afterDay: Record<string, number>;
 };
 
 /**
@@ -27,6 +29,7 @@ export function computeStreak(summaries: DaySummary[]): StreakState {
   let freezes = 0;
   const frozenDays: string[] = [];
   const milestones: number[] = [];
+  const afterDay: Record<string, number> = {};
 
   for (const s of summaries) {
     if (!s.final) continue;
@@ -41,6 +44,7 @@ export function computeStreak(summaries: DaySummary[]): StreakState {
     } else {
       current = 0;
     }
+    afterDay[s.day] = current;
   }
 
   const today = summaries.at(-1);
@@ -51,5 +55,6 @@ export function computeStreak(summaries: DaySummary[]): StreakState {
     frozenDays,
     milestones,
     todayOnTrack: !!today && !today.final && today.success,
+    afterDay,
   };
 }

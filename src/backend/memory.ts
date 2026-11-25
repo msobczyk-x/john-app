@@ -1,5 +1,6 @@
 import type { ShieldPress } from '@/domain/friction/requests';
 import type { GapRecord, UnlockRecord } from '@/domain/gamification/summary';
+import type { Purchase } from '@/domain/life/shop';
 import type { StoredMonitorEvent } from '@/domain/usage/usage';
 
 import type { Backend } from './types';
@@ -11,6 +12,7 @@ export function createMemoryBackend(): Backend {
   let pressKeys = new Set<string>();
   let unlocks: UnlockRecord[] = [];
   let gaps = new Map<number, GapRecord>();
+  let purchases: Purchase[] = [];
   let nextId = 1;
 
   const byTime = <T extends { timestamp: number }>(a: T, b: T) => a.timestamp - b.timestamp;
@@ -74,7 +76,14 @@ export function createMemoryBackend(): Backend {
       },
       list: async ({ since }) => [...gaps.values()].filter((g) => g.to === null || g.to >= since),
     },
+    purchases: {
+      async insert(p) {
+        purchases.push({ ...p });
+      },
+      list: async () => [...purchases].sort(byTime),
+    },
     async reset() {
+      purchases = [];
       events = new Map();
       presses = [];
       pressKeys = new Set();

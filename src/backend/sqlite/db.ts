@@ -35,6 +35,13 @@ const MIGRATIONS: string[] = [
      to_ts INTEGER,
      reason TEXT NOT NULL
    );`,
+  `CREATE TABLE purchases (
+     id INTEGER PRIMARY KEY AUTOINCREMENT,
+     item_id TEXT NOT NULL,
+     currency TEXT NOT NULL,
+     price INTEGER NOT NULL,
+     ts INTEGER NOT NULL
+   );`,
 ];
 
 let instance: SQLiteDatabase | null = null;
