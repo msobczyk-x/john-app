@@ -27,11 +27,11 @@ export function Screen({ children, footer, padTop, tabBar, hero }: Props) {
   return (
     <View style={[styles.root, { backgroundColor: colors.surface }]}>
       <ScrollView
-        contentInsetAdjustmentBehavior={hero ? 'never' : 'automatic'}
+        contentInsetAdjustmentBehavior={hero || padTop ? 'never' : 'automatic'}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={[
           !hero && styles.content,
-          padTop && !hero && { paddingTop: insets.top + space.lg },
+          padTop && !hero && { paddingTop: insets.top + space.md },
           !footer && { paddingBottom: insets.bottom + space.xl + (tabBar ? TAB_BAR_SPACE : 0) },
         ]}
       >
