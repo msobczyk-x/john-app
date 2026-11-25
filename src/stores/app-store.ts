@@ -3,6 +3,7 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
 import type { AppGroup } from '@/domain/groups/types';
+import { DEFAULT_DAY, type LifeBlock } from '@/domain/life/schedule';
 
 export type Goal = 'less-scrolling' | 'better-sleep' | 'more-focus' | 'be-present';
 
@@ -11,7 +12,9 @@ type AppState = {
   goal: Goal | null;
   companionName: string;
   baselineStartedAt: number | null;
+  /** The first group is the distraction list; John's day decides when it is shielded. */
   groups: AppGroup[];
+  day: LifeBlock[];
   /** Highest level already celebrated. */
   seenLevel: number;
   /** Achievements already celebrated. */
@@ -23,6 +26,7 @@ type AppState = {
   completeOnboarding: (now: number) => void;
   upsertGroup: (group: AppGroup) => void;
   removeGroup: (id: string) => void;
+  setDay: (day: LifeBlock[]) => void;
   reset: () => void;
 };
 
@@ -32,6 +36,7 @@ const initial = {
   companionName: 'Pip',
   baselineStartedAt: null,
   groups: [],
+  day: DEFAULT_DAY,
   seenLevel: 1,
   seenAchievements: [] as string[],
 } satisfies Partial<AppState>;
@@ -56,14 +61,16 @@ export const useAppStore = create<AppState>()(
           };
         }),
       removeGroup: (id) => set((s) => ({ groups: s.groups.filter((g) => g.id !== id) })),
+      setDay: (day) => set({ day }),
       reset: () => set(initial),
     }),
     {
       name: 'app-store',
-      version: 2,
+      version: 3,
       migrate: (persisted, version) => {
-        const state = persisted as Partial<AppState>;
-        if (version < 2) return { ...state, seenLevel: 1, seenAchievements: [] };
+        let state = persisted as Partial<AppState>;
+        if (version < 2) state = { ...state, seenLevel: 1, seenAchievements: [] };
+        if (version < 3) state = { ...state, day: DEFAULT_DAY };
         return state;
       },
       // Synchronous reads hydrate the store before the first render, so the

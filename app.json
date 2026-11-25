@@ -71,7 +71,7 @@
       "expoScreenTime": {
         "android": {
           "features": ["blocking", "monitoring", "usageReports", "shieldOpenApp"],
-          "accessibilityEngine": true
+          "accessibilityEngine": false
         }
       }
     }

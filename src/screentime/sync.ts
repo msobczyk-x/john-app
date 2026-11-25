@@ -11,27 +11,32 @@ import {
   validateGroups,
   type GroupValidationError,
 } from '@/domain/groups/activities';
-import type { AppGroup, FrictionMode } from '@/domain/groups/types';
+import type { AppGroup } from '@/domain/groups/types';
+import type { LifeBlock } from '@/domain/life/schedule';
+import { blockShield, limitShield, type ShieldCopy } from '@/domain/life/shield';
 
-const SHIELD_BUTTON: Record<FrictionMode, string> = {
-  soft: 'Breathe & unlock',
-  medium: 'Unlock with intention',
-  hard: 'Locked for today',
-};
+const INK = '#1F1B16';
+const MUTED = '#5E554A';
+const ACCENT = '#3F6B3A';
 
-function shieldFor(group: AppGroup, companionName: string): ShieldConfig {
+function toShieldConfig(copy: ShieldCopy): ShieldConfig {
   return {
-    title: { text: `${companionName} is guarding ${group.name}`, color: '#1F1B16' },
-    subtitle: {
-      text: 'You set this limit for a reason. Closing now counts as a win.',
-      color: '#5E554A',
-    },
-    icon: 'leaf.fill',
+    title: { text: copy.title, color: INK },
+    subtitle: { text: copy.subtitle, color: MUTED },
+    // Patched extension: not an SF Symbol name, so it loads this file from the App Group.
+    icon: copy.image,
     backgroundColor: '#F7F4EE',
     backgroundBlurStyle: 'systemUltraThinMaterial',
-    primaryButton: { text: "I'll skip it", color: '#FFFFFF', backgroundColor: '#3F6B3A' },
-    secondaryButton: { text: SHIELD_BUTTON[group.friction], color: '#3F6B3A' },
+    primaryButton: { text: copy.primary, color: '#FFFFFF', backgroundColor: ACCENT },
+    secondaryButton: { text: copy.secondary, color: ACCENT },
   };
+}
+
+function shieldFor(group: AppGroup, scheduleId: string | null, day: LifeBlock[]): ShieldConfig {
+  const block = scheduleId ? day.find((b) => b.id === scheduleId) : undefined;
+  return toShieldConfig(
+    block ? blockShield(block, group.friction) : limitShield(day, group.friction),
+  );
 }
 
 export type SyncResult =
@@ -39,11 +44,12 @@ export type SyncResult =
 
 /**
  * Make the native monitoring match the groups: one daily-limit activity per
- * enabled group plus one per schedule, each with its own shield styling.
+ * enabled group plus one per schedule, each with a shield showing what John
+ * is doing in that block.
  */
 export async function syncMonitoring(
   groups: AppGroup[],
-  opts: { baseline: boolean; companionName: string },
+  opts: { baseline: boolean; day: LifeBlock[] },
 ): Promise<SyncResult> {
   const validation = validateGroups(groups);
   if (validation.length) return { ok: false, validation };
@@ -56,18 +62,16 @@ export async function syncMonitoring(
         secondaryAction:
           group.friction === 'hard' ? ('defer' as const) : ({ type: 'openApp' } as const),
       };
-      const shield = shieldFor(group, opts.companionName);
-
       const limitName = limitActivityName(group.id);
       wanted.add(limitName);
-      ExpoScreenTime.setShieldConfigForActivity(limitName, shield);
+      ExpoScreenTime.setShieldConfigForActivity(limitName, shieldFor(group, null, opts.day));
       ExpoScreenTime.setShieldActionsForActivity(limitName, actions);
       await ExpoScreenTime.startMonitoring(buildLimitConfig(group, { baseline: opts.baseline }));
 
       for (const schedule of group.schedules) {
         const name = scheduleActivityName(group.id, schedule.id);
         wanted.add(name);
-        ExpoScreenTime.setShieldConfigForActivity(name, shield);
+        ExpoScreenTime.setShieldConfigForActivity(name, shieldFor(group, schedule.id, opts.day));
         ExpoScreenTime.setShieldActionsForActivity(name, actions);
         await ExpoScreenTime.startMonitoring(buildScheduleConfig(group, schedule));
       }

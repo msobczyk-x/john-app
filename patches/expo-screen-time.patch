@@ -1,0 +1,35 @@
+diff --git a/targets/ShieldConfigurationExtension/ShieldConfigurationExtension.swift b/targets/ShieldConfigurationExtension/ShieldConfigurationExtension.swift
+index 1ba445d61217a565e3022dc68c5b6f8d83296ad2..ff214b1f7600f37bf5a5ea419a40ba00ba9fa0a9 100644
+--- a/targets/ShieldConfigurationExtension/ShieldConfigurationExtension.swift
++++ b/targets/ShieldConfigurationExtension/ShieldConfigurationExtension.swift
+@@ -199,7 +199,7 @@ class ShieldConfigurationExtension: ShieldConfigurationDataSource {
+             shieldConfig = ShieldConfiguration(
+                 backgroundBlurStyle: shieldConfig.backgroundBlurStyle,
+                 backgroundColor: shieldConfig.backgroundColor,
+-                icon: UIImage(systemName: iconName),
++                icon: iconImage(named: iconName),
+                 title: shieldConfig.title,
+                 subtitle: shieldConfig.subtitle,
+                 primaryButtonLabel: shieldConfig.primaryButtonLabel,
+@@ -211,6 +211,21 @@ class ShieldConfigurationExtension: ShieldConfigurationDataSource {
+         return shieldConfig
+     }
+ 
++    /// An SF Symbol, or else an image file at that path inside the App Group
++    /// container (written there by the app), so the shield can show artwork.
++    private func iconImage(named name: String) -> UIImage? {
++        if let symbol = UIImage(systemName: name) {
++            return symbol
++        }
++        guard let appGroup = SharedDefaults.shared.getAppGroup(),
++              let container = FileManager.default.containerURL(
++                forSecurityApplicationGroupIdentifier: appGroup
++              ) else {
++            return nil
++        }
++        return UIImage(contentsOfFile: container.appendingPathComponent(name).path)
++    }
++
+     /// A config colour string parsed (`#RRGGBB` / `#RRGGBBAA`); nil when absent or unparsable, which drops the colour, not the label.
+     private func color(_ value: Any?) -> ShieldTextColors.RGBA? {
+         return (value as? String).flatMap(ShieldTextColors.RGBA.init(hex:))

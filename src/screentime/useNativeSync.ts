@@ -5,14 +5,16 @@ import { AppState } from 'react-native';
 import { backend } from '@/backend';
 import { invalidateHistory } from '@/backend/queries';
 import { pendingUnlockRequest, UNLOCK_REQUEST_MAX_AGE_MS } from '@/domain/friction/requests';
+import { monitoredGroups } from '@/domain/life/schedule';
 import { baselineDaysLeft } from '@/domain/usage/usage';
 import { useAppStore } from '@/stores/app-store';
 import { useRuntimeStore } from '@/stores/runtime-store';
 
+import { ensureShieldImages } from './shieldImages';
 import { importNativeEvents, syncMonitoring } from './sync';
 
 /**
- * Keeps native monitoring in step with the user's groups and, whenever the app
+ * Keeps native monitoring in step with the user's groups and day, and whenever the app
  * comes forward, imports what the extensions recorded and routes a pending
  * "unlock" press from the shield to the friction flow.
  */
@@ -20,14 +22,15 @@ export function useNativeSync(enabled: boolean) {
   const router = useRouter();
   const groups = useAppStore((s) => s.groups);
   const baselineStartedAt = useAppStore((s) => s.baselineStartedAt);
-  const companionName = useAppStore((s) => s.companionName);
+  const day = useAppStore((s) => s.day);
   const lastSignature = useRef('');
 
   const sync = useCallback(async () => {
     const baseline = baselineDaysLeft(baselineStartedAt, Date.now()) > 0;
-    const signature = JSON.stringify({ groups, baseline, companionName });
+    const signature = JSON.stringify({ groups, baseline, day });
     if (signature === lastSignature.current) return;
-    const result = await syncMonitoring(groups, { baseline, companionName });
+    await ensureShieldImages().catch((error) => console.warn('Shield images failed', error));
+    const result = await syncMonitoring(monitoredGroups(groups, day), { baseline, day });
     if (result.ok) {
       lastSignature.current = signature;
       useRuntimeStore.getState().setSyncError(null);
@@ -38,7 +41,7 @@ export function useNativeSync(enabled: boolean) {
           'error' in result ? result.error : result.validation.map((v) => v.code).join(', '),
         );
     }
-  }, [groups, baselineStartedAt, companionName]);
+  }, [groups, baselineStartedAt, day]);
 
   const importAndRoute = useCallback(async () => {
     try {
