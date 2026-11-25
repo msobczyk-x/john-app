@@ -2,19 +2,12 @@ import { Canvas, Picture, Rect } from '@shopify/react-native-skia';
 import { useMemo } from 'react';
 
 import type { JohnActivity } from '@/domain/life/schedule';
-import { skyPhase } from '@/ui/skia/companion/sky';
 
 import { gridPicture } from './draw';
 import { ROOM_H, ROOM_W, roomFrame, type RoomSlot } from './room';
+import { SKY, skyPhase } from './sky';
 import { composeFrame, SCENES } from './sprites';
 import { useFrameLoop } from './useFrameLoop';
-
-const SKY: Record<ReturnType<typeof skyPhase>, { x: string; X: string }> = {
-  dawn: { x: '#F1C9A8', X: '#F7E6D2' },
-  day: { x: '#BFDDEB', X: '#E6F2F4' },
-  dusk: { x: '#E39F7F', X: '#F0CFB3' },
-  night: { x: '#1F2340', X: '#3E3A5C' },
-};
 
 type Props = {
   activity: JohnActivity;

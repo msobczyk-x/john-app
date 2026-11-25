@@ -1,10 +1,12 @@
 import { HStack, Image, Spacer, Text, VStack } from '@expo/ui/swift-ui';
 import {
+  aspectRatio,
   containerBackground,
   font,
   foregroundStyle,
   monospacedDigit,
   padding,
+  resizable,
   widgetURL,
 } from '@expo/ui/swift-ui/modifiers';
 import { createWidget, type WidgetEnvironment } from 'expo-widgets';
@@ -19,21 +21,21 @@ const CompanionWidgetLayout = (props: CompanionWidgetProps, env: WidgetEnvironme
   const dark = env.colorScheme === 'dark';
   const ink = dark ? '#EFE9DE' : '#1F1B16';
   const muted = dark ? '#8A847A' : '#7B7266';
-  const leaf = dark ? '#7FB069' : '#5E8C4A';
+  const accent = dark ? '#8DB57F' : '#3F6B3A';
   return (
     <VStack
       alignment="leading"
-      spacing={4}
+      spacing={2}
       modifiers={[
-        containerBackground(dark ? '#1C1A18' : '#FDFBF7', 'widget'),
+        containerBackground(dark ? '#1C1A18' : '#F7F4EE', 'widget'),
         widgetURL('screentimeblock://'),
       ]}
     >
       <HStack spacing={4}>
-        <Image systemName="leaf.fill" size={15} color={leaf} />
+        <Image systemName="flame.fill" size={13} color={accent} />
         <Text
           modifiers={[
-            font({ size: 15, weight: 'semibold' }),
+            font({ size: 13, weight: 'semibold' }),
             monospacedDigit(),
             foregroundStyle(ink),
           ]}
@@ -41,24 +43,33 @@ const CompanionWidgetLayout = (props: CompanionWidgetProps, env: WidgetEnvironme
           {`${props.streak}`}
         </Text>
         <Spacer />
-        <Text modifiers={[font({ size: 12 }), monospacedDigit(), foregroundStyle(muted)]}>
-          {`Level ${props.level}`}
+        <Image systemName="dollarsign.circle.fill" size={13} color={accent} />
+        <Text modifiers={[font({ size: 13 }), monospacedDigit(), foregroundStyle(muted)]}>
+          {props.money}
         </Text>
       </HStack>
-      <Spacer />
-      <Text modifiers={[font({ size: 15, weight: 'semibold' }), foregroundStyle(ink)]}>
+      {props.image ? (
+        <Image
+          uiImage={props.image}
+          modifiers={[resizable(), aspectRatio({ ratio: 1, contentMode: 'fit' })]}
+        />
+      ) : (
+        <Spacer />
+      )}
+      <Text modifiers={[font({ size: 14, weight: 'semibold' }), foregroundStyle(ink)]}>
         {props.title}
       </Text>
-      <Text modifiers={[font({ size: 12 }), foregroundStyle(muted), padding({ top: 1 })]}>
-        {props.budget}
+      <Text modifiers={[font({ size: 11 }), foregroundStyle(muted), padding({ top: 1 })]}>
+        {props.subtitle}
       </Text>
     </VStack>
   );
 };
 
 export default createWidget('CompanionWidget', CompanionWidgetLayout, {
-  title: 'Open the app to hatch',
-  budget: '',
+  title: 'Open john. to meet John',
+  subtitle: '',
   streak: 0,
-  level: 1,
+  money: '0',
+  image: '',
 });

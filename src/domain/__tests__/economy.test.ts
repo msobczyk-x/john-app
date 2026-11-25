@@ -1,6 +1,6 @@
 import { computeStreak } from '../gamification/streaks';
 import type { DaySummary } from '../gamification/summary';
-import { improvement, MAX_IMPROVEMENT, rollingBaseline } from '../life/baseline';
+import { improvement, MAX_IMPROVEMENT, rollingBaseline, weeklyReclaimed } from '../life/baseline';
 import {
   bonusKept,
   dailyPay,
@@ -66,6 +66,12 @@ describe('work hours', () => {
     expect(workHours(DEFAULT_DAY, start(5))).toBe(0); // Saturday
     expect(workHours(DEFAULT_DAY, start(0), start(0) + 11.5 * 3600_000)).toBe(2.5);
   });
+
+  it('skips work before John moved in', () => {
+    const joined = start(0) + 11 * 3600_000;
+    expect(workHours(DEFAULT_DAY, start(0), start(0) + 12 * 3600_000, joined)).toBe(1);
+    expect(workHours(DEFAULT_DAY, start(0), undefined, joined)).toBe(6);
+  });
 });
 
 describe('dailyPay and wallet', () => {
@@ -106,6 +112,19 @@ describe('happiness', () => {
     );
     expect(happiness(rough)).toBe(HAPPINESS_FLOOR);
     expect(happiness([summary(1), summary(2)])).toBe(100);
+  });
+});
+
+describe('weekly time reclaimed', () => {
+  it('sums the last 7 finished days below the baseline', () => {
+    const days = [
+      summary(0, { baseline: true, totalUsed: 0 }),
+      ...Array.from({ length: 8 }, (_, i) => summary(i + 1, { totalUsed: 300 })),
+      summary(9, { totalUsed: 500 }),
+      summary(10, { final: false, totalUsed: 0 }),
+    ];
+    expect(weeklyReclaimed(days, 360)).toBe(6 * 60);
+    expect(weeklyReclaimed(days, null)).toBe(0);
   });
 });
 

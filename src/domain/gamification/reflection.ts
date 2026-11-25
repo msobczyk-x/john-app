@@ -14,6 +14,10 @@ export type WeeklyReflection = {
   goodDays: number;
   urgesResisted: number;
   unlocks: number;
+  /** Minutes under the baseline, summed over the week's finished days. */
+  minutesReclaimed: number;
+  /** Days covered (YYYY-MM-DD), to join with John's pay. */
+  days: string[];
   /** Lightest finished day of the week, if any. */
   bestDay: { start: number; minutes: number } | null;
   challenge: ChallengeStatus;
@@ -56,6 +60,10 @@ export function weeklyReflection(
     goodDays: days.filter((d) => d.final && d.success).length,
     urgesResisted: days.reduce((sum, d) => sum + d.urgesResisted, 0),
     unlocks: days.reduce((sum, d) => sum + d.unlocks + d.hardPasses, 0),
+    minutesReclaimed: baseline
+      ? finished.reduce((sum, d) => sum + Math.max(0, baseline - d.totalUsed), 0)
+      : 0,
+    days: days.map((d) => d.day),
     bestDay: best ? { start: best.start, minutes: best.totalUsed } : null,
     challenge: evaluateWeek(summaries, start, baseline),
   };

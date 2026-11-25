@@ -5,6 +5,7 @@ import type { CompanionWidgetProps } from './types';
 /** Platforms without widgets (web, tests): updates are no-ops. */
 const CompanionWidget = {
   updateSnapshot: (_props: CompanionWidgetProps) => {},
+  updateTimeline: (_entries: { date: Date; props: CompanionWidgetProps }[]) => {},
   reload: () => {},
 };
 

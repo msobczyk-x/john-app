@@ -3,34 +3,48 @@ import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import { ACHIEVEMENTS } from '@/domain/gamification/achievements';
+import { rollingBaseline, weeklyReclaimed } from '@/domain/life/baseline';
+import { LimitStepper } from '@/features/groups/LimitStepper';
+import { formatCoins, formatMinutes } from '@/features/life/copy';
+import { useLife } from '@/features/life/useLife';
 import { useProgress } from '@/features/progress/useProgress';
-import { AppText, Card, Icon, PressableScale, Screen } from '@/ui/components';
+import { useAppStore } from '@/stores/app-store';
+import { AppText, Button, Card, Icon, PressableScale, Screen } from '@/ui/components';
 import { iconFor, icons } from '@/ui/icons';
 import { enter } from '@/ui/motion';
 import { StreakFlame } from '@/ui/skia/StreakFlame';
 import { WeekChart } from '@/ui/skia/WeekChart';
-import { XPRing } from '@/ui/skia/XPRing';
 import { radius, space, useTheme } from '@/ui/theme';
 
 const WEEKDAY = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const GRID_COLUMNS = 3;
-
-function formatSaved(min: number): string {
-  if (min < 60) return `${min} min`;
-  return `${Math.floor(min / 60)} h ${min % 60} min`;
-}
+/** Achievements tied to XP levels and challenges, which have no UI in the MVP. */
+const HIDDEN_ACHIEVEMENTS = new Set(['level-5', 'challenge-1']);
+const DEFAULT_GOAL_MIN = 60;
 
 export default function ProgressScreen() {
   const router = useRouter();
   const { width } = useWindowDimensions();
   const { colors } = useTheme();
   const p = useProgress();
+  const life = useLife();
+  const goal = useAppStore((s) => s.goalMinutes);
+  const setGoal = useAppStore((s) => s.setGoalMinutes);
+  const rolling = rollingBaseline(p.summaries);
+  const reclaimed = weeklyReclaimed(p.summaries, p.baseline);
+  // The real change, uncapped (the payout multiplier caps at 50%).
+  const better =
+    rolling === null || !p.baseline ? 0 : Math.max(0, (p.baseline - rolling) / p.baseline);
+  const weekPay = life.pay
+    .filter((d) => d.final)
+    .slice(-7)
+    .reduce((sum, d) => sum + d.money, 0);
+  const achievements = ACHIEVEMENTS.filter((a) => !HIDDEN_ACHIEVEMENTS.has(a.id));
   const week = p.summaries.slice(-7).map((s) => ({
     label: WEEKDAY[new Date(s.start).getDay()],
     minutes: s.totalUsed,
     success: s.final ? s.success : null,
   }));
-  const challenge = p.challenge;
   const badgeWidth = (width - space.md * 2 - space.sm * (GRID_COLUMNS - 1)) / GRID_COLUMNS;
 
   return (
@@ -39,38 +53,70 @@ export default function ProgressScreen() {
 
       <Animated.View entering={enter()}>
         <Card style={styles.hero}>
-          <XPRing ratio={p.level.ratio} size={96} stroke={8}>
-            <AppText variant="caption" tone="muted">
-              Level
-            </AppText>
-            <AppText variant="title">{p.level.level}</AppText>
-          </XPRing>
-          <View style={styles.heroStats}>
-            <View style={styles.tight}>
-              <AppText variant="heading" style={styles.tabular}>
-                {p.xp} XP
-              </AppText>
-              <AppText variant="caption" tone="muted" style={styles.tabular}>
-                {p.level.needed - p.level.into} XP to level {p.level.level + 1}
-              </AppText>
-            </View>
-            <View style={styles.streakRow}>
-              <StreakFlame streak={p.streak.current} size={28} />
-              <View style={styles.tight}>
-                <AppText variant="heading" style={styles.tabular}>
-                  {p.streak.current}-day streak
-                </AppText>
-                <AppText variant="caption" tone="muted" style={styles.tabular}>
-                  Best {p.streak.best} · {p.streak.freezes} freeze
-                  {p.streak.freezes === 1 ? '' : 's'}
-                </AppText>
-              </View>
-            </View>
+          <AppText variant="label" tone="secondary">
+            Time reclaimed this week
+          </AppText>
+          <AppText variant="display" tone="accent">
+            {formatMinutes(reclaimed)}
+          </AppText>
+          <View style={[styles.compare, { borderTopColor: colors.hairline }]}>
+            <Figure label="Before" value={p.baseline === null ? '—' : formatMinutes(p.baseline)} />
+            <Figure label="Last 4 weeks" value={rolling === null ? '—' : formatMinutes(rolling)} />
+            <Figure
+              label="Better"
+              value={rolling === null ? '—' : `${Math.round(better * 100)}%`}
+            />
           </View>
+          <AppText variant="caption" tone="muted">
+            Distracting apps, average per day. “Before” is your settling-in week.
+          </AppText>
         </Card>
       </Animated.View>
 
       <Animated.View entering={enter(1)}>
+        <Card style={styles.streak}>
+          <StreakFlame streak={p.streak.current} size={36} />
+          <View style={[styles.flex, styles.tight]}>
+            <AppText variant="heading" style={styles.tabular}>
+              {p.streak.current}-day streak
+            </AppText>
+            <AppText variant="caption" tone="muted" style={styles.tabular}>
+              Best {p.streak.best} · {p.streak.freezes} freeze{p.streak.freezes === 1 ? '' : 's'} ·
+              John earned {formatCoins(weekPay)} this week
+            </AppText>
+          </View>
+        </Card>
+      </Animated.View>
+
+      <Animated.View entering={enter(2)}>
+        <Card style={styles.goal}>
+          <AppText variant="label" tone="secondary">
+            Your goal
+          </AppText>
+          {goal === null ? (
+            <>
+              <AppText variant="body" tone="secondary">
+                Set how much distracting time a day feels healthy. At or under it, John keeps his
+                full bonus, so holding a good habit pays as well as building it.
+              </AppText>
+              <Button
+                variant="secondary"
+                label="Set a goal"
+                onPress={() => setGoal(DEFAULT_GOAL_MIN)}
+              />
+            </>
+          ) : (
+            <>
+              <LimitStepper value={goal} onChange={setGoal} />
+              <AppText variant="caption" tone="muted">
+                At or under this, John&apos;s improvement bonus stays at its maximum.
+              </AppText>
+            </>
+          )}
+        </Card>
+      </Animated.View>
+
+      <Animated.View entering={enter(3)}>
         <PressableScale
           accessibilityRole="button"
           accessibilityLabel="Open your week in review"
@@ -89,65 +135,14 @@ export default function ProgressScreen() {
         </PressableScale>
       </Animated.View>
 
-      <Animated.View entering={enter(2)}>
+      <Animated.View entering={enter(4)}>
         <Card>
           <AppText variant="label" tone="secondary">
             Last 7 days
           </AppText>
           <WeekChart days={week} baseline={p.baseline} width={width - space.md * 4 - 2} />
-          {p.minutesSaved > 0 ? (
-            <View style={[styles.saved, { borderTopColor: colors.hairline }]}>
-              <AppText variant="title" tone="accent">
-                {formatSaved(p.minutesSaved)}
-              </AppText>
-              <AppText variant="caption" tone="muted">
-                reclaimed since your baseline week
-              </AppText>
-            </View>
-          ) : null}
         </Card>
       </Animated.View>
-
-      {challenge ? (
-        <Animated.View entering={enter(3)}>
-          <Card style={styles.challenge}>
-            <AppText variant="label" tone="secondary">
-              This week&apos;s challenge
-            </AppText>
-            <View style={styles.challengeRow}>
-              <View style={[styles.iconTile, { backgroundColor: colors.raised }]}>
-                <Icon name={iconFor(challenge.def.id)} size={20} color={colors.inkSecondary} />
-              </View>
-              <View style={[styles.flex, styles.tight]}>
-                <AppText variant="heading">{challenge.def.title}</AppText>
-                <AppText variant="caption" tone="muted">
-                  {challenge.def.description}
-                </AppText>
-              </View>
-            </View>
-            <View style={[styles.track, { backgroundColor: colors.raised }]}>
-              <View
-                style={[
-                  styles.fill,
-                  {
-                    backgroundColor: challenge.done ? colors.success : colors.accent,
-                    width: `${(challenge.progress / challenge.def.target) * 100}%`,
-                  },
-                ]}
-              />
-            </View>
-            <AppText
-              variant="caption"
-              tone={challenge.done ? 'accent' : 'muted'}
-              style={styles.tabular}
-            >
-              {challenge.done
-                ? `Done · +${challenge.def.reward} XP`
-                : `${challenge.progress} of ${challenge.def.target} · +${challenge.def.reward} XP`}
-            </AppText>
-          </Card>
-        </Animated.View>
-      ) : null}
 
       <View style={styles.section}>
         <View style={styles.sectionHeader}>
@@ -155,11 +150,12 @@ export default function ProgressScreen() {
             Achievements
           </AppText>
           <AppText variant="caption" tone="muted" style={styles.tabular}>
-            {p.achievements.length} of {ACHIEVEMENTS.length}
+            {achievements.filter((a) => p.achievements.includes(a.id)).length} of{' '}
+            {achievements.length}
           </AppText>
         </View>
         <View style={styles.grid}>
-          {ACHIEVEMENTS.map((a, i) => {
+          {achievements.map((a, i) => {
             const unlocked = p.achievements.includes(a.id);
             return (
               <Animated.View key={a.id} entering={enter(4 + i)} style={{ width: badgeWidth }}>
@@ -199,31 +195,34 @@ export default function ProgressScreen() {
   );
 }
 
+function Figure({ label, value }: { label: string; value: string }) {
+  return (
+    <View style={styles.figure}>
+      <AppText variant="heading" style={styles.tabular}>
+        {value}
+      </AppText>
+      <AppText variant="caption" tone="muted">
+        {label}
+      </AppText>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   tight: { gap: 2 },
   tabular: { fontVariant: ['tabular-nums'] },
-  hero: { flexDirection: 'row', alignItems: 'center', gap: space.md },
-  heroStats: { flex: 1, gap: 12 },
-  streakRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  saved: {
+  hero: { gap: space.xs },
+  compare: {
+    flexDirection: 'row',
     borderTopWidth: StyleSheet.hairlineWidth,
     paddingTop: 12,
     marginTop: space.xs,
-    gap: 2,
   },
+  figure: { flex: 1, gap: 2 },
+  streak: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  goal: { gap: space.sm },
   review: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  challenge: { gap: 12 },
-  challengeRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  iconTile: {
-    width: 44,
-    height: 44,
-    borderRadius: radius.sm,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  track: { height: 8, borderRadius: 4, overflow: 'hidden' },
-  fill: { height: '100%', borderRadius: 4 },
   section: { gap: space.sm, marginTop: space.sm },
   sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },

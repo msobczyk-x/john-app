@@ -68,7 +68,8 @@ export async function syncMonitoring(
       ExpoScreenTime.setShieldActionsForActivity(limitName, actions);
       await ExpoScreenTime.startMonitoring(buildLimitConfig(group, { baseline: opts.baseline }));
 
-      for (const schedule of group.schedules) {
+      // The settling-in week only measures: day blocks start shielding after it.
+      for (const schedule of opts.baseline ? [] : group.schedules) {
         const name = scheduleActivityName(group.id, schedule.id);
         wanted.add(name);
         ExpoScreenTime.setShieldConfigForActivity(name, shieldFor(group, schedule.id, opts.day));

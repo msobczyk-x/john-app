@@ -1,13 +1,5 @@
 import { unlockedAchievements } from './achievements';
 import { challengeHistory, type ChallengeStatus } from './challenges';
-import {
-  type Accessory,
-  accessoriesForLevel,
-  type CompanionStage,
-  gardenPlants,
-  healthFromHistory,
-  stageForLevel,
-} from './companion';
 import { type LevelProgress, levelProgress } from './levels';
 import { computeStreak, type StreakState } from './streaks';
 import { baselineMinutes, buildDaySummaries, type DaySummary, type HistoryInput } from './summary';
@@ -21,10 +13,6 @@ export type Progress = {
   breakdown: XpBreakdown;
   level: LevelProgress;
   streak: StreakState;
-  health: number;
-  stage: CompanionStage;
-  accessories: Accessory[];
-  plants: number;
   challenge: ChallengeStatus | null;
   achievements: string[];
   minutesSaved: number;
@@ -62,10 +50,6 @@ export function computeProgress(input: Omit<HistoryInput, 'baselineDays'>): Prog
     breakdown,
     level,
     streak,
-    health: healthFromHistory(summaries, streak.frozenDays),
-    stage: stageForLevel(level.level),
-    accessories: accessoriesForLevel(level.level),
-    plants: gardenPlants(summaries),
     challenge: weeks.at(-1) ?? null,
     achievements,
     minutesSaved,

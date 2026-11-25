@@ -7,6 +7,7 @@ import {
 import type { AppGroup } from '../groups/types';
 import {
   activityAt,
+  activityChanges,
   blockAt,
   DEFAULT_DAY,
   type LifeBlock,
@@ -134,5 +135,15 @@ describe('day blocks → monitoring', () => {
     }));
     const errors = validateGroups([withDaySchedules(list, many)]);
     expect(errors).toEqual([{ code: 'TOO_MANY_ACTIVITIES', used: 20, max: MAX_ACTIVITIES }]);
+  });
+});
+
+describe('activityChanges', () => {
+  it('lists block boundaries in the window, starting now', () => {
+    const now = at(23, 16).getTime();
+    const changes = activityChanges(DEFAULT_DAY, now, 24).map((t) =>
+      new Date(t).toTimeString().slice(0, 5),
+    );
+    expect(changes).toEqual(['16:00', '17:00', '21:00', '22:00', '07:00', '09:00']);
   });
 });

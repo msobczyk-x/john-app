@@ -1,4 +1,3 @@
-import { moodFromBudgets } from '../companion/mood';
 import {
   pendingUnlockRequest,
   type ShieldPress,
@@ -42,14 +41,5 @@ describe('urgesResisted', () => {
       press({ button: 'secondary', timestamp: 20 }),
     ];
     expect(urgesResisted(presses, 0, 40)).toBe(1);
-  });
-});
-
-describe('moodFromBudgets', () => {
-  it('maps budget pressure to mood', () => {
-    expect(moodFromBudgets([])).toBe('happy');
-    expect(moodFromBudgets([0.2, 0.5])).toBe('happy');
-    expect(moodFromBudgets([0.2, 0.85])).toBe('neutral');
-    expect(moodFromBudgets([1, 0.1])).toBe('sleepy');
   });
 });

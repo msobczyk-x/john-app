@@ -27,6 +27,7 @@ export function useLife(): Life {
   const progress = useProgress();
   const day = useAppStore((s) => s.day);
   const goal = useAppStore((s) => s.goalMinutes);
+  const startedAt = useAppStore((s) => s.baselineStartedAt) ?? undefined;
   const now = useRuntimeStore((s) => s.now);
   const purchases = usePurchases();
 
@@ -38,6 +39,7 @@ export function useLife(): Life {
     goal,
     day,
     now,
+    startedAt,
   });
   const block = blockAt(day, new Date(now));
   const value = happiness(progress.summaries);

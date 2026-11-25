@@ -21,7 +21,7 @@ const CompanionWidgetLayout = (props: CompanionWidgetProps, env: WidgetEnvironme
       </Box>
       <Box contentAlignment="topEnd" modifiers={[fillMaxSize()]}>
         <Text style={{ fontSize: 12 }} color={muted}>
-          {`Level ${props.level}`}
+          {props.money}
         </Text>
       </Box>
       <Box contentAlignment="bottomStart" modifiers={[fillMaxSize()]}>
@@ -30,7 +30,7 @@ const CompanionWidgetLayout = (props: CompanionWidgetProps, env: WidgetEnvironme
             {props.title}
           </Text>
           <Text style={{ fontSize: 12 }} color={muted}>
-            {props.budget}
+            {props.subtitle}
           </Text>
         </Column>
       </Box>
@@ -39,8 +39,9 @@ const CompanionWidgetLayout = (props: CompanionWidgetProps, env: WidgetEnvironme
 };
 
 export default createWidget('CompanionWidget', CompanionWidgetLayout, {
-  title: 'Open the app to hatch',
-  budget: '',
+  title: 'Open john. to meet John',
+  subtitle: '',
   streak: 0,
-  level: 1,
+  money: '0',
+  image: '',
 });

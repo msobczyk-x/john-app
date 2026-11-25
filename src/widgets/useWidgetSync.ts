@@ -1,44 +1,36 @@
-import { useEffect, useMemo } from 'react';
+import { Paths } from 'expo-file-system';
+import { useEffect } from 'react';
+import { Platform } from 'react-native';
 
-import { moodFromBudgets } from '@/domain/companion/mood';
-import { BASELINE_DAYS, baselineDaysLeft } from '@/domain/usage/usage';
-import { useProgress } from '@/features/progress/useProgress';
-import { useTodayUsage } from '@/features/today/useTodayUsage';
+import { activityChanges } from '@/domain/life/schedule';
+import { useLife } from '@/features/life/useLife';
+import { APP_GROUP } from '@/screentime/shieldImages';
 import { useAppStore } from '@/stores/app-store';
 import { useRuntimeStore } from '@/stores/runtime-store';
 
 import CompanionWidget from './CompanionWidget';
 import { widgetSnapshot } from './snapshot';
 
-/** Pushes a fresh widget snapshot whenever what it shows changes. */
-export function useWidgetSync() {
-  const name = useAppStore((s) => s.companionName);
-  const groups = useAppStore((s) => s.groups);
-  const baselineStartedAt = useAppStore((s) => s.baselineStartedAt);
-  const now = useRuntimeStore((s) => s.now);
-  const usage = useTodayUsage(groups);
-  const progress = useProgress();
-  const streak = progress.streak.current;
-  const level = progress.level.level;
+function containerUri(): string | null {
+  if (Platform.OS !== 'ios') return null;
+  return Paths.appleSharedContainers[APP_GROUP]?.uri ?? null;
+}
 
-  const snapshot = useMemo(
-    () =>
-      widgetSnapshot({
-        name,
-        mood: moodFromBudgets(usage.map((u) => u.progress)),
-        streak,
-        level,
-        baselineDaysLeft: baselineDaysLeft(baselineStartedAt, now),
-        baselineDays: BASELINE_DAYS,
-        budgets: usage.map((u) => ({
-          name: u.group.name,
-          used: u.used,
-          limit: u.group.dailyLimitMin,
-        })),
-      }),
-    [name, usage, streak, level, baselineStartedAt, now],
-  );
-  const key = JSON.stringify(snapshot);
+/**
+ * Schedules one widget entry per block boundary for the next two days, so
+ * John's activity on the home screen keeps up with the clock while the app is
+ * closed.
+ */
+export function useWidgetSync() {
+  const day = useAppStore((s) => s.day);
+  const now = useRuntimeStore((s) => s.now);
+  const { streak, wallet } = useLife();
+  const input = { day, streak, money: wallet.money, containerUri: containerUri() };
+  const entries = activityChanges(day, now).map((at) => ({
+    date: new Date(at),
+    props: widgetSnapshot(input, at),
+  }));
+  const key = JSON.stringify(entries);
 
   // The layout ships with the JS bundle (and so with OTA updates); redraw once
   // per launch so a new layout shows even when the data has not changed.
@@ -52,7 +44,10 @@ export function useWidgetSync() {
 
   useEffect(() => {
     try {
-      CompanionWidget.updateSnapshot(JSON.parse(key));
+      const parsed = JSON.parse(key) as { date: string; props: never }[];
+      CompanionWidget.updateTimeline(
+        parsed.map((e) => ({ date: new Date(e.date), props: e.props })),
+      );
     } catch (error) {
       console.warn('Widget update failed', error);
     }

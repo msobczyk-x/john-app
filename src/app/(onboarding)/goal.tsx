@@ -44,11 +44,11 @@ export default function GoalScreen() {
   return (
     <Screen
       padTop
-      footer={<Button label="Continue" disabled={!goal} onPress={() => router.push('/hatch')} />}
+      footer={<Button label="Continue" disabled={!goal} onPress={() => router.push('/meet')} />}
     >
       <AppText variant="title">What do you want more of?</AppText>
       <AppText variant="body" tone="secondary">
-        Pick one. Nudges and challenges are tuned around it.
+        Pick one. John&apos;s day starts from it, and you can change everything later.
       </AppText>
       {GOALS.map((g, i) => {
         const active = g.goal === goal;

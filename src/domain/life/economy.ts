@@ -32,8 +32,16 @@ export function payout(base: number, multiplier: number, kept: number): number {
   return Math.round(base * (1 + (multiplier - 1) * kept));
 }
 
-/** Work hours on the calendar day `start` (local midnight), by the blocks that start that day. */
-export function workHours(blocks: LifeBlock[], start: number, until?: number): number {
+/**
+ * Work hours on the calendar day `start` (local midnight), by the blocks that
+ * start that day, counting only time after `since` and before `until`.
+ */
+export function workHours(
+  blocks: LifeBlock[],
+  start: number,
+  until?: number,
+  since = -Infinity,
+): number {
   const date = new Date(start);
   const weekday = date.getDay() + 1;
   let minutes = 0;
@@ -42,9 +50,10 @@ export function workHours(blocks: LifeBlock[], start: number, until?: number): n
     if (b.weekdays && !b.weekdays.includes(weekday)) continue;
     const from = new Date(start);
     from.setHours(b.start.hour, b.start.minute, 0, 0);
-    const length = intervalMinutes(b.start, b.end);
-    const elapsed = until === undefined ? length : (until - from.getTime()) / 60000;
-    minutes += Math.min(length, Math.max(0, elapsed));
+    const blockStart = from.getTime();
+    const blockEnd = blockStart + intervalMinutes(b.start, b.end) * 60000;
+    const counted = Math.min(blockEnd, until ?? blockEnd) - Math.max(blockStart, since);
+    minutes += Math.max(0, counted) / 60000;
   }
   return minutes / 60;
 }
@@ -70,16 +79,18 @@ export type EconomyInput = {
   goal: number | null;
   day: LifeBlock[];
   now: number;
+  /** When John moved in: work before that is not his. */
+  startedAt?: number;
 };
 
 /** What John earned each day. Today is an estimate so far; it is paid once the day ends. */
 export function dailyPay(input: EconomyInput): DayPay[] {
-  const { summaries, streakAfterDay, baseline, goal, day, now } = input;
+  const { summaries, streakAfterDay, baseline, goal, day, now, startedAt } = input;
   let previous: string | null = null;
   return summaries.map((s) => {
     const streak = previous ? (streakAfterDay[previous] ?? 0) : 0;
     previous = s.day;
-    const hours = workHours(day, s.start, s.final ? undefined : now);
+    const hours = workHours(day, s.start, s.final ? undefined : now, startedAt);
     const share = s.baseline ? 0 : improvement(s.totalUsed, baseline, goal);
     const multiplier = improvementMultiplier(share) * streakMultiplier(streak);
     const kept = bonusKept(s.unlocks, s.hardPasses);

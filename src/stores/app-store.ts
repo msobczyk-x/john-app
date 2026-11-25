@@ -10,7 +10,6 @@ export type Goal = 'less-scrolling' | 'better-sleep' | 'more-focus' | 'be-presen
 type AppState = {
   onboardingDone: boolean;
   goal: Goal | null;
-  companionName: string;
   baselineStartedAt: number | null;
   /** The first group is the distraction list; John's day decides when it is shielded. */
   groups: AppGroup[];
@@ -27,8 +26,8 @@ type AppState = {
   markPaydaySeen: (day: string) => void;
   markAchievementsSeen: (ids: string[]) => void;
   setGoal: (goal: Goal) => void;
-  setCompanionName: (name: string) => void;
-  completeOnboarding: (now: number) => void;
+  /** Ends onboarding and starts the settling-in (baseline) week now. */
+  completeOnboarding: () => void;
   upsertGroup: (group: AppGroup) => void;
   removeGroup: (id: string) => void;
   setDay: (day: LifeBlock[]) => void;
@@ -39,7 +38,6 @@ type AppState = {
 const initial = {
   onboardingDone: false,
   goal: null,
-  companionName: 'Pip',
   baselineStartedAt: null,
   groups: [],
   day: DEFAULT_DAY,
@@ -58,8 +56,7 @@ export const useAppStore = create<AppState>()(
       markPaydaySeen: (seenPayday) => set({ seenPayday }),
       markAchievementsSeen: (ids) =>
         set((s) => ({ seenAchievements: [...new Set([...s.seenAchievements, ...ids])] })),
-      setCompanionName: (companionName) => set({ companionName }),
-      completeOnboarding: (now) => set({ onboardingDone: true, baselineStartedAt: now }),
+      completeOnboarding: () => set({ onboardingDone: true, baselineStartedAt: Date.now() }),
       upsertGroup: (group) =>
         set((s) => {
           const exists = s.groups.some((g) => g.id === group.id);

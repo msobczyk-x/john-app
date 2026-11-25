@@ -21,3 +21,12 @@ export function improvement(used: number, baseline: number | null, goal: number 
   if (baseline === null || baseline <= 0) return 0;
   return Math.min(MAX_IMPROVEMENT, Math.max(0, (baseline - used) / baseline));
 }
+
+/** Minutes reclaimed against the initial baseline over the last 7 finished days. */
+export function weeklyReclaimed(summaries: DaySummary[], baseline: number | null): number {
+  if (baseline === null) return 0;
+  return summaries
+    .filter((s) => s.final && !s.baseline)
+    .slice(-7)
+    .reduce((sum, s) => sum + Math.max(0, baseline - s.totalUsed), 0);
+}

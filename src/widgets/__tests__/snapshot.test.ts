@@ -1,44 +1,31 @@
+import { DEFAULT_DAY } from '@/domain/life/schedule';
+
 import { widgetSnapshot } from '../snapshot';
 
-const base = {
-  name: 'Pip',
-  mood: 'happy' as const,
+/** 2026-11-23 is a Monday. */
+const at = (hour: number) => new Date(2026, 10, 23, hour).getTime();
+const input = {
+  day: DEFAULT_DAY,
   streak: 4,
-  level: 3,
-  baselineDaysLeft: 0,
-  baselineDays: 7,
-  budgets: [
-    { name: 'Social', used: 10, limit: 30 },
-    { name: 'Video', used: 40, limit: 45 },
-  ],
+  money: 12345,
+  containerUri: 'file:///group/',
 };
 
 describe('widgetSnapshot', () => {
-  it('shows the tightest remaining budget', () => {
-    expect(widgetSnapshot(base)).toEqual({
-      title: 'Pip is thriving',
-      budget: 'Video · 5 min left',
+  it('shows what John is doing at that moment', () => {
+    expect(widgetSnapshot(input, at(10))).toEqual({
+      title: 'John is working',
+      subtitle: 'Work · until 17:00',
       streak: 4,
-      level: 3,
+      money: (12345).toLocaleString(undefined, { maximumFractionDigits: 0 }),
+      image: 'file:///group/john/working.png',
     });
+    expect(widgetSnapshot(input, at(23)).title).toBe('John is asleep');
   });
 
-  it('calls out a reached limit', () => {
-    const s = widgetSnapshot({
-      ...base,
-      mood: 'sleepy',
-      budgets: [{ name: 'Social', used: 30, limit: 30 }],
-    });
-    expect(s).toMatchObject({
-      title: 'Pip is napping',
-      budget: 'Social limit reached',
-    });
-  });
-
-  it('shows baseline progress and the empty state', () => {
-    expect(widgetSnapshot({ ...base, baselineDaysLeft: 5 }).budget).toBe(
-      'Baseline week · day 3 of 7',
-    );
-    expect(widgetSnapshot({ ...base, budgets: [] }).budget).toBe('No limits yet');
+  it('falls back to free time and no image without a container', () => {
+    const s = widgetSnapshot({ ...input, containerUri: null }, at(21) + 30 * 60_000);
+    expect(s.subtitle).toBe('Free time');
+    expect(s.image).toBe('');
   });
 });

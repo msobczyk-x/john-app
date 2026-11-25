@@ -15,18 +15,19 @@ import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { weeklyReflection } from '@/domain/gamification/reflection';
+import { formatCoins, formatMinutes } from '@/features/life/copy';
+import { useLife } from '@/features/life/useLife';
 import { useProgress } from '@/features/progress/useProgress';
-import { useAppStore } from '@/stores/app-store';
 import { useRuntimeStore } from '@/stores/runtime-store';
 import { AppText, Button, CountUp, Icon } from '@/ui/components';
 import { icons } from '@/ui/icons';
 import { appear, enter } from '@/ui/motion';
-import { Companion } from '@/ui/skia/companion';
+import { PixelScene } from '@/ui/pixel/PixelScene';
 import { StoryBackground } from '@/ui/skia/StoryBackground';
 import { radius, space } from '@/ui/theme';
 
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-// One deep tone per card, each a single hue from the garden: moss, soil, fern, clay, moss.
+// One deep tone per card, each a single warm hue: moss, soil, fern, clay, moss.
 const PALETTES: [string, string][] = [
   ['#24311F', '#161C13'],
   ['#30261B', '#1C1711'],
@@ -41,10 +42,13 @@ export default function Reflection() {
   const insets = useSafeAreaInsets();
   const scroller = useRef<ScrollViewInstance>(null);
   const [index, setIndex] = useState(0);
-  const name = useAppStore((s) => s.companionName);
+  const life = useLife();
   const now = useRuntimeStore((s) => s.now);
   const progress = useProgress();
   const r = weeklyReflection(progress.summaries, progress.baseline, now);
+  const weekPay = life.pay
+    .filter((d) => d.final && r?.days.includes(d.day))
+    .reduce((sum, d) => sum + d.money, 0);
   const close = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
   if (!r) {
@@ -117,7 +121,7 @@ export default function Reflection() {
       />
       <AppText variant="title" tone="light">
         {r.urgesResisted === 0
-          ? 'Every "I’ll skip it" on the block screen counts here'
+          ? 'Every "Let him work" on the block screen counts here'
           : 'times you hit the wall and walked away'}
       </AppText>
       <AppText variant="body" tone="lightMuted">
@@ -147,20 +151,15 @@ export default function Reflection() {
     </Card>,
     <Card key="end" active={index === 4}>
       <Animated.View entering={appear()} style={styles.companion}>
-        <Companion
-          size={Math.min(width - space.xl * 2, 260)}
-          mood="happy"
-          health={progress.health}
-          stage={progress.stage}
-          accessories={progress.accessories}
-          plants={progress.plants}
-          hour={new Date(now).getHours()}
+        <PixelScene
+          scene={life.hobbies.at(-1) ?? 'reading'}
+          size={Math.min(width - space.xl * 2, 224)}
         />
       </Animated.View>
       <AppText variant="title" tone="light" align="center">
-        {r.challenge.done
-          ? `Challenge complete: ${r.challenge.def.title}`
-          : `${name} believes in next week`}
+        {r.minutesReclaimed > 0
+          ? `${formatMinutes(r.minutesReclaimed)} reclaimed. John earned ${formatCoins(weekPay)} coins.`
+          : `John earned ${formatCoins(weekPay)} coins. Next week, let's win some time back.`}
       </AppText>
       <Button label="Done" onPress={close} />
     </Card>,

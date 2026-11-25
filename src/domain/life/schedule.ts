@@ -180,3 +180,26 @@ export function withDaySchedules(list: AppGroup, blocks: LifeBlock[]): AppGroup 
 export function monitoredGroups(groups: AppGroup[], blocks: LifeBlock[]): AppGroup[] {
   return groups.map((g, i) => (i === 0 ? withDaySchedules(g, blocks) : g));
 }
+
+/**
+ * Moments in [from, from + hours) where John's activity may change (block
+ * starts and ends), starting with `from` itself: one widget timeline entry each.
+ */
+export function activityChanges(blocks: LifeBlock[], from: number, hours = 48): number[] {
+  const until = from + hours * 3600_000;
+  const times = new Set<number>([from]);
+  const start = new Date(from);
+  start.setHours(0, 0, 0, 0);
+  for (let d = -1; d <= Math.ceil(hours / 24); d++) {
+    for (const b of blocks) {
+      for (const t of [b.start, b.end]) {
+        const at = new Date(start);
+        at.setDate(at.getDate() + d);
+        at.setHours(t.hour, t.minute, 0, 0);
+        const ms = at.getTime();
+        if (ms > from && ms < until) times.add(ms);
+      }
+    }
+  }
+  return [...times].sort((a, b) => a - b);
+}

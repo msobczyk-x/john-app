@@ -59,10 +59,6 @@ function App() {
         {/* Phase 0 spikes: debug builds only. */}
         <Stack.Protected guard={__DEV__ && onboardingDone}>
           <Stack.Screen
-            name="spike/companion"
-            options={{ headerShown: true, title: 'Companion' }}
-          />
-          <Stack.Screen
             name="spike/screen-time"
             options={{ headerShown: true, title: 'Screen Time spike' }}
           />

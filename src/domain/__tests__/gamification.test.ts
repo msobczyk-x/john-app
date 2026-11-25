@@ -1,10 +1,4 @@
 import { challengeForWeek, CHALLENGES, evaluateWeek, weekStart } from '../gamification/challenges';
-import {
-  accessoriesForLevel,
-  gardenPlants,
-  healthFromHistory,
-  stageForLevel,
-} from '../gamification/companion';
 import { levelForXp, levelProgress, xpForLevel } from '../gamification/levels';
 import { computeProgress } from '../gamification/progress';
 import { computeStreak, MAX_FREEZES } from '../gamification/streaks';
@@ -120,28 +114,6 @@ describe('xp', () => {
   });
 });
 
-describe('companion', () => {
-  it('maps level to stage and accessories', () => {
-    expect([1, 3, 6, 10].map(stageForLevel)).toEqual([0, 1, 2, 3]);
-    expect(accessoriesForLevel(1)).toEqual([]);
-    expect(accessoriesForLevel(5)).toEqual(['sprout', 'scarf']);
-  });
-
-  it('recovers health after two good days and never hits zero', () => {
-    const bad = days('✗✗✗✗✗✗');
-    expect(healthFromHistory(bad, [])).toBe(10);
-    expect(healthFromHistory(days('✗✓✓'), [])).toBeGreaterThan(70);
-  });
-
-  it('does not punish frozen days', () => {
-    expect(healthFromHistory(days('✓✗'), ['d1'])).toBe(85);
-  });
-
-  it('plants one per good day in the window', () => {
-    expect(gardenPlants(days('✓✗✓✓'))).toBe(3);
-  });
-});
-
 describe('buildDaySummaries', () => {
   const base = {
     groups: [group],
@@ -225,6 +197,5 @@ describe('computeProgress', () => {
     expect(p.xp).toBeGreaterThan(0);
     expect(p.level.level).toBeGreaterThanOrEqual(1);
     expect(p.achievements).toContain('first-good-day');
-    expect(p.plants).toBe(3);
   });
 });

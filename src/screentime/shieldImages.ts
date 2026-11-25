@@ -6,7 +6,7 @@ import { shieldImagePath } from '@/domain/life/shield';
 import { framePng } from '@/ui/pixel/draw';
 import { SCENES } from '@/ui/pixel/sprites';
 
-const APP_GROUP = 'group.com.maciejsobczyk.screentimeblock';
+export const APP_GROUP = 'group.com.maciejsobczyk.screentimeblock';
 /** Device pixels per art pixel: 32 × 6 = 192 px, crisp at the shield's icon size. */
 const SHIELD_SCALE = 6;
 /** Bump when the art changes so installed frames are rewritten. */
