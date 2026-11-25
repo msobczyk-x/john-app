@@ -34,7 +34,7 @@ describe("John's day", () => {
     expect(activityAt(DEFAULT_DAY, at(23, 8))).toBe('coffee');
     expect(activityAt(DEFAULT_DAY, at(23, 9))).toBe('working');
     expect(activityAt(DEFAULT_DAY, at(23, 16, 59))).toBe('working');
-    expect(activityAt(DEFAULT_DAY, at(23, 17))).toBe('guitar');
+    expect(activityAt(DEFAULT_DAY, at(23, 17))).toBe('reading');
     expect(activityAt(DEFAULT_DAY, at(23, 21, 30))).toBe('idle');
     expect(activityAt(DEFAULT_DAY, at(23, 23))).toBe('sleeping');
     expect(activityAt(DEFAULT_DAY, at(24, 3))).toBe('sleeping');

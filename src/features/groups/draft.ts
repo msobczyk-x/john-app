@@ -1,15 +1,18 @@
 import type { AppGroup } from '@/domain/groups/types';
-import { GROUP_PRESETS } from '@/domain/groups/types';
 import { newId } from '@/stores/app-store';
 
-export function draftGroup(preset = GROUP_PRESETS[0]): AppGroup {
+/** The distraction list: the apps John's day keeps away. */
+export function draftGroup(): AppGroup {
   const id = newId();
   return {
     id,
+    name: 'Distractions',
+    emoji: '',
     selectionId: `group-${id}`,
+    dailyLimitMin: 60,
+    friction: 'soft',
     schedules: [],
     enabled: true,
     createdAt: Date.now(),
-    ...preset,
   };
 }

@@ -1,5 +1,5 @@
 import { backend } from '@/backend';
-import { invalidateHistory } from '@/backend/queries';
+import { invalidateHistory, queryClient } from '@/backend/queries';
 import {
   LIMIT_EVENT,
   limitActivityName,
@@ -23,7 +23,7 @@ const DEMO_URGES = [0, 0, 1, 0, 2, 0, 1, 3, 4, 2, 3, 5];
 export async function seedDemoHistory(now = Date.now()) {
   const { groups } = useAppStore.getState();
   const group: AppGroup | undefined = groups[0];
-  if (!group) throw new Error('Add a limit first');
+  if (!group) throw new Error('Choose distracting apps first');
 
   const firstDay = startOfDay(now) - DEMO_USAGE.length * DAY_MS;
   for (const [i, minutes] of DEMO_USAGE.entries()) {
@@ -62,5 +62,5 @@ export async function seedDemoHistory(now = Date.now()) {
 export async function resetApp() {
   await backend().reset();
   useAppStore.getState().reset();
-  await invalidateHistory();
+  await queryClient.invalidateQueries();
 }

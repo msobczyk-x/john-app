@@ -16,16 +16,23 @@ export default function TabsLayout() {
         rippleColor={colors.hairline}
       >
         <NativeTabs.Trigger name="index">
-          <NativeTabs.Trigger.Icon sf={{ default: 'leaf', selected: 'leaf.fill' }} md="eco" />
-          <NativeTabs.Trigger.Label>Today</NativeTabs.Trigger.Label>
+          <NativeTabs.Trigger.Icon sf={{ default: 'house', selected: 'house.fill' }} md="home" />
+          <NativeTabs.Trigger.Label>Home</NativeTabs.Trigger.Label>
+        </NativeTabs.Trigger>
+        <NativeTabs.Trigger name="day">
+          <NativeTabs.Trigger.Icon sf="calendar" md="calendar_today" />
+          <NativeTabs.Trigger.Label>Day</NativeTabs.Trigger.Label>
+        </NativeTabs.Trigger>
+        <NativeTabs.Trigger name="shop">
+          <NativeTabs.Trigger.Icon
+            sf={{ default: 'bag', selected: 'bag.fill' }}
+            md="shopping_bag"
+          />
+          <NativeTabs.Trigger.Label>Shop</NativeTabs.Trigger.Label>
         </NativeTabs.Trigger>
         <NativeTabs.Trigger name="progress">
           <NativeTabs.Trigger.Icon sf="chart.bar.fill" md="bar_chart" />
           <NativeTabs.Trigger.Label>Progress</NativeTabs.Trigger.Label>
-        </NativeTabs.Trigger>
-        <NativeTabs.Trigger name="limits">
-          <NativeTabs.Trigger.Icon sf="hourglass" md="hourglass_empty" />
-          <NativeTabs.Trigger.Label>Limits</NativeTabs.Trigger.Label>
         </NativeTabs.Trigger>
       </NativeTabs>
       <Celebrations />

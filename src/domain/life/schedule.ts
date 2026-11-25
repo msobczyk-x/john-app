@@ -45,7 +45,7 @@ export const DEFAULT_DAY: LifeBlock[] = [
     start: { hour: 17, minute: 0 },
     end: { hour: 21, minute: 0 },
     blocksDistractions: false,
-    hobby: 'guitar',
+    hobby: 'reading',
   },
   {
     id: 'sleep',

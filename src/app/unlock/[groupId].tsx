@@ -15,15 +15,16 @@ import {
   softBreathSeconds,
   UNLOCK_BUDGET_SEC,
 } from '@/domain/friction/unlock';
-import { mediumUnlockCost } from '@/domain/gamification/xp';
 import type { AppGroup } from '@/domain/groups/types';
+import { bonusKept } from '@/domain/life/economy';
 import { DAY_MS, startOfDay } from '@/domain/time';
-import { useProgress } from '@/features/progress/useProgress';
+import { STATUS } from '@/features/life/copy';
+import { useLife } from '@/features/life/useLife';
 import { useAppStore } from '@/stores/app-store';
 import { AppText, Button, Screen } from '@/ui/components';
 import { appear, enter } from '@/ui/motion';
+import { PixelScene } from '@/ui/pixel/PixelScene';
 import { BreathingOrb } from '@/ui/skia/BreathingOrb';
-import { Companion } from '@/ui/skia/companion';
 import { HoldToConfirm } from '@/ui/skia/HoldToConfirm';
 import { fieldStyle, space, useTheme } from '@/ui/theme';
 
@@ -33,29 +34,20 @@ export default function Unlock() {
   const router = useRouter();
   const { groupId } = useLocalSearchParams<{ groupId: string }>();
   const group = useAppStore((s) => s.groups.find((g) => g.id === groupId));
-  const name = useAppStore((s) => s.companionName);
   // Opened from the shield or a deep link there may be nothing underneath to go back to.
   const close = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
   if (!group) {
     return (
       <Screen padTop footer={<Button label="Close" onPress={close} />}>
-        <AppText variant="title">This limit no longer exists.</AppText>
+        <AppText variant="title">These apps are no longer blocked.</AppText>
       </Screen>
     );
   }
-  return <UnlockFlow group={group} companionName={name} onClose={close} />;
+  return <UnlockFlow group={group} onClose={close} />;
 }
 
-function UnlockFlow({
-  group,
-  companionName,
-  onClose,
-}: {
-  group: AppGroup;
-  companionName: string;
-  onClose: () => void;
-}) {
+function UnlockFlow({ group, onClose }: { group: AppGroup; onClose: () => void }) {
   const { width } = useWindowDimensions();
   const { colors } = useTheme();
   const [now] = useState(() => Date.now());
@@ -67,13 +59,10 @@ function UnlockFlow({
     groupId: group.id,
   });
   const passUsed = countUnlocks(history.unlocks, { kind: 'hard-pass', since: now - 7 * DAY_MS });
-  const mediumToday = countUnlocks(history.unlocks, {
-    kind: 'unlock',
-    since: today,
-    mode: 'medium',
-  });
-  const xp = useProgress().xp;
-  const cost = mediumUnlockCost(mediumToday);
+  const allToday = countUnlocks(history.unlocks, { kind: 'unlock', since: today });
+  const { activity } = useLife();
+  const keptNow = Math.round(bonusKept(allToday, 0) * 100);
+  const keptAfter = Math.round(bonusKept(allToday + 1, 0) * 100);
   // Freeze the pause length once history has loaded so it cannot change mid-breath.
   const [breathSeconds, setBreathSeconds] = useState<number | null>(null);
   if (ready && breathSeconds === null) setBreathSeconds(softBreathSeconds(unlocksToday));
@@ -116,13 +105,13 @@ function UnlockFlow({
         step === 'done' || step === 'failed' ? (
           <Button label="Done" onPress={onClose} />
         ) : (
-          <Button variant="secondary" label="I'll skip it" onPress={onClose} />
+          <Button variant="secondary" label="Let him be" onPress={onClose} />
         )
       }
     >
       <Animated.View entering={enter()} style={styles.header}>
         <AppText variant="label" tone="secondary">
-          {group.emoji} {group.name}
+          {STATUS[activity]}
         </AppText>
         <AppText variant="title" align="center">
           {step === 'done'
@@ -133,7 +122,7 @@ function UnlockFlow({
         </AppText>
         <AppText variant="body" tone="muted" align="center">
           {step === 'done'
-            ? 'The lock comes back on its own'
+            ? 'The lock comes back on its own. John will be right here.'
             : step === 'failed'
               ? error
               : copy.subtitle}
@@ -170,7 +159,7 @@ function UnlockFlow({
                 : `At least ${MEDIUM_MIN_INTENTION_CHARS} characters`}
             </AppText>
             <AppText variant="caption" tone="secondary" style={styles.tabular}>
-              Costs {cost} XP · you have {xp} XP
+              Today&apos;s bonus: {keptNow}% → {keptAfter}% · John&apos;s pay so far stays
             </AppText>
             <View style={styles.holdSlot}>
               <HoldToConfirm
@@ -184,12 +173,11 @@ function UnlockFlow({
 
         {step === 'confirm' && group.friction === 'hard' ? (
           <Animated.View entering={appear()} style={styles.center}>
-            <View style={styles.sleeper}>
-              <Companion size={Math.round(stage * 0.75)} mood="sleepy" health={70} />
+            <View style={[styles.sleeper, { backgroundColor: colors.raised }]}>
+              <PixelScene scene={activity} size={Math.round(stage * 0.6)} />
             </View>
             <AppText variant="heading" align="center" style={styles.tabular}>
-              {companionName} wakes up in {Math.floor(minutesToMidnight / 60)} h{' '}
-              {minutesToMidnight % 60} min
+              Unlocks again in {Math.floor(minutesToMidnight / 60)} h {minutesToMidnight % 60} min
             </AppText>
             <AppText variant="caption" tone="muted" align="center">
               Try a short walk, a glass of water, or texting someone instead.
@@ -209,8 +197,11 @@ function UnlockFlow({
         ) : null}
 
         {step === 'done' ? (
-          <Animated.View entering={appear()} style={styles.sleeper}>
-            <Companion size={stage} mood="neutral" health={90} hour={new Date(now).getHours()} />
+          <Animated.View
+            entering={appear()}
+            style={[styles.sleeper, { backgroundColor: colors.raised }]}
+          >
+            <PixelScene scene={activity} size={Math.round(stage * 0.8)} />
           </Animated.View>
         ) : null}
       </View>

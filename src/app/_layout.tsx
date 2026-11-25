@@ -40,7 +40,11 @@ function App() {
           <Stack.Screen name="(tabs)" options={{ title: 'Home' }} />
           <Stack.Screen
             name="group/[id]"
-            options={{ presentation: 'modal', headerShown: true, title: 'App group' }}
+            options={{ presentation: 'modal', headerShown: true, title: 'Distracting apps' }}
+          />
+          <Stack.Screen
+            name="block/[id]"
+            options={{ presentation: 'modal', headerShown: true, title: 'Block' }}
           />
           <Stack.Screen
             name="unlock/[groupId]"

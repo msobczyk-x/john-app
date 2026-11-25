@@ -1,100 +1,95 @@
 import { useRouter } from 'expo-router';
 import ExpoScreenTime from 'expo-screen-time';
+import { useEffect } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
-import Animated, { LinearTransition } from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
 
-import { moodFromBudgets } from '@/domain/companion/mood';
 import { baselineDaysLeft, BASELINE_DAYS } from '@/domain/usage/usage';
-import { useProgress } from '@/features/progress/useProgress';
+import { blockLine, formatCoins, formatMinutes, STATUS } from '@/features/life/copy';
+import { useLife } from '@/features/life/useLife';
 import { useTodayUsage } from '@/features/today/useTodayUsage';
 import { FEATURES } from '@/screentime/permissions';
 import { useAppStore } from '@/stores/app-store';
 import { useRuntimeStore } from '@/stores/runtime-store';
-import { AppText, Button, Card, PressableScale, Screen } from '@/ui/components';
+import { AppText, Button, Card, Icon, PressableScale, Screen } from '@/ui/components';
+import { type IconName, icons } from '@/ui/icons';
 import { enter } from '@/ui/motion';
+import { RoomScene } from '@/ui/pixel/RoomScene';
 import { BudgetRing } from '@/ui/skia/BudgetRing';
-import { Companion } from '@/ui/skia/companion';
 import { StreakFlame } from '@/ui/skia/StreakFlame';
 import { radius, space, useTheme } from '@/ui/theme';
 
-function formatDay(ts: number): string {
-  return new Date(ts).toLocaleDateString(undefined, {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-  });
-}
+const CLOCK_TICK_MS = 60_000;
 
-export default function Today() {
+export default function Home() {
   const router = useRouter();
   const { width } = useWindowDimensions();
   const { colors } = useTheme();
   const groups = useAppStore((s) => s.groups);
-  const name = useAppStore((s) => s.companionName);
   const baselineStartedAt = useAppStore((s) => s.baselineStartedAt);
   const syncError = useRuntimeStore((s) => s.syncError);
   const now = useRuntimeStore((s) => s.now);
-  const usage = useTodayUsage(groups);
-  const progress = useProgress();
+  const life = useLife();
+  const [usage] = useTodayUsage(groups.slice(0, 1));
+
+  // John's activity follows the clock, so refresh it while the screen is open.
+  useEffect(() => {
+    const id = setInterval(() => useRuntimeStore.getState().tick(), CLOCK_TICK_MS);
+    return () => clearInterval(id);
+  }, []);
 
   const daysLeft = baselineDaysLeft(baselineStartedAt, now);
-  const mood = moodFromBudgets(usage.map((u) => u.progress));
-  const moodLine = {
-    happy: `${name} is thriving`,
-    neutral: `${name} is a little worried about your budget`,
-    sleepy: `${name} is napping until tomorrow`,
-  }[mood];
+  const today = life.today;
+  const bonusTrimmed = today !== null && today.bonusKept < 1;
 
   return (
     <Screen padTop tabBar>
       <Animated.View entering={enter()} style={styles.header}>
         <View style={styles.headerText}>
-          <AppText variant="title">Today</AppText>
+          <AppText variant="title">{STATUS[life.activity]}</AppText>
           <AppText variant="caption" tone="muted">
-            {formatDay(now)}
+            {blockLine(life.block)}
           </AppText>
         </View>
         <PressableScale
           accessibilityRole="button"
-          accessibilityLabel={`Level ${progress.level.level}, ${progress.streak.current}-day streak. Open progress`}
+          accessibilityLabel={`${life.streak}-day streak. Open progress`}
           onPress={() => router.push('/progress')}
-          style={[styles.chip, { backgroundColor: colors.raised }]}
+          style={[styles.streak, { backgroundColor: colors.raised }]}
         >
-          <StreakFlame streak={progress.streak.current} size={28} />
-          <View>
-            <AppText variant="heading" style={styles.tabular}>
-              {progress.streak.current}
-            </AppText>
-            <AppText variant="caption" tone="muted">
-              Level {progress.level.level}
-            </AppText>
-          </View>
+          <StreakFlame streak={life.streak} size={28} />
+          <AppText variant="heading" style={styles.tabular}>
+            {life.streak}
+          </AppText>
         </PressableScale>
       </Animated.View>
 
-      <View style={styles.companionBlock}>
-        <View style={styles.companion}>
-          <Companion
-            size={Math.min(width - space.md * 2, 300)}
-            mood={mood}
-            health={progress.health}
-            stage={progress.stage}
-            accessories={progress.accessories}
-            plants={progress.plants}
-            hour={new Date(now).getHours()}
-          />
-        </View>
-        <AppText variant="body" tone="secondary" align="center">
-          {moodLine}
-        </AppText>
-      </View>
+      <Animated.View entering={enter(1)} style={[styles.room, { backgroundColor: colors.raised }]}>
+        <RoomScene
+          activity={life.activity}
+          furniture={life.furniture}
+          hour={new Date(now).getHours()}
+          width={width - space.md * 2}
+          accessibilityLabel={`${STATUS[life.activity]} in his apartment`}
+        />
+      </Animated.View>
+
+      <Animated.View entering={enter(2)} style={styles.wallet}>
+        <Stat icon={icons.coin} label="Money" value={formatCoins(life.wallet.money)} />
+        <Stat
+          icon={icons.sparkles}
+          label="Life points"
+          value={formatCoins(life.wallet.lifePoints)}
+        />
+        <Stat icon={icons.heart} label="Happiness" value={`${life.happiness}`} />
+      </Animated.View>
 
       {syncError ? (
         <Card style={{ borderColor: colors.danger }}>
-          <AppText variant="heading">Limits are paused</AppText>
+          <AppText variant="heading">Blocking is paused</AppText>
           <AppText variant="caption" tone="secondary">
             {syncError.includes('UNAUTHORIZED')
-              ? 'Screen Time access is off, so nothing can be blocked'
+              ? 'Screen Time access is off, so John has to work with distractions around'
               : syncError}
           </AppText>
           <Button
@@ -108,81 +103,131 @@ export default function Today() {
       {daysLeft > 0 ? (
         <Card>
           <AppText variant="heading">
-            Baseline week · day {BASELINE_DAYS - daysLeft + 1} of {BASELINE_DAYS}
+            Settling in · day {BASELINE_DAYS - daysLeft + 1} of {BASELINE_DAYS}
           </AppText>
           <AppText variant="caption" tone="secondary">
-            Use your phone as usual. Limits switch on in {daysLeft} day{daysLeft === 1 ? '' : 's'},
-            once we know what normal looks like for you.
+            John is learning your rhythm. Use your phone as usual; bonuses for cutting back start in{' '}
+            {daysLeft} day{daysLeft === 1 ? '' : 's'}.
           </AppText>
         </Card>
       ) : null}
 
-      <View style={styles.section}>
-        <AppText variant="label" tone="secondary">
-          Daily budgets
-        </AppText>
-        {usage.length === 0 ? (
-          <Card>
-            <AppText variant="body" tone="secondary">
-              No limits yet
+      {today ? (
+        <Animated.View entering={enter(3)}>
+          <Card style={styles.pay}>
+            <View style={styles.payRow}>
+              <View style={styles.payText}>
+                <AppText variant="label" tone="secondary">
+                  Today&apos;s pay so far
+                </AppText>
+                <AppText variant="display">{formatCoins(today.money)}</AppText>
+              </View>
+              <View style={[styles.multiplier, { backgroundColor: colors.raised }]}>
+                <AppText variant="heading" tone="accent" style={styles.tabular}>
+                  ×{today.multiplier.toFixed(2)}
+                </AppText>
+              </View>
+            </View>
+            <AppText variant="caption" tone="muted">
+              {today.workHours > 0
+                ? `${formatMinutes(today.workHours * 60)} of work · paid when the day ends`
+                : 'No work today. John is off.'}
+              {bonusTrimmed ? ' · unlocks trimmed today’s bonus' : ''}
             </AppText>
-            <Button label="Add a limit" onPress={() => router.push('/group/new')} />
           </Card>
-        ) : (
-          usage.map(({ group, used, progress, reached }, i) => (
-            <Animated.View key={group.id} entering={enter(i + 1)} layout={LinearTransition}>
-              <PressableScale
-                accessibilityRole="button"
-                accessibilityLabel={`${group.name}, ${used} of ${group.dailyLimitMin} minutes used`}
-                pressedScale={0.98}
-                onPress={() =>
-                  reached
-                    ? router.push({ pathname: '/unlock/[groupId]', params: { groupId: group.id } })
-                    : router.push({ pathname: '/group/[id]', params: { id: group.id } })
-                }
-              >
-                <Card style={styles.row}>
-                  <BudgetRing progress={progress} size={56} stroke={6}>
-                    <AppText variant="heading" style={styles.emoji}>
-                      {group.emoji}
-                    </AppText>
-                  </BudgetRing>
-                  <View style={styles.rowText}>
-                    <AppText variant="heading">{group.name}</AppText>
-                    <AppText variant="caption" tone="muted" style={styles.tabular}>
-                      {reached
-                        ? daysLeft > 0
-                          ? 'Over your planned limit'
-                          : 'Limit reached · tap for options'
-                        : `${used} of ${group.dailyLimitMin} min · ${group.dailyLimitMin - used} left`}
-                    </AppText>
-                  </View>
-                </Card>
-              </PressableScale>
-            </Animated.View>
-          ))
-        )}
-      </View>
+        </Animated.View>
+      ) : null}
+
+      {usage ? (
+        <Animated.View entering={enter(4)}>
+          <PressableScale
+            accessibilityRole="button"
+            accessibilityLabel={`Free screen time, ${usage.used} of ${usage.group.dailyLimitMin} minutes used`}
+            pressedScale={0.98}
+            onPress={() =>
+              usage.reached
+                ? router.push({
+                    pathname: '/unlock/[groupId]',
+                    params: { groupId: usage.group.id },
+                  })
+                : router.push('/day')
+            }
+          >
+            <Card style={styles.budget}>
+              <BudgetRing progress={usage.progress} size={56} stroke={6} />
+              <View style={styles.payText}>
+                <AppText variant="heading">Free screen time</AppText>
+                <AppText variant="caption" tone="muted" style={styles.tabular}>
+                  {usage.reached
+                    ? daysLeft > 0
+                      ? 'Over your planned limit'
+                      : 'Used up · tap for options'
+                    : `${usage.used} of ${usage.group.dailyLimitMin} min · ${usage.group.dailyLimitMin - usage.used} left`}
+                </AppText>
+              </View>
+            </Card>
+          </PressableScale>
+        </Animated.View>
+      ) : (
+        <Card>
+          <AppText variant="body" tone="secondary">
+            Pick the apps that pull you away, and John gets to work.
+          </AppText>
+          <Button label="Choose distracting apps" onPress={() => router.push('/group/new')} />
+        </Card>
+      )}
     </Screen>
+  );
+}
+
+function Stat({ icon, label, value }: { icon: IconName; label: string; value: string }) {
+  const { colors } = useTheme();
+  return (
+    <View
+      style={[styles.stat, { backgroundColor: colors.card, borderColor: colors.hairline }]}
+      accessible
+      accessibilityLabel={`${label}: ${value}`}
+    >
+      <Icon name={icon} size={18} color={colors.accent} />
+      <AppText variant="heading" style={styles.tabular}>
+        {value}
+      </AppText>
+      <AppText variant="caption" tone="muted">
+        {label}
+      </AppText>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   headerText: { flex: 1, gap: 2 },
-  chip: {
+  streak: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: space.sm,
+    gap: space.xs,
     paddingVertical: space.sm,
     paddingHorizontal: 12,
     borderRadius: radius.md,
   },
   tabular: { fontVariant: ['tabular-nums'] },
-  companionBlock: { gap: 12, marginVertical: space.sm },
-  companion: { borderRadius: 24, overflow: 'hidden', alignSelf: 'center' },
-  section: { gap: space.sm, marginTop: space.sm },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  rowText: { flex: 1, gap: 2 },
-  emoji: { fontSize: 22, lineHeight: 28 },
+  room: {
+    alignSelf: 'center',
+    borderRadius: radius.lg,
+    overflow: 'hidden',
+    marginVertical: space.xs,
+  },
+  wallet: { flexDirection: 'row', gap: space.sm },
+  stat: {
+    flex: 1,
+    gap: 2,
+    padding: 12,
+    borderRadius: radius.md,
+    borderWidth: StyleSheet.hairlineWidth,
+  },
+  pay: { gap: space.sm },
+  payRow: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  payText: { flex: 1, gap: 2 },
+  multiplier: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: radius.pill },
+  budget: { flexDirection: 'row', alignItems: 'center', gap: 12 },
 });

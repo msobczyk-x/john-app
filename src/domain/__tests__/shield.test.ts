@@ -24,7 +24,7 @@ describe('shield copy', () => {
   });
 
   it('uses the hobby for the free-time limit', () => {
-    expect(limitShield(DEFAULT_DAY, 'soft').image).toBe('john/guitar.png');
+    expect(limitShield(DEFAULT_DAY, 'soft').image).toBe('john/reading.png');
     expect(limitShield([], 'soft').image).toBe('john/reading.png');
   });
 });

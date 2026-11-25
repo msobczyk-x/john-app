@@ -5,12 +5,14 @@ import Animated, { FadeInUp, FadeOutUp } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ACHIEVEMENTS } from '@/domain/gamification/achievements';
+import { formatCoins } from '@/features/life/copy';
+import { useLife } from '@/features/life/useLife';
 import { useAppStore } from '@/stores/app-store';
 import { AppText, Button, Card, Icon } from '@/ui/components';
 import { iconFor } from '@/ui/icons';
 import { appear } from '@/ui/motion';
+import { PixelScene } from '@/ui/pixel/PixelScene';
 import { Confetti } from '@/ui/skia/Confetti';
-import { XPRing } from '@/ui/skia/XPRing';
 import { durations, ease, radius, space, useTheme } from '@/ui/theme';
 
 import { useProgress } from './useProgress';
@@ -18,30 +20,32 @@ import { useProgress } from './useProgress';
 const TOAST_MS = 3200;
 
 /**
- * Celebrates each new level once (full-screen confetti) and each new
- * achievement once (a toast), based on what the store says was already seen.
+ * Payday: the first visit after a day ends shows what John earned for it
+ * (confetti once). New achievements get a toast. Both are shown once, based
+ * on what the store says was already seen.
  */
 export function Celebrations() {
   const { colors, dark } = useTheme();
   const insets = useSafeAreaInsets();
   const progress = useProgress();
-  const seenLevel = useAppStore((s) => s.seenLevel);
+  const life = useLife();
+  const seenPayday = useAppStore((s) => s.seenPayday);
   const seenAchievements = useAppStore((s) => s.seenAchievements);
-  const markLevelSeen = useAppStore((s) => s.markLevelSeen);
+  const markPaydaySeen = useAppStore((s) => s.markPaydaySeen);
   const markAchievementsSeen = useAppStore((s) => s.markAchievementsSeen);
 
-  const level = progress.level.level;
-  const levelUp = level > seenLevel;
+  const lastPaid = life.pay.filter((p) => p.final).at(-1);
+  const payday = !!lastPaid && lastPaid.money > 0 && (seenPayday ?? '') < lastPaid.day;
   const fresh = progress.achievements.filter((id) => !seenAchievements.includes(id));
-  const toast = !levelUp ? ACHIEVEMENTS.find((a) => a.id === fresh[0]) : undefined;
+  const toast = !payday ? ACHIEVEMENTS.find((a) => a.id === fresh[0]) : undefined;
   const [burst, setBurst] = useState(0);
 
   useEffect(() => {
-    if (!levelUp) return;
+    if (!payday) return;
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     const t = setTimeout(() => setBurst((b) => b + 1), 0);
     return () => clearTimeout(t);
-  }, [levelUp, level]);
+  }, [payday]);
 
   useEffect(() => {
     if (!toast) return;
@@ -52,21 +56,26 @@ export function Celebrations() {
 
   return (
     <>
-      <Modal visible={levelUp} transparent animationType="fade" statusBarTranslucent>
+      <Modal visible={payday} transparent animationType="fade" statusBarTranslucent>
         <View style={styles.scrim}>
           <Animated.View entering={appear()}>
             {/* On a dark UI the card needs the raised surface to lift off the scrim. */}
             <Card style={[styles.levelCard, dark && { backgroundColor: colors.raised }]}>
-              <XPRing ratio={1} size={128} stroke={8}>
-                <AppText variant="display">{level}</AppText>
-              </XPRing>
-              <AppText variant="title" align="center">
-                Level {level}
+              <View style={[styles.payArt, { backgroundColor: colors.surface }]}>
+                <PixelScene scene="coffee" size={128} />
+              </View>
+              <AppText variant="label" tone="secondary" align="center">
+                Payday
+              </AppText>
+              <AppText variant="display" align="center">
+                +{formatCoins(lastPaid?.money ?? 0)}
               </AppText>
               <AppText variant="body" tone="muted" align="center">
-                Every minute you take back makes your companion stronger.
+                {lastPaid && lastPaid.multiplier > 1.001
+                  ? `John's pay was boosted ×${lastPaid.multiplier.toFixed(2)} because you stayed off your phone.`
+                  : 'John got paid for yesterday. Cut back on distractions to boost tomorrow.'}
               </AppText>
-              <Button label="Nice" onPress={() => markLevelSeen(level)} />
+              <Button label="Nice" onPress={() => lastPaid && markPaydaySeen(lastPaid.day)} />
             </Card>
           </Animated.View>
           <Confetti burstKey={burst} />
@@ -111,7 +120,8 @@ const styles = StyleSheet.create({
     padding: space.lg,
     backgroundColor: 'rgba(22,21,19,0.55)',
   },
-  levelCard: { alignItems: 'center', gap: space.md, padding: space.lg, minWidth: 280 },
+  levelCard: { alignItems: 'center', gap: space.sm, padding: space.lg, minWidth: 280 },
+  payArt: { borderRadius: radius.md, overflow: 'hidden', marginBottom: space.sm },
   toast: { position: 'absolute', left: space.md, right: space.md },
   toastInner: {
     flexDirection: 'row',

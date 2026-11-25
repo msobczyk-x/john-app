@@ -24,15 +24,15 @@ export default function GroupEditor() {
   const errors = validateGroups([group]);
 
   const save = () => {
-    upsertGroup({ ...group, name: group.name.trim() });
+    upsertGroup(group);
     router.back();
   };
 
   const remove = () =>
-    Alert.alert(`Delete ${group.name}?`, 'Its limit and schedules stop right away.', [
+    Alert.alert('Remove the distraction list?', 'Nothing is blocked until you choose apps again.', [
       { text: 'Cancel', style: 'cancel' },
       {
-        text: 'Delete',
+        text: 'Remove',
         style: 'destructive',
         onPress: () => {
           removeGroup(group.id);
@@ -44,24 +44,24 @@ export default function GroupEditor() {
 
   return (
     <>
-      <Stack.Screen options={{ title: existing ? group.name || 'App group' : 'New limit' }} />
+      <Stack.Screen options={{ title: 'Distracting apps' }} />
       <Screen
         footer={
           <>
             <Button
-              label={existing ? 'Save' : 'Add limit'}
-              disabled={empty || !group.name.trim() || overBudget || errors.length > 0}
+              label="Save"
+              disabled={empty || overBudget || errors.length > 0}
               onPress={save}
             />
-            {existing ? <Button variant="ghost" label="Delete" onPress={remove} /> : null}
+            {existing ? <Button variant="ghost" label="Remove" onPress={remove} /> : null}
           </>
         }
       >
         <GroupForm group={group} onChange={setGroup} onSelectionEmptyChange={setEmpty} />
         {overBudget ? (
           <AppText variant="caption" tone="danger">
-            That would need more than {MAX_ACTIVITIES} limit slots. Remove a schedule or another
-            group first.
+            That would need more than {MAX_ACTIVITIES} Screen Time slots. Remove a blocking day
+            block first.
           </AppText>
         ) : null}
       </Screen>

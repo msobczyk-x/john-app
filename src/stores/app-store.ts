@@ -15,11 +15,16 @@ type AppState = {
   /** The first group is the distraction list; John's day decides when it is shielded. */
   groups: AppGroup[];
   day: LifeBlock[];
+  /** Personal goal for daily distractive minutes; null until the user sets one. */
+  goalMinutes: number | null;
   /** Highest level already celebrated. */
   seenLevel: number;
+  /** Last paid day (YYYY-MM-DD) whose payday was already shown. */
+  seenPayday: string | null;
   /** Achievements already celebrated. */
   seenAchievements: string[];
   markLevelSeen: (level: number) => void;
+  markPaydaySeen: (day: string) => void;
   markAchievementsSeen: (ids: string[]) => void;
   setGoal: (goal: Goal) => void;
   setCompanionName: (name: string) => void;
@@ -27,6 +32,7 @@ type AppState = {
   upsertGroup: (group: AppGroup) => void;
   removeGroup: (id: string) => void;
   setDay: (day: LifeBlock[]) => void;
+  setGoalMinutes: (minutes: number | null) => void;
   reset: () => void;
 };
 
@@ -37,8 +43,10 @@ const initial = {
   baselineStartedAt: null,
   groups: [],
   day: DEFAULT_DAY,
+  goalMinutes: null as number | null,
   seenLevel: 1,
   seenAchievements: [] as string[],
+  seenPayday: null as string | null,
 } satisfies Partial<AppState>;
 
 export const useAppStore = create<AppState>()(
@@ -47,6 +55,7 @@ export const useAppStore = create<AppState>()(
       ...initial,
       setGoal: (goal) => set({ goal }),
       markLevelSeen: (level) => set((s) => ({ seenLevel: Math.max(s.seenLevel, level) })),
+      markPaydaySeen: (seenPayday) => set({ seenPayday }),
       markAchievementsSeen: (ids) =>
         set((s) => ({ seenAchievements: [...new Set([...s.seenAchievements, ...ids])] })),
       setCompanionName: (companionName) => set({ companionName }),
@@ -62,6 +71,7 @@ export const useAppStore = create<AppState>()(
         }),
       removeGroup: (id) => set((s) => ({ groups: s.groups.filter((g) => g.id !== id) })),
       setDay: (day) => set({ day }),
+      setGoalMinutes: (goalMinutes) => set({ goalMinutes }),
       reset: () => set(initial),
     }),
     {

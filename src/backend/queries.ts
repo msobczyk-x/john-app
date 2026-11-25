@@ -2,6 +2,7 @@ import { QueryClient, useQuery } from '@tanstack/react-query';
 
 import type { ShieldPress } from '@/domain/friction/requests';
 import type { GapRecord, UnlockRecord } from '@/domain/gamification/summary';
+import type { Purchase } from '@/domain/life/shop';
 import type { StoredMonitorEvent } from '@/domain/usage/usage';
 
 import { backend } from './index';
@@ -16,6 +17,7 @@ export const queryClient = new QueryClient({
 export const keys = {
   history: (since: number) => ['history', since] as const,
   all: ['history'] as const,
+  purchases: ['purchases'] as const,
 };
 
 export type History = {
@@ -56,4 +58,20 @@ export function useHistory(since: number): History {
 /** Call after anything writes history so every screen re-reads it. */
 export function invalidateHistory() {
   return queryClient.invalidateQueries({ queryKey: keys.all });
+}
+
+const NO_PURCHASES: Purchase[] = [];
+
+/** Everything John owns, oldest first. */
+export function usePurchases(): Purchase[] {
+  const { data } = useQuery({
+    queryKey: keys.purchases,
+    queryFn: () => backend().purchases.list(),
+  });
+  return data ?? NO_PURCHASES;
+}
+
+export async function recordPurchase(purchase: Purchase) {
+  await backend().purchases.insert(purchase);
+  await queryClient.invalidateQueries({ queryKey: keys.purchases });
 }

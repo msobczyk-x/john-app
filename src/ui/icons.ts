@@ -13,6 +13,12 @@ export const icons = {
   minus: icon('minus', 'remove'),
   plus: icon('plus', 'add'),
   flame: icon('flame', 'local_fire_department'),
+  coin: icon('dollarsign.circle.fill', 'paid'),
+  sparkles: icon('sparkles', 'auto_awesome'),
+  heart: icon('heart.fill', 'favorite'),
+  bag: icon('bag', 'shopping_bag'),
+  calendar: icon('calendar', 'calendar_today'),
+  trash: icon('trash', 'delete'),
 } satisfies Record<string, IconName>;
 
 /** Achievement and challenge ids → their icon. Unknown ids fall back to a leaf. */
