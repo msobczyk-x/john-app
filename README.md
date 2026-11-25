@@ -1,8 +1,18 @@
-# screen-time-block
+# john.
 
-A React Native (Expo) app that helps people cut screen time and doom-scrolling. It uses Screen Time
-blocking (via `expo-screen-time`) together with gamification: streaks, XP, a Skia-animated
-companion, and challenges.
+**A life simulator powered by your real life.** Less scrolling. More living.
+
+John is a pixel-art character whose day follows yours: he works while your distracting apps are
+blocked, plays guitar or reads in your free time, and sleeps when you should. The less you use your
+phone, the better John's life becomes. Built with React Native (Expo), `expo-screen-time` and Skia.
+
+## Docs
+
+- [Concept](docs/concept.md): the product idea, economy and positioning
+- [Plan](docs/plan.md): engineering plan and roadmap
+- [ADRs](docs/adr/README.md): architecture decisions
+- [Test gates](docs/test-gates.md): what must pass before a roadmap stage is done
+- [Store compliance](docs/store-compliance.md): entitlements, privacy and review notes
 
 ## Setup
 
@@ -13,8 +23,9 @@ pnpm install      # also installs the lefthook git hooks
 pnpm start
 ```
 
-The native Screen Time modules require a development build (`pnpm exec expo run:ios|android`), not Expo Go.
-On iOS, blocking has to be tested on a physical iPhone.
+The native Screen Time modules require a development build (`pnpm ios`), not Expo Go. The MVP is
+iOS-only; blocking has to be tested on a physical iPhone. Android is parked: its code stays and must
+keep typechecking, but it gets no new features ([ADR 0006](docs/adr/0006-ios-only-mvp-android-parked.md)).
 
 ## Scripts
 

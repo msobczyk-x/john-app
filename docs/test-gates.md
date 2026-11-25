@@ -1,0 +1,87 @@
+# Test gates
+
+A roadmap stage in [plan.md](plan.md#10-roadmap) counts as done only when every
+box in its gate is checked. Tick the boxes in the commit that closes the stage.
+
+- **Automated** checks run in `pnpm check` (lint, format, typecheck, `jest`),
+  which also runs on pre-push.
+- **Device** checks run on a physical iPhone (Screen Time) or the iOS simulator
+  with argent (UI).
+- **Product** checks are measured with real users.
+
+## Always (every change)
+
+- [ ] `pnpm check` is green.
+- [ ] Nothing in `src/domain/` imports React Native or Expo.
+- [ ] New domain logic ships with Jest tests in `src/domain/__tests__/`.
+- [ ] A new architectural decision has an ADR in `docs/adr/`.
+
+## Gate A — Tech PoC
+
+Automated
+
+- [ ] The day schedule maps to monitoring intervals within the 19-activity
+      budget, including an overnight Sleep block and weekday-only blocks
+      (`activities.test.ts` extended).
+
+Device (physical iPhone)
+
+- [ ] A Work block shields the distraction list at its start and lifts the
+      shield at its end.
+- [ ] The shield shows John's activity image and copy (patched library).
+- [ ] "Let him work" is recorded as an urge resisted after the next sync.
+- [ ] "I need access" opens `unlock/…`, and `temporaryUnlock` re-shields when it
+      runs out.
+
+Admin
+
+- [ ] Family Controls distribution request submitted for the app and all 4
+      extensions.
+- [ ] Android parked: `accessibilityEngine` is `false`, the app still
+      typechecks.
+
+## Gate B — Core game
+
+Automated
+
+- [ ] Payout golden test: improvement 50%, streak 7, 6 h worked → ×1.605 and
+      963 coins.
+- [ ] Multiplier caps hold (improvement ≤ 0.5, streak ≤ 30 days).
+- [ ] An unlock lowers that day's bonus and never the balance.
+- [ ] Balance = earnings − purchases, and a purchase above the balance is
+      rejected.
+- [ ] Purchases survive a reload (backend contract tests for `purchases` on
+      SQLite and memory).
+- [ ] John's activity at time T matches the schedule for every block kind.
+
+UI (argent, iOS simulator)
+
+- [ ] Home shows the activity that matches the clock for each block.
+- [ ] Buying an item shows it in the room.
+- [ ] Screenshot diffs of the 4 activity states in light and dark.
+
+Performance
+
+- [ ] The room scene holds 60 fps (120 on ProMotion) in the argent profiler.
+
+## Gate C — Habit engine
+
+Automated
+
+- [ ] Initial, rolling 28-day and goal baselines.
+- [ ] Maintenance bonus: at or below the goal, `improvementMult` is at its
+      maximum.
+- [ ] Streak multiplier and freezes; a vacation day does not break the streak.
+- [ ] Weekly summary figures (Time Reclaimed, earnings, best day).
+
+UI
+
+- [ ] Onboarding e2e test recorded with `argent-qa-e2e` and passing twice.
+- [ ] The widget shows John's current activity.
+
+## Gate D — Validation
+
+- [ ] Go/no-go thresholds written here before the test starts.
+- [ ] TestFlight with 30–50 users for at least 4 weeks.
+- [ ] Reported: Weekly Time Reclaimed, restriction retention at D7 and D30,
+      median time in the app.

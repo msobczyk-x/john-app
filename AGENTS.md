@@ -1,5 +1,13 @@
 This is an Expo/React Native mobile application. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
 
+## Product & decisions
+
+The app is **john.**, a life simulator driven by Screen Time ([docs/concept.md](docs/concept.md)). The MVP is iOS-only; Android is parked.
+
+- Read [docs/plan.md](docs/plan.md) and the relevant ADRs in `docs/adr/` before feature work.
+- Record every new architectural decision as an ADR in `docs/adr/` (template in its README).
+- A roadmap stage is done only when its gate in [docs/test-gates.md](docs/test-gates.md) passes.
+
 ## Expo has changed — do not trust your training data
 
 Expo ships breaking changes every SDK release. APIs you remember are likely renamed, moved, or removed. Before writing any code that touches an Expo, EAS, or React Native API:
