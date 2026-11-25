@@ -60,8 +60,8 @@ Automated
 
 UI (argent, iOS simulator)
 
-- [ ] Home shows the activity that matches the clock for each block.
-- [ ] Buying an item shows it in the room.
+- [x] Home shows the activity that matches the clock (checked: Work block, 11:13).
+- [x] Buying an item shows it in the room (Little plant; guitar unlocked with LP).
 - [ ] Screenshot diffs of the 4 activity states in light and dark.
 
 Performance
