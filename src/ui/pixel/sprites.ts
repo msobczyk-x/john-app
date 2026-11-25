@@ -225,6 +225,15 @@ function seatedOnStool(head: Sprite, extra: Layer[]): Frame {
   ];
 }
 
+export const ICON_SIZE = 16;
+
+/** App icon: John's face and shoulders on his warm wall colour, full bleed (iOS masks the corners). */
+export const ICON: Frame = [
+  { sprite: Array.from({ length: ICON_SIZE }, () => 'j'.repeat(ICON_SIZE)), x: 0, y: 0 },
+  { sprite: BODY_STAND.slice(0, 3), x: 2, y: 13 },
+  { sprite: HEAD, x: 2, y: 3 },
+];
+
 export type SceneName =
   'coffee' | 'working' | 'reading' | 'guitar' | 'training' | 'painting' | 'sleeping' | 'idle';
 

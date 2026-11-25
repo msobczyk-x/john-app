@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "screen-time-block",
+    "name": "john.",
     "slug": "screen-time-block",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -8,7 +8,7 @@
     "scheme": "screentimeblock",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/expo.icon",
+      "icon": "./assets/images/icon.png",
       "bundleIdentifier": "com.maciejsobczyk.screentimeblock",
       "appleTeamId": "D3UX58G858"
     },
@@ -31,9 +31,13 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#208AEF",
+          "backgroundColor": "#F7F4EE",
           "image": "./assets/images/splash-icon.png",
-          "imageWidth": 76
+          "imageWidth": 128,
+          "dark": {
+            "backgroundColor": "#161513",
+            "image": "./assets/images/splash-icon.png"
+          }
         }
       ],
       "expo-screen-time",
