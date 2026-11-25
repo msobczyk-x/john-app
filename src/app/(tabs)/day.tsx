@@ -33,17 +33,7 @@ export default function Day() {
   const friction = FRICTION_MODES.find((f) => f.mode === list?.friction)?.title;
 
   return (
-    <Screen
-      padTop
-      tabBar
-      footer={
-        <Button
-          label="Add a block"
-          disabled={used + 1 > MAX_ACTIVITIES}
-          onPress={() => router.push({ pathname: '/block/[id]', params: { id: 'new' } })}
-        />
-      }
-    >
+    <Screen padTop tabBar>
       <View style={styles.header}>
         <AppText variant="title">John&apos;s day</AppText>
         <AppText variant="caption" tone="muted">
@@ -105,7 +95,13 @@ export default function Day() {
             Some blocks overlap or are shorter than 15 minutes. Blocking follows the valid ones.
           </AppText>
         ) : null}
-        <AppText variant="caption" tone="muted" style={styles.tabular}>
+        <Button
+          variant="secondary"
+          label="Add a block"
+          disabled={used + 1 > MAX_ACTIVITIES}
+          onPress={() => router.push({ pathname: '/block/[id]', params: { id: 'new' } })}
+        />
+        <AppText variant="caption" tone="muted" align="center" style={styles.tabular}>
           {used} of {MAX_ACTIVITIES} Screen Time slots in use
         </AppText>
       </View>

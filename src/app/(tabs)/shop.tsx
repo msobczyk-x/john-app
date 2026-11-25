@@ -148,32 +148,38 @@ function Tile({
   art: React.ReactNode;
 }) {
   const { colors } = useTheme();
-  const status = owned
-    ? placed === false
-      ? 'Owned'
-      : 'In John’s home'
-    : `${formatCoins(price)} ${unit}`;
+  const status = owned ? (placed ? 'In John’s home' : 'Owned') : `${formatCoins(price)} ${unit}`;
+  const card = (
+    <Card style={[styles.tile, !owned && !affordable && styles.dim]}>
+      <View style={[styles.art, { backgroundColor: colors.raised }]}>{art}</View>
+      <AppText variant="label" numberOfLines={1}>
+        {name}
+      </AppText>
+      <View style={styles.price}>
+        {owned ? <Icon name={icons.check} size={14} color={colors.accent} /> : null}
+        <AppText variant="caption" tone={owned ? 'accent' : 'muted'} style={styles.tabular}>
+          {status}
+        </AppText>
+      </View>
+    </Card>
+  );
+  // Owned items are not buttons; fading them like a disabled control would read as "locked".
+  if (owned) {
+    return (
+      <View accessible accessibilityLabel={`${name}, ${status}`}>
+        {card}
+      </View>
+    );
+  }
   return (
     <PressableScale
       accessibilityRole="button"
       accessibilityLabel={`${name}, ${status}`}
-      accessibilityState={{ disabled: owned || !affordable }}
-      disabled={owned || !affordable}
+      accessibilityHint={affordable ? undefined : 'Not enough yet'}
       pressedScale={0.97}
-      onPress={onPress}
+      onPress={affordable ? onPress : undefined}
     >
-      <Card style={[styles.tile, !owned && !affordable && styles.dim]}>
-        <View style={[styles.art, { backgroundColor: colors.raised }]}>{art}</View>
-        <AppText variant="label" numberOfLines={1}>
-          {name}
-        </AppText>
-        <View style={styles.price}>
-          {owned ? <Icon name={icons.check} size={14} color={colors.accent} /> : null}
-          <AppText variant="caption" tone={owned ? 'accent' : 'muted'} style={styles.tabular}>
-            {status}
-          </AppText>
-        </View>
-      </Card>
+      {card}
     </PressableScale>
   );
 }
