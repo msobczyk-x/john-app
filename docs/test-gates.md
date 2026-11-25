@@ -76,8 +76,8 @@ Automated
 - [x] Maintenance bonus: at or below the goal, `improvementMult` is at its
       maximum.
 - [x] Streak multiplier and freezes.
-- [ ] A vacation day does not break the streak (vacation mode is not built
-      yet).
+- [x] A vacation day does not break the streak (`vacation.test.ts`; checked on
+      the simulator).
 - [x] Weekly summary figures (Time Reclaimed, best day; earnings are joined
       from `dailyPay` by day).
 - [x] Pay starts when John moves in, not at the start of that day's work
@@ -93,7 +93,15 @@ UI
 
 ## Gate D — Validation
 
-- [ ] Go/no-go thresholds written here before the test starts.
+- [ ] Go/no-go thresholds confirmed before the test starts. **Proposed** (edit
+      and tick when agreed):
+  - Median Weekly Time Reclaimed in week 3 ≥ 3 h (about 25 min a day).
+  - Restriction retention: ≥ 60% of testers still have blocking on at D30
+    (≥ 80% at D7).
+  - Median time in john. itself ≤ 5 min a day.
+  - At least 30 testers send a D30 report.
+- [x] Results can be collected without analytics: opt-in share from
+      Progress (`src/domain/life/metrics.ts`, tested).
 - [ ] TestFlight with 30–50 users for at least 4 weeks.
 - [ ] Reported: Weekly Time Reclaimed, restriction retention at D7 and D30,
       median time in the app.

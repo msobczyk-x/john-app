@@ -13,6 +13,7 @@ phone, the better John's life becomes. Built with React Native (Expo), `expo-scr
 - [ADRs](docs/adr/README.md): architecture decisions
 - [Test gates](docs/test-gates.md): what must pass before a roadmap stage is done
 - [Store compliance](docs/store-compliance.md): entitlements, privacy and review notes
+- [TestFlight study](docs/testflight.md): building, testers and reading results
 
 ## Setup
 

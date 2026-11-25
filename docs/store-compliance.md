@@ -15,6 +15,10 @@ after upgrading either.
 - On iOS the app never learns which apps were picked: the picker returns opaque
   tokens and usage minutes never reach the app (it only receives "N minutes
   used" threshold events per group).
+- Time spent in john. (foreground sessions) is stored locally to compute a
+  validation metric. It leaves the phone only if the user taps Progress ›
+  Share your results and picks a destination in the system share sheet, so it
+  is not "collected" by the app.
 - John's Money, Life Points and purchases are in-game only and stored locally.
   There is no real-money currency and in-game currency is never sold
   ([ADR 0007](adr/0007-economy-derived-earnings-purchase-ledger.md)). Any future
