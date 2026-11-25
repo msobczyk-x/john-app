@@ -1,5 +1,6 @@
 import { NativeTabs } from 'expo-router/native-tabs';
 
+import { useAppSessions } from '@/features/life/useAppSessions';
 import { Celebrations } from '@/features/progress/Celebrations';
 import { useTheme } from '@/ui/theme';
 import { useWidgetSync } from '@/widgets/useWidgetSync';
@@ -7,6 +8,7 @@ import { useWidgetSync } from '@/widgets/useWidgetSync';
 export default function TabsLayout() {
   const { colors } = useTheme();
   useWidgetSync();
+  useAppSessions();
   return (
     <>
       <NativeTabs

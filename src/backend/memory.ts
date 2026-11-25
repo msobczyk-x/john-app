@@ -13,6 +13,7 @@ export function createMemoryBackend(): Backend {
   let unlocks: UnlockRecord[] = [];
   let gaps = new Map<number, GapRecord>();
   let purchases: Purchase[] = [];
+  let sessions: { start: number; end: number }[] = [];
   let nextId = 1;
 
   const byTime = <T extends { timestamp: number }>(a: T, b: T) => a.timestamp - b.timestamp;
@@ -82,7 +83,15 @@ export function createMemoryBackend(): Backend {
       },
       list: async () => [...purchases].sort(byTime),
     },
+    appSessions: {
+      async insert(session) {
+        sessions.push({ ...session });
+      },
+      list: async ({ since }) =>
+        sessions.filter((x) => x.end >= since).sort((a, b) => a.start - b.start),
+    },
     async reset() {
+      sessions = [];
       purchases = [];
       events = new Map();
       presses = [];

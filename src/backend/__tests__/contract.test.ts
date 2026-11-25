@@ -75,6 +75,16 @@ export function backendContract(name: string, make: () => Backend) {
       ]);
     });
 
+    it('lists app sessions that end after `since`', async () => {
+      await b.appSessions.insert({ start: 100, end: 160 });
+      await b.appSessions.insert({ start: 10, end: 40 });
+      expect(await b.appSessions.list({ since: 0 })).toEqual([
+        { start: 10, end: 40 },
+        { start: 100, end: 160 },
+      ]);
+      expect(await b.appSessions.list({ since: 50 })).toEqual([{ start: 100, end: 160 }]);
+    });
+
     it('resets everything', async () => {
       await b.unlocks.insert({ groupId: 'g1', mode: 'soft', kind: 'unlock', timestamp: 1 });
       await b.purchases.insert({ itemId: 'radio', currency: 'money', price: 900, timestamp: 1 });

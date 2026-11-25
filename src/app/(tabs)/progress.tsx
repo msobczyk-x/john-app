@@ -7,6 +7,7 @@ import { rollingBaseline, weeklyReclaimed } from '@/domain/life/baseline';
 import { LimitStepper } from '@/features/groups/LimitStepper';
 import { formatCoins, formatMinutes } from '@/features/life/copy';
 import { useLife } from '@/features/life/useLife';
+import { ShareResultsCard } from '@/features/progress/ShareResultsCard';
 import { useProgress } from '@/features/progress/useProgress';
 import { useAppStore } from '@/stores/app-store';
 import { AppText, Button, Card, Icon, PressableScale, Screen } from '@/ui/components';
@@ -191,6 +192,8 @@ export default function ProgressScreen() {
           })}
         </View>
       </View>
+
+      <ShareResultsCard progress={p} />
     </Screen>
   );
 }

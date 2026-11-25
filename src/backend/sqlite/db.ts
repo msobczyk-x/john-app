@@ -42,6 +42,10 @@ const MIGRATIONS: string[] = [
      price INTEGER NOT NULL,
      ts INTEGER NOT NULL
    );`,
+  `CREATE TABLE app_sessions (
+     start_ts INTEGER PRIMARY KEY NOT NULL,
+     end_ts INTEGER NOT NULL
+   );`,
 ];
 
 let instance: SQLiteDatabase | null = null;

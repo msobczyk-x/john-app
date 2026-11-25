@@ -18,6 +18,7 @@ export type Backend = {
   unlocks: UnlocksRepository;
   enforcementGaps: EnforcementGapsRepository;
   purchases: PurchasesRepository;
+  appSessions: AppSessionsRepository;
   /** Delete every row the current user owns. */
   reset(): Promise<void>;
 };
@@ -62,4 +63,12 @@ export type EnforcementGapsRepository = {
 export type PurchasesRepository = {
   insert(purchase: Purchase): Promise<void>;
   list(): Promise<Purchase[]>;
+};
+
+/** Time spent in this app, foreground to background. Lower is better. */
+export type AppSession = { start: number; end: number };
+
+export type AppSessionsRepository = {
+  insert(session: AppSession): Promise<void>;
+  list(query: Since): Promise<AppSession[]>;
 };

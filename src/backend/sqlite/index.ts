@@ -133,9 +133,24 @@ export function createSqliteBackend(): Backend {
         ),
     },
 
+    appSessions: {
+      async insert(session) {
+        await db().runAsync(
+          'INSERT OR REPLACE INTO app_sessions (start_ts, end_ts) VALUES (?, ?)',
+          session.start,
+          session.end,
+        );
+      },
+      list: ({ since }) =>
+        db().getAllAsync(
+          'SELECT start_ts AS start, end_ts AS "end" FROM app_sessions WHERE end_ts >= ? ORDER BY start_ts',
+          since,
+        ),
+    },
+
     async reset() {
       await db().execAsync(
-        'DELETE FROM monitor_events; DELETE FROM shield_interactions; DELETE FROM unlocks; DELETE FROM enforcement_gaps; DELETE FROM purchases;',
+        'DELETE FROM monitor_events; DELETE FROM shield_interactions; DELETE FROM unlocks; DELETE FROM enforcement_gaps; DELETE FROM purchases; DELETE FROM app_sessions;',
       );
     },
   };
