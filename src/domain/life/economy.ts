@@ -90,14 +90,16 @@ export function dailyPay(input: EconomyInput): DayPay[] {
   return summaries.map((s) => {
     const streak = previous ? (streakAfterDay[previous] ?? 0) : 0;
     previous = s.day;
-    const hours = workHours(day, s.start, s.final ? undefined : now, startedAt);
+    // John is off on vacation days: no pay, and nothing taken away either.
+    const hours = s.vacation ? 0 : workHours(day, s.start, s.final ? undefined : now, startedAt);
     const share = s.baseline ? 0 : improvement(s.totalUsed, baseline, goal);
     const multiplier = improvementMultiplier(share) * streakMultiplier(streak);
     const kept = bonusKept(s.unlocks, s.hardPasses);
     const limitKept = s.groups.length > 0 && s.groups.every((g) => !g.reached);
-    const points =
-      (limitKept ? LIFE_POINTS.limitKept : 0) +
-      (s.unlocks === 0 && s.hardPasses === 0 ? LIFE_POINTS.noUnlocks : 0);
+    const points = s.vacation
+      ? 0
+      : (limitKept ? LIFE_POINTS.limitKept : 0) +
+        (s.unlocks === 0 && s.hardPasses === 0 ? LIFE_POINTS.noUnlocks : 0);
     return {
       day: s.day,
       final: s.final,

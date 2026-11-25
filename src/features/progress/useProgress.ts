@@ -10,12 +10,13 @@ import { useRuntimeStore } from '@/stores/runtime-store';
 export function useProgress(): Progress {
   const groups = useAppStore((s) => s.groups);
   const baselineStartedAt = useAppStore((s) => s.baselineStartedAt);
+  const vacationDays = useAppStore((s) => s.vacationDays);
   const now = useRuntimeStore((s) => s.now);
   const started = baselineStartedAt ?? now;
   const history = useHistory(startOfDay(started));
 
   return useMemo(
-    () => computeProgress({ groups, ...history, baselineStartedAt: started, now }),
-    [groups, history, started, now],
+    () => computeProgress({ groups, ...history, baselineStartedAt: started, now, vacationDays }),
+    [groups, history, started, now, vacationDays],
   );
 }

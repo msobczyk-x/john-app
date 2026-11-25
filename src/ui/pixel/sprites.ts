@@ -82,6 +82,13 @@ const HEAD_BLINK: Sprite = [...HEAD.slice(0, 5), 'kssssssssssk', 'kskksssskksk',
 
 const HEAD_DOWN: Sprite = [...HEAD.slice(0, 5), 'kssssssssssk', 'ksseesseessk', ...HEAD.slice(7)];
 
+const HEAD_SUNGLASSES: Sprite = [
+  ...HEAD.slice(0, 5),
+  'kKKKKkkKKKKk',
+  'ksKKKssKKKsk',
+  ...HEAD.slice(7),
+];
+
 const BODY_STAND: Sprite = [
   '.kcccccccck.',
   'kcccccccccck',
@@ -203,6 +210,17 @@ const BLANKET: Sprite = [
   'kBBBBBBBBBBBBBBBBBk',
 ];
 
+const SUITCASE: Sprite = [
+  '..kkkk..',
+  '..k..k..',
+  'kkkkkkkk',
+  'kOOOOOOk',
+  'kOEOOEOk',
+  'kOOOOOOk',
+  'kOEOOEOk',
+  'kkkkkkkk',
+];
+
 const ZED: Sprite = ['zzzz', '..z.', '.z..', 'zzzz'];
 const ZED_SMALL: Sprite = ['zz', 'zz'];
 
@@ -235,11 +253,23 @@ export const ICON: Frame = [
 ];
 
 export type SceneName =
-  'coffee' | 'working' | 'reading' | 'guitar' | 'training' | 'painting' | 'sleeping' | 'idle';
+  | 'coffee'
+  | 'working'
+  | 'reading'
+  | 'guitar'
+  | 'training'
+  | 'painting'
+  | 'sleeping'
+  | 'idle'
+  | 'vacation';
 
 /** Two frames per activity, played in a slow loop. */
 export const SCENES: Record<SceneName, readonly Frame[]> = {
   idle: [standing(HEAD), standing(HEAD_BLINK)],
+  vacation: [
+    standing(HEAD_SUNGLASSES, [{ sprite: SUITCASE, x: 21, y: 22 }]),
+    standing(HEAD_SUNGLASSES, [{ sprite: SUITCASE, x: 21, y: 21 }]),
+  ],
   coffee: [
     standing(HEAD, [
       { sprite: MUG, x: 21, y: 22 },

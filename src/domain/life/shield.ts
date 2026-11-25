@@ -20,6 +20,7 @@ const TITLE: Record<JohnActivity, string> = {
   painting: 'John is working on something beautiful.',
   coffee: 'John is having his morning coffee.',
   idle: 'John is enjoying some quiet time.',
+  vacation: 'John is on vacation.',
 };
 
 const PRIMARY: Record<JohnActivity, string> = {
@@ -31,6 +32,7 @@ const PRIMARY: Record<JohnActivity, string> = {
   painting: 'Let him paint',
   coffee: 'Let him be',
   idle: 'Let him be',
+  vacation: 'Let him relax',
 };
 
 export function shieldImagePath(activity: JohnActivity): string {

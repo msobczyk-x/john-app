@@ -6,6 +6,7 @@ import { backend } from '@/backend';
 import { invalidateHistory } from '@/backend/queries';
 import { pendingUnlockRequest, UNLOCK_REQUEST_MAX_AGE_MS } from '@/domain/friction/requests';
 import { monitoredGroups } from '@/domain/life/schedule';
+import { onVacation } from '@/domain/life/vacation';
 import { baselineDaysLeft } from '@/domain/usage/usage';
 import { useAppStore } from '@/stores/app-store';
 import { useRuntimeStore } from '@/stores/runtime-store';
@@ -23,10 +24,13 @@ export function useNativeSync(enabled: boolean) {
   const groups = useAppStore((s) => s.groups);
   const baselineStartedAt = useAppStore((s) => s.baselineStartedAt);
   const day = useAppStore((s) => s.day);
+  const vacationDays = useAppStore((s) => s.vacationDays);
   const lastSignature = useRef('');
 
   const sync = useCallback(async () => {
-    const baseline = baselineDaysLeft(baselineStartedAt, Date.now()) > 0;
+    // On vacation nothing is shielded: monitoring only samples usage, as in the baseline week.
+    const baseline =
+      baselineDaysLeft(baselineStartedAt, Date.now()) > 0 || onVacation(vacationDays, Date.now());
     const signature = JSON.stringify({ groups, baseline, day });
     if (signature === lastSignature.current) return;
     await ensureShieldImages().catch((error) => console.warn('Shield images failed', error));
@@ -41,7 +45,7 @@ export function useNativeSync(enabled: boolean) {
           'error' in result ? result.error : result.validation.map((v) => v.code).join(', '),
         );
     }
-  }, [groups, baselineStartedAt, day]);
+  }, [groups, baselineStartedAt, day, vacationDays]);
 
   const importAndRoute = useCallback(async () => {
     try {

@@ -16,6 +16,8 @@ type AppState = {
   day: LifeBlock[];
   /** Personal goal for daily distractive minutes; null until the user sets one. */
   goalMinutes: number | null;
+  /** Days off (YYYY-MM-DD): nothing is blocked and streaks pause. */
+  vacationDays: string[];
   /** Highest level already celebrated. */
   seenLevel: number;
   /** Last paid day (YYYY-MM-DD) whose payday was already shown. */
@@ -32,6 +34,7 @@ type AppState = {
   removeGroup: (id: string) => void;
   setDay: (day: LifeBlock[]) => void;
   setGoalMinutes: (minutes: number | null) => void;
+  setVacationDays: (days: string[]) => void;
   reset: () => void;
 };
 
@@ -42,6 +45,7 @@ const initial = {
   groups: [],
   day: DEFAULT_DAY,
   goalMinutes: null as number | null,
+  vacationDays: [] as string[],
   seenLevel: 1,
   seenAchievements: [] as string[],
   seenPayday: null as string | null,
@@ -69,6 +73,7 @@ export const useAppStore = create<AppState>()(
       removeGroup: (id) => set((s) => ({ groups: s.groups.filter((g) => g.id !== id) })),
       setDay: (day) => set({ day }),
       setGoalMinutes: (goalMinutes) => set({ goalMinutes }),
+      setVacationDays: (vacationDays) => set({ vacationDays }),
       reset: () => set(initial),
     }),
     {

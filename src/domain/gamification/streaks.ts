@@ -33,6 +33,11 @@ export function computeStreak(summaries: DaySummary[]): StreakState {
 
   for (const s of summaries) {
     if (!s.final) continue;
+    if (s.vacation) {
+      // A day off pauses the streak: it neither grows nor breaks.
+      afterDay[s.day] = current;
+      continue;
+    }
     if (s.success) {
       current += 1;
       best = Math.max(best, current);

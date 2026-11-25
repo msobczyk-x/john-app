@@ -6,7 +6,7 @@ export type BlockKind = 'morning' | 'work' | 'hobby' | 'sleep' | 'break';
 export type Hobby = 'guitar' | 'reading' | 'training' | 'painting';
 
 /** What John is doing; each has its own sprite frames and shield copy. */
-export type JohnActivity = 'coffee' | 'working' | Hobby | 'sleeping' | 'idle';
+export type JohnActivity = 'coffee' | 'working' | Hobby | 'sleeping' | 'idle' | 'vacation';
 
 export type LifeBlock = {
   id: string;

@@ -40,6 +40,7 @@ describe('sprites', () => {
       'painting',
       'sleeping',
       'idle',
+      'vacation',
     ];
     expect(Object.keys(SCENES).sort()).toEqual([...activities].sort());
   });

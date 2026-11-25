@@ -34,6 +34,8 @@ export type DaySummary = {
   mediumUnlocks: number;
   hardPasses: number;
   brokeEnforcement: boolean;
+  /** John was on vacation: nothing is blocked, and the day neither counts nor breaks a streak. */
+  vacation: boolean;
   /** Every limit kept, no emergency pass, limits never switched off. */
   success: boolean;
 };
@@ -47,6 +49,8 @@ export type HistoryInput = {
   baselineStartedAt: number;
   baselineDays: number;
   now: number;
+  /** Day keys (YYYY-MM-DD) the user took off. */
+  vacationDays?: string[];
 };
 
 function inDay(ts: number, start: number) {
@@ -56,6 +60,7 @@ function inDay(ts: number, start: number) {
 /** One summary per calendar day from the start of the baseline up to today. */
 export function buildDaySummaries(input: HistoryInput): DaySummary[] {
   const { groups, events, presses, unlocks, gaps, baselineStartedAt, baselineDays, now } = input;
+  const vacation = new Set(input.vacationDays ?? []);
   const enabled = groups.filter((g) => g.enabled);
   const firstDay = startOfDay(baselineStartedAt);
   const today = startOfDay(now);
@@ -86,7 +91,9 @@ export function buildDaySummaries(input: HistoryInput): DaySummary[] {
       mediumUnlocks: dayUnlocks.filter((u) => u.kind === 'unlock' && u.mode === 'medium').length,
       hardPasses,
       brokeEnforcement,
+      vacation: vacation.has(day),
       success:
+        !vacation.has(day) &&
         groupDays.length > 0 &&
         groupDays.every((g) => !g.reached) &&
         hardPasses === 0 &&

@@ -9,7 +9,7 @@ export type Mood = 'content' | 'happy' | 'glowing';
 
 /** How balanced the last week was: limits kept and days without unlocks. */
 export function happiness(summaries: DaySummary[]): number {
-  const days = summaries.filter((s) => s.final && !s.baseline).slice(-WINDOW_DAYS);
+  const days = summaries.filter((s) => s.final && !s.baseline && !s.vacation).slice(-WINDOW_DAYS);
   if (days.length === 0) return HAPPINESS_START;
   const score =
     days.reduce((sum, s) => {

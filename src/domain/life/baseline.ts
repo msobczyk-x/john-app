@@ -6,7 +6,7 @@ export const MAX_IMPROVEMENT = 0.5;
 
 /** Average distractive minutes over the last 28 finished days after the baseline week. */
 export function rollingBaseline(summaries: DaySummary[]): number | null {
-  const days = summaries.filter((s) => s.final && !s.baseline).slice(-ROLLING_DAYS);
+  const days = summaries.filter((s) => s.final && !s.baseline && !s.vacation).slice(-ROLLING_DAYS);
   if (days.length === 0) return null;
   return Math.round(days.reduce((sum, s) => sum + s.totalUsed, 0) / days.length);
 }
@@ -26,7 +26,7 @@ export function improvement(used: number, baseline: number | null, goal: number 
 export function weeklyReclaimed(summaries: DaySummary[], baseline: number | null): number {
   if (baseline === null) return 0;
   return summaries
-    .filter((s) => s.final && !s.baseline)
+    .filter((s) => s.final && !s.baseline && !s.vacation)
     .slice(-7)
     .reduce((sum, s) => sum + Math.max(0, baseline - s.totalUsed), 0);
 }

@@ -3,6 +3,7 @@ import { type DayPay, dailyPay, type Wallet, wallet } from '@/domain/life/econom
 import { happiness, type Mood, moodFor } from '@/domain/life/happiness';
 import { activityFor, blockAt, type JohnActivity, type LifeBlock } from '@/domain/life/schedule';
 import { furnishing, ownedHobbies, type Purchase, spent } from '@/domain/life/shop';
+import { onVacation } from '@/domain/life/vacation';
 import { useProgress } from '@/features/progress/useProgress';
 import { useAppStore } from '@/stores/app-store';
 import { useRuntimeStore } from '@/stores/runtime-store';
@@ -28,8 +29,10 @@ export function useLife(): Life {
   const day = useAppStore((s) => s.day);
   const goal = useAppStore((s) => s.goalMinutes);
   const startedAt = useAppStore((s) => s.baselineStartedAt) ?? undefined;
+  const vacationDays = useAppStore((s) => s.vacationDays);
   const now = useRuntimeStore((s) => s.now);
   const purchases = usePurchases();
+  const away = onVacation(vacationDays, now);
 
   // The React Compiler memoizes this; the inputs only change on history or clock updates.
   const pay = dailyPay({
@@ -41,13 +44,13 @@ export function useLife(): Life {
     now,
     startedAt,
   });
-  const block = blockAt(day, new Date(now));
+  const block = away ? null : blockAt(day, new Date(now));
   const value = happiness(progress.summaries);
   const room = furnishing(purchases);
   const furniture: Partial<Record<RoomSlot, string>> = {};
   for (const [slot, item] of Object.entries(room)) furniture[slot as RoomSlot] = item.id;
   return {
-    activity: activityFor(block),
+    activity: away ? 'vacation' : activityFor(block),
     block,
     today: pay.at(-1) ?? null,
     pay,

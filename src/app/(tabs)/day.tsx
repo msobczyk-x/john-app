@@ -6,6 +6,7 @@ import { activityCount, MAX_ACTIVITIES } from '@/domain/groups/activities';
 import { FRICTION_MODES } from '@/domain/groups/types';
 import { activityFor, BLOCK_LABEL, monitoredGroups, validateDay } from '@/domain/life/schedule';
 import { formatClock } from '@/domain/life/shield';
+import { VacationCard } from '@/features/day/VacationCard';
 import { weekdaysLabel } from '@/features/day/weekdays';
 import { resetApp, seedDemoHistory } from '@/features/dev/demo';
 import { formatMinutes } from '@/features/life/copy';
@@ -105,6 +106,8 @@ export default function Day() {
           {used} of {MAX_ACTIVITIES} Screen Time slots in use
         </AppText>
       </View>
+
+      <VacationCard />
 
       <ProtectionCard />
 

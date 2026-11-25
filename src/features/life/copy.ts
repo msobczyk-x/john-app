@@ -10,6 +10,7 @@ export const STATUS: Record<JohnActivity, string> = {
   painting: 'John is painting',
   sleeping: 'John is asleep',
   idle: 'John is taking it easy',
+  vacation: 'John is on vacation',
 };
 
 export function blockLine(block: LifeBlock | null): string {

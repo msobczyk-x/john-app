@@ -30,6 +30,7 @@ function summary(i: number, over: Partial<DaySummary> = {}): DaySummary {
     mediumUnlocks: 0,
     hardPasses: 0,
     brokeEnforcement: false,
+    vacation: false,
     success: true,
     ...over,
   };
