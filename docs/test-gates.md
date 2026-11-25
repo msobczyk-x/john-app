@@ -20,9 +20,13 @@ box in its gate is checked. Tick the boxes in the commit that closes the stage.
 
 Automated
 
-- [ ] The day schedule maps to monitoring intervals within the 19-activity
+- [x] The day schedule maps to monitoring intervals within the 19-activity
       budget, including an overnight Sleep block and weekday-only blocks
-      (`activities.test.ts` extended).
+      (`src/domain/__tests__/schedule.test.ts`).
+- [x] Shield copy per activity and sprite integrity
+      (`src/domain/__tests__/shield.test.ts`).
+- [x] The patched ShieldConfiguration extension compiles (iOS simulator
+      build).
 
 Device (physical iPhone)
 
@@ -37,22 +41,22 @@ Admin
 
 - [ ] Family Controls distribution request submitted for the app and all 4
       extensions.
-- [ ] Android parked: `accessibilityEngine` is `false`, the app still
+- [x] Android parked: `accessibilityEngine` is `false`, the app still
       typechecks.
 
 ## Gate B — Core game
 
 Automated
 
-- [ ] Payout golden test: improvement 50%, streak 7, 6 h worked → ×1.605 and
+- [x] Payout golden test: improvement 50%, streak 7, 6 h worked → ×1.605 and
       963 coins.
-- [ ] Multiplier caps hold (improvement ≤ 0.5, streak ≤ 30 days).
-- [ ] An unlock lowers that day's bonus and never the balance.
-- [ ] Balance = earnings − purchases, and a purchase above the balance is
+- [x] Multiplier caps hold (improvement ≤ 0.5, streak ≤ 30 days).
+- [x] An unlock lowers that day's bonus and never the balance.
+- [x] Balance = earnings − purchases, and a purchase above the balance is
       rejected.
-- [ ] Purchases survive a reload (backend contract tests for `purchases` on
-      SQLite and memory).
-- [ ] John's activity at time T matches the schedule for every block kind.
+- [ ] Purchases survive a reload (backend contract tests for `purchases`;
+      memory adapter covered, SQLite still to check on device).
+- [x] John's activity at time T matches the schedule for every block kind.
 
 UI (argent, iOS simulator)
 

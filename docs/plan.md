@@ -99,12 +99,14 @@ Pure TypeScript in `src/domain/`, no React Native imports, unit tested.
 - **Distraction list:** one picker selection, the basis of Distractive Screen
   Time, with a free-time daily limit.
 - **Day schedule:** life blocks
-  `{ id, kind: 'morning' | 'work' | 'hobby' | 'sleep' | 'break', start, end, weekdays?, blocksDistractions, friction }`.
+  `{ id, kind: 'morning' | 'work' | 'hobby' | 'sleep' | 'break', start, end, weekdays?, blocksDistractions, hobby? }`.
   Overnight blocks (Sleep) wrap past midnight. Monitoring intervals are still
   built by `activities.ts`.
 
-Friction modes (Soft, Medium, Hard) stay per block. Medium no longer costs XP;
-every unlock lowers today's bonus instead.
+Friction modes (Soft, Medium, Hard) are set once on the distraction list.
+Medium no longer costs XP; every unlock lowers today's bonus instead. In code
+the distraction list is still an `AppGroup` (the first one), and
+`monitoredGroups` adds the blocking day blocks as its schedules.
 
 ### New `src/domain/life/`
 
@@ -182,6 +184,8 @@ tests). There is no stored balance to drift.
 - **Progress:** baseline vs now, Time Reclaimed, streak, weekly summary.
 - **Unlock** (`unlock/[groupId]`): Soft, Medium and Hard friction flows with
   John-centric copy.
+- **Payday:** the first visit after a day ends shows what John earned for it
+  (replaces level-up celebrations).
 
 ## 7. Shield
 
