@@ -5,7 +5,7 @@ import Animated, { FadeInUp, FadeOutUp } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ACHIEVEMENTS } from '@/domain/gamification/achievements';
-import { formatCoins } from '@/features/life/copy';
+import { formatCoins, formatMinutes, plural } from '@/features/life/copy';
 import { useLife } from '@/features/life/useLife';
 import { useAppStore } from '@/stores/app-store';
 import { AppText, Button, Card, Icon } from '@/ui/components';
@@ -35,7 +35,22 @@ export function Celebrations() {
   const markAchievementsSeen = useAppStore((s) => s.markAchievementsSeen);
 
   const lastPaid = life.pay.filter((p) => p.final).at(-1);
-  const payday = !!lastPaid && lastPaid.money > 0 && (seenPayday ?? '') < lastPaid.day;
+  const earned = !!lastPaid && (lastPaid.money > 0 || lastPaid.lifePoints > 0);
+  const payday = earned && (seenPayday ?? '') < lastPaid.day;
+  const paidDay = lastPaid ? progress.summaries.find((s) => s.day === lastPaid.day) : undefined;
+  const amounts = [
+    lastPaid?.money ? `+${formatCoins(lastPaid.money)} coins` : null,
+    lastPaid?.lifePoints ? `+${formatCoins(lastPaid.lifePoints)} Life Points` : null,
+  ].filter(Boolean);
+  // Only good news in the recap: a slip shows up as a smaller bonus, not as a count here.
+  const recap = [
+    lastPaid?.workHours ? `${formatMinutes(lastPaid.workHours * 60)} of work` : null,
+    paidDay?.urgesResisted ? `${plural(paidDay.urgesResisted, 'urge')} resisted` : null,
+    paidDay && paidDay.groups.length > 0 && paidDay.groups.every((g) => !g.reached)
+      ? 'free-time limit kept'
+      : null,
+  ].filter(Boolean);
+  const scene = lastPaid?.workHours ? 'working' : (life.hobbies.at(-1) ?? 'reading');
   const fresh = progress.achievements.filter((id) => !seenAchievements.includes(id));
   const toast = !payday ? ACHIEVEMENTS.find((a) => a.id === fresh[0]) : undefined;
   const [burst, setBurst] = useState(0);
@@ -62,18 +77,25 @@ export function Celebrations() {
             {/* On a dark UI the card needs the raised surface to lift off the scrim. */}
             <Card style={[styles.levelCard, dark && { backgroundColor: colors.raised }]}>
               <View style={[styles.payArt, { backgroundColor: colors.surface }]}>
-                <PixelScene scene="coffee" size={128} />
+                <PixelScene scene={scene} size={128} />
               </View>
               <AppText variant="label" tone="secondary" align="center">
                 Payday
               </AppText>
-              <AppText variant="display" align="center">
-                +{formatCoins(lastPaid?.money ?? 0)}
+              <AppText variant={amounts.length > 1 ? 'title' : 'display'} align="center">
+                {amounts.join('\n')}
               </AppText>
+              {recap.length ? (
+                <AppText variant="caption" tone="secondary" align="center">
+                  {recap.join(' · ')}
+                </AppText>
+              ) : null}
               <AppText variant="body" tone="muted" align="center">
                 {lastPaid && lastPaid.multiplier > 1.001
                   ? `John's pay was boosted ×${lastPaid.multiplier.toFixed(2)} because you stayed off your phone.`
-                  : 'John got paid for yesterday. Cut back on distractions to boost tomorrow.'}
+                  : lastPaid?.money
+                    ? 'John got paid for yesterday. Cut back on distractions to boost tomorrow.'
+                    : 'A day off for John, and the Life Points go toward his hobbies.'}
               </AppText>
               <Button label="Nice" onPress={() => lastPaid && markPaydaySeen(lastPaid.day)} />
             </Card>
