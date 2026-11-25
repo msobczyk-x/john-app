@@ -5,8 +5,10 @@ import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { nextGoal } from '@/domain/life/shop';
 import { baselineDaysLeft, BASELINE_DAYS } from '@/domain/usage/usage';
-import { blockLine, formatCoins, formatMinutes, STATUS } from '@/features/life/copy';
+import { blockLine, formatCoins, formatMinutes, MOOD_LABEL, STATUS } from '@/features/life/copy';
+import { SavingsCard } from '@/features/life/SavingsCard';
 import { useLife } from '@/features/life/useLife';
 import { useTodayUsage } from '@/features/today/useTodayUsage';
 import { FEATURES } from '@/screentime/permissions';
@@ -43,6 +45,8 @@ export default function Home() {
   const daysLeft = baselineDaysLeft(baselineStartedAt, now);
   const today = life.today;
   const bonusTrimmed = today !== null && today.bonusKept < 1;
+  // Wait for the first payday, so the settling-in card stays the focus before it.
+  const savings = life.wallet.earnedMoney > 0 ? nextGoal(life.purchases, life.wallet.money) : null;
 
   return (
     <Screen
@@ -94,7 +98,13 @@ export default function Home() {
           label="Life points"
           value={formatCoins(life.wallet.lifePoints)}
         />
-        <Stat icon={icons.heart} label="Happiness" value={`${life.happiness}`} />
+        <Stat
+          icon={icons.heart}
+          label={MOOD_LABEL[life.mood]}
+          value={`${life.happiness}`}
+          accessibilityLabel={`Happiness: ${life.happiness}, ${MOOD_LABEL[life.mood]}. How it works`}
+          onPress={() => router.push('/pay')}
+        />
       </Animated.View>
 
       {syncError ? (
@@ -135,11 +145,17 @@ export default function Home() {
                 </AppText>
                 <AppText variant="display">{formatCoins(today.money)}</AppText>
               </View>
-              <View style={[styles.multiplier, { backgroundColor: colors.raised }]}>
+              <PressableScale
+                accessibilityRole="button"
+                accessibilityLabel={`Pay multiplier ×${today.multiplier.toFixed(2)}. How it works`}
+                onPress={() => router.push('/pay')}
+                style={[styles.multiplier, { backgroundColor: colors.raised }]}
+              >
                 <AppText variant="heading" tone="accent" style={styles.tabular}>
                   ×{today.multiplier.toFixed(2)}
                 </AppText>
-              </View>
+                <Icon name={icons.info} size={14} color={colors.inkMuted} />
+              </PressableScale>
             </View>
             <AppText variant="caption" tone="muted">
               {today.workHours > 0
@@ -151,8 +167,14 @@ export default function Home() {
         </Animated.View>
       ) : null}
 
-      {usage ? (
+      {savings ? (
         <Animated.View entering={enter(4)}>
+          <SavingsCard goal={savings} money={life.wallet.money} />
+        </Animated.View>
+      ) : null}
+
+      {usage ? (
+        <Animated.View entering={enter(5)}>
           <PressableScale
             accessibilityRole="button"
             accessibilityLabel={`Free screen time, ${usage.used} of ${usage.group.dailyLimitMin} minutes used`}
@@ -193,14 +215,23 @@ export default function Home() {
   );
 }
 
-function Stat({ icon, label, value }: { icon: IconName; label: string; value: string }) {
+function Stat({
+  icon,
+  label,
+  value,
+  accessibilityLabel,
+  onPress,
+}: {
+  icon: IconName;
+  label: string;
+  value: string;
+  accessibilityLabel?: string;
+  onPress?: () => void;
+}) {
   const { colors } = useTheme();
-  return (
-    <View
-      style={[styles.stat, { backgroundColor: colors.card, borderColor: colors.hairline }]}
-      accessible
-      accessibilityLabel={`${label}: ${value}`}
-    >
+  const style = [styles.stat, { backgroundColor: colors.card, borderColor: colors.hairline }];
+  const content = (
+    <>
       <Icon name={icon} size={18} color={colors.accent} />
       <AppText variant="heading" style={styles.tabular}>
         {value}
@@ -208,6 +239,24 @@ function Stat({ icon, label, value }: { icon: IconName; label: string; value: st
       <AppText variant="caption" tone="muted">
         {label}
       </AppText>
+    </>
+  );
+  if (onPress) {
+    return (
+      <PressableScale
+        accessibilityRole="button"
+        accessibilityLabel={accessibilityLabel ?? `${label}: ${value}`}
+        pressedScale={0.96}
+        onPress={onPress}
+        style={[style, styles.statPress]}
+      >
+        {content}
+      </PressableScale>
+    );
+  }
+  return (
+    <View style={style} accessible accessibilityLabel={accessibilityLabel ?? `${label}: ${value}`}>
+      {content}
     </View>
   );
 }
@@ -236,6 +285,14 @@ const styles = StyleSheet.create({
   pay: { gap: space.sm },
   payRow: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   payText: { flex: 1, gap: 2 },
-  multiplier: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: radius.pill },
+  multiplier: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: radius.pill,
+  },
+  statPress: { flex: 1 },
   budget: { flexDirection: 'row', alignItems: 'center', gap: 12 },
 });

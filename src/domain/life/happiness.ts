@@ -9,15 +9,28 @@ export type Mood = 'content' | 'happy' | 'glowing';
 
 /** How balanced the last week was: limits kept and days without unlocks. */
 export function happiness(summaries: DaySummary[]): number {
-  const days = summaries.filter((s) => s.final && !s.baseline && !s.vacation).slice(-WINDOW_DAYS);
-  if (days.length === 0) return HAPPINESS_START;
-  const score =
-    days.reduce((sum, s) => {
-      const limitKept = s.groups.every((g) => !g.reached) ? 1 : 0;
-      const calm = s.unlocks === 0 && s.hardPasses === 0 ? 1 : 0;
-      return sum + (limitKept + calm) / 2;
-    }, 0) / days.length;
+  const { days, limitKeptDays, calmDays } = happinessBreakdown(summaries);
+  if (days === 0) return HAPPINESS_START;
+  const score = (limitKeptDays + calmDays) / 2 / days;
   return Math.round(HAPPINESS_FLOOR + (100 - HAPPINESS_FLOOR) * score);
+}
+
+export type HappinessBreakdown = {
+  /** Counted days in the window (finished, past settling in, not on vacation). */
+  days: number;
+  limitKeptDays: number;
+  /** Days without an unlock or emergency pass. */
+  calmDays: number;
+};
+
+/** What happiness is made of: the last week's limits kept and calm days. */
+export function happinessBreakdown(summaries: DaySummary[]): HappinessBreakdown {
+  const days = summaries.filter((s) => s.final && !s.baseline && !s.vacation).slice(-WINDOW_DAYS);
+  return {
+    days: days.length,
+    limitKeptDays: days.filter((s) => s.groups.every((g) => !g.reached)).length,
+    calmDays: days.filter((s) => s.unlocks === 0 && s.hardPasses === 0).length,
+  };
 }
 
 export function moodFor(value: number): Mood {

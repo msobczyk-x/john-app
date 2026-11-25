@@ -52,6 +52,15 @@ function App() {
           />
           <Stack.Screen name="protection" options={{ presentation: 'modal' }} />
           <Stack.Screen
+            name="pay"
+            options={{
+              presentation: 'formSheet',
+              sheetAllowedDetents: 'fitToContents',
+              sheetGrabberVisible: true,
+              contentStyle: { backgroundColor: colors.card },
+            }}
+          />
+          <Stack.Screen
             name="reflection"
             options={{ presentation: 'fullScreenModal', animation: 'fade' }}
           />

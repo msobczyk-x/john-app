@@ -127,3 +127,37 @@ export function wallet(pay: DayPay[], spent: { money: number; lifePoints: number
     earnedMoney,
   };
 }
+
+export type PayBreakdown = {
+  /** Hours worked × the hourly rate. */
+  base: number;
+  improvementPct: number;
+  streakPct: number;
+  /** Coins added for cutting back, before unlocks. */
+  improvementBonus: number;
+  /** Coins added for the streak, before unlocks. */
+  streakBonus: number;
+  /** Bonus coins the day's unlocks took back. */
+  bonusLost: number;
+  /** `base + improvementBonus + streakBonus − bonusLost`, equal to `pay.money`. */
+  total: number;
+};
+
+/** How a day's pay was put together, in coins that add up to what John got. */
+export function payBreakdown(pay: DayPay): PayBreakdown {
+  const exactBase = pay.workHours * PAY_PER_HOUR;
+  const base = Math.round(exactBase);
+  const streakPct = streakMultiplier(pay.streak) - 1;
+  const full = Math.round(exactBase * pay.multiplier);
+  const improvementBonus = Math.round(exactBase * pay.improvement);
+  const streakBonus = Math.max(0, full - base - improvementBonus);
+  return {
+    base,
+    improvementPct: Math.round(pay.improvement * 100),
+    streakPct: Math.round(streakPct * 100),
+    improvementBonus,
+    streakBonus,
+    bonusLost: Math.max(0, base + improvementBonus + streakBonus - pay.money),
+    total: pay.money,
+  };
+}

@@ -19,6 +19,7 @@ export const icons = {
   bag: icon('bag', 'shopping_bag'),
   calendar: icon('calendar', 'calendar_today'),
   trash: icon('trash', 'delete'),
+  info: icon('info.circle', 'info'),
 } satisfies Record<string, IconName>;
 
 /** Achievement and challenge ids → their icon. Unknown ids fall back to a leaf. */

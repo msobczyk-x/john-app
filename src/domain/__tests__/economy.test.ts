@@ -5,14 +5,15 @@ import {
   bonusKept,
   dailyPay,
   improvementMultiplier,
+  payBreakdown,
   payout,
   streakMultiplier,
   wallet,
   workHours,
 } from '../life/economy';
-import { happiness, HAPPINESS_FLOOR, HAPPINESS_START } from '../life/happiness';
+import { happiness, happinessBreakdown, HAPPINESS_FLOOR, HAPPINESS_START } from '../life/happiness';
 import { DEFAULT_DAY } from '../life/schedule';
-import { canBuy, furnishing, ownedHobbies, type Purchase, spent } from '../life/shop';
+import { canBuy, furnishing, nextGoal, ownedHobbies, type Purchase, spent } from '../life/shop';
 
 /** 2026-11-02 is a Monday. */
 const start = (i: number) => new Date(2026, 10, 2 + i).getTime();
@@ -153,6 +154,22 @@ describe('shop', () => {
     expect(ownedHobbies(purchases)).toEqual(['reading', 'guitar']);
   });
 
+  it('shows a placed item over the latest purchase, if it is owned', () => {
+    expect(furnishing(purchases, { floorLeft: 'plant-small' }).floorLeft?.id).toBe('plant-small');
+    expect(furnishing(purchases, { floorLeft: 'floor-lamp' }).floorLeft?.id).toBe('monstera');
+    expect(furnishing(purchases, { rug: 'monstera' }).rug).toBeUndefined();
+  });
+
+  it('aims savings at the cheapest item not owned yet', () => {
+    expect(nextGoal(purchases, 200)).toEqual({
+      item: expect.objectContaining({ id: 'poster', price: 400 }),
+      affordable: false,
+      progress: 0.5,
+    });
+    expect(nextGoal(purchases, 1000)?.affordable).toBe(true);
+    expect(nextGoal(purchases, 1000)?.progress).toBe(1);
+  });
+
   it('rejects items already owned or too expensive', () => {
     expect(canBuy('monstera', 2400, 5000, purchases)).toEqual({ ok: false, reason: 'owned' });
     expect(canBuy('armchair', 3500, 3000, purchases)).toEqual({
@@ -160,5 +177,46 @@ describe('shop', () => {
       reason: 'too-expensive',
     });
     expect(canBuy('armchair', 3500, 3500, purchases)).toEqual({ ok: true });
+  });
+});
+
+describe('pay breakdown', () => {
+  const day = {
+    day: '2026-11-02',
+    final: true,
+    workHours: 6,
+    improvement: 0.5,
+    streak: 7,
+    multiplier: improvementMultiplier(0.5) * streakMultiplier(7),
+    bonusKept: 1,
+    money: 963,
+    lifePoints: 0,
+  };
+
+  it('splits the worked example into parts that add up to the pay', () => {
+    const b = payBreakdown(day);
+    expect(b).toMatchObject({ base: 600, improvementPct: 50, streakPct: 7, bonusLost: 0 });
+    expect(b.base + b.improvementBonus + b.streakBonus - b.bonusLost).toBe(963);
+  });
+
+  it('shows what unlocks took from the bonus, never from the base', () => {
+    const kept = bonusKept(2, 0);
+    const money = payout(600, day.multiplier, kept);
+    const b = payBreakdown({ ...day, bonusKept: kept, money });
+    expect(b.bonusLost).toBeGreaterThan(0);
+    expect(b.base + b.improvementBonus + b.streakBonus - b.bonusLost).toBe(money);
+    expect(money).toBeGreaterThanOrEqual(b.base);
+  });
+});
+
+describe('happiness breakdown', () => {
+  it('counts limits kept and calm days over the last week', () => {
+    const days = [
+      summary(0),
+      summary(1, { unlocks: 1 }),
+      summary(2, { groups: [{ groupId: 'd', used: 250, limit: 240, reached: true }] }),
+      summary(3, { baseline: true }),
+    ];
+    expect(happinessBreakdown(days)).toEqual({ days: 3, limitKeptDays: 2, calmDays: 2 });
   });
 });

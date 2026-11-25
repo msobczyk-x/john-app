@@ -1,3 +1,4 @@
+import type { Mood } from '@/domain/life/happiness';
 import { BLOCK_LABEL, type JohnActivity, type LifeBlock } from '@/domain/life/schedule';
 import { formatClock } from '@/domain/life/shield';
 
@@ -27,4 +28,14 @@ export function formatMinutes(min: number): string {
   const m = Math.round(min % 60);
   if (h === 0) return `${m} min`;
   return m === 0 ? `${h} h` : `${h} h ${m} min`;
+}
+
+export const MOOD_LABEL: Record<Mood, string> = {
+  content: 'Content',
+  happy: 'Happy',
+  glowing: 'Glowing',
+};
+
+export function plural(n: number, one: string, many = `${one}s`): string {
+  return `${n} ${n === 1 ? one : many}`;
 }
