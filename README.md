@@ -29,13 +29,14 @@ keep typechecking, but it gets no new features ([ADR 0006](docs/adr/0006-ios-onl
 
 ## Scripts
 
-| Script              | What it does                    |
-| ------------------- | ------------------------------- |
-| `pnpm lint`         | ESLint, zero warnings allowed   |
-| `pnpm format`       | Prettier write                  |
-| `pnpm format:check` | Prettier check                  |
-| `pnpm typecheck`    | `tsc --noEmit`                  |
-| `pnpm check`        | lint + format check + typecheck |
+| Script              | What it does                                            |
+| ------------------- | ------------------------------------------------------- |
+| `pnpm lint`         | ESLint, zero warnings allowed                           |
+| `pnpm format`       | Prettier write                                          |
+| `pnpm format:check` | Prettier check                                          |
+| `pnpm typecheck`    | `tsc --noEmit`                                          |
+| `pnpm check`        | lint + format check + typecheck + tests                 |
+| `pnpm icons`        | re-render icon, splash and favicon from the sprite data |
 
 ## Git hooks (lefthook)
 

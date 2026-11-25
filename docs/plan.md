@@ -20,6 +20,15 @@ achievements. That work is committed:
 | 4 — Polish        | `fc1b3af..4454f94` | Widget, weekly reflection, restyle, store notes, Android a11y detector |
 | 3 — Social        | —                  | Deferred                                                               |
 
+**john. pivot progress** (see [test-gates.md](test-gates.md) for what is verified):
+
+| Stage            | Commits            | State                                                                       |
+| ---------------- | ------------------ | --------------------------------------------------------------------------- |
+| A — Tech PoC     | `a3e3835`          | Code done; physical-iPhone checks and the Family Controls request are open  |
+| B — Core game    | `24987c5..50405ac` | Built and checked on the simulator; screenshot diffs and profiling are open |
+| C — Habit engine | `ecb6ada`          | Built; vacation mode and a recorded onboarding e2e test are open            |
+| D — Validation   | —                  | Not started                                                                 |
+
 **The concept changes** ([ADR 0004](adr/0004-pivot-to-john-life-sim.md)): the
 companion becomes **John**, a pixel-art person whose day follows the user's
 schedule. The blocking engine, sync, storage and UI kit stay. The companion art,

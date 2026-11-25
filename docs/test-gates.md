@@ -72,14 +72,22 @@ Performance
 
 Automated
 
-- [ ] Initial, rolling 28-day and goal baselines.
-- [ ] Maintenance bonus: at or below the goal, `improvementMult` is at its
+- [x] Initial, rolling 28-day and goal baselines.
+- [x] Maintenance bonus: at or below the goal, `improvementMult` is at its
       maximum.
-- [ ] Streak multiplier and freezes; a vacation day does not break the streak.
-- [ ] Weekly summary figures (Time Reclaimed, earnings, best day).
+- [x] Streak multiplier and freezes.
+- [ ] A vacation day does not break the streak (vacation mode is not built
+      yet).
+- [x] Weekly summary figures (Time Reclaimed, best day; earnings are joined
+      from `dailyPay` by day).
+- [x] Pay starts when John moves in, not at the start of that day's work
+      block.
 
 UI
 
+- [x] Onboarding walked end to end on the iOS simulator with argent
+      (welcome → goal → meet John → permissions → apps picker → your day →
+      Home).
 - [ ] Onboarding e2e test recorded with `argent-qa-e2e` and passing twice.
 - [ ] The widget shows John's current activity.
 

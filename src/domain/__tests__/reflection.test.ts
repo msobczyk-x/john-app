@@ -42,6 +42,9 @@ describe('weeklyReflection', () => {
       goodDays: 6,
       urgesResisted: 7,
       bestDay: { start: summaries[0].start, minutes: 20 },
+      // 30 + 25 + 20 + 15 + 10 + 5 + 0 minutes under the 50-minute baseline.
+      minutesReclaimed: 105,
+      days: ['d0', 'd1', 'd2', 'd3', 'd4', 'd5', 'd6'],
     });
   });
 
