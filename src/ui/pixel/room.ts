@@ -24,11 +24,20 @@ function rows(w: number, h: number, pick: (x: number, y: number) => string): Spr
   );
 }
 
-const WALL = rows(ROOM_W, FLOOR_Y, (_, y) => (y < 2 ? 'J' : 'j'));
-const BASEBOARD = rows(ROOM_W, 2, (_, y) => (y === 0 ? 'k' : 'D'));
-const FLOOR = rows(ROOM_W, ROOM_H - FLOOR_Y - 2, (x, y) =>
-  (x + (y % 2) * 8) % 16 === 0 ? 'Q' : y % 3 === 2 ? 'Q' : 'q',
-);
+/** Wall, baseboard and floorboards for a room `width` wide with `top` extra rows of wall above. */
+function shell(width: number, top: number): Layer[] {
+  return [
+    { sprite: rows(width, top + FLOOR_Y, (_, y) => (y < 2 ? 'J' : 'j')), x: 0, y: 0 },
+    { sprite: rows(width, 2, (_, y) => (y === 0 ? 'k' : 'D')), x: 0, y: top + FLOOR_Y },
+    {
+      sprite: rows(width, ROOM_H - FLOOR_Y - 2, (x, y) =>
+        (x + (y % 2) * 8) % 16 === 0 ? 'Q' : y % 3 === 2 ? 'Q' : 'q',
+      ),
+      x: 0,
+      y: top + FLOOR_Y + 2,
+    },
+  ];
+}
 
 const WINDOW = rows(14, 14, (x, y) => {
   if (x === 0 || y === 0 || x === 13 || y === 13 || x === 7 || y === 7) return 'D';
@@ -270,12 +279,25 @@ const ORDER: RoomSlot[] = [
   'rug',
 ];
 
-/** One room frame: furniture by slot (item ids) around John's activity frame. */
-export function roomFrame(john: Frame, furniture: Partial<Record<RoomSlot, string>>): Frame {
+export type RoomSize = {
+  /** Columns; anything past 64 is extra wall and floor split evenly on both sides. */
+  width?: number;
+  /** Extra rows of wall above the room, e.g. to reach behind the status bar. */
+  top?: number;
+};
+
+/**
+ * One room frame: furniture by slot (item ids) around John's activity frame.
+ * The furnished 64×48 room sits centred at the bottom of a `width` × (48 + `top`) canvas.
+ */
+export function roomFrame(
+  john: Frame,
+  furniture: Partial<Record<RoomSlot, string>>,
+  { width = ROOM_W, top = 0 }: RoomSize = {},
+): Frame {
+  const dx = Math.max(0, Math.floor((width - ROOM_W) / 2));
+  const shift = (l: Layer): Layer => ({ ...l, x: l.x + dx, y: l.y + top });
   const layers: Layer[] = [
-    { sprite: WALL, x: 0, y: 0 },
-    { sprite: BASEBOARD, x: 0, y: FLOOR_Y },
-    { sprite: FLOOR, x: 0, y: FLOOR_Y + 2 },
     { sprite: WINDOW, x: 25, y: 4 },
     { sprite: SILL, x: 24, y: 18 },
   ];
@@ -289,7 +311,10 @@ export function roomFrame(john: Frame, furniture: Partial<Record<RoomSlot, strin
     if (slot === 'rug') layers.push(layer);
     else decor.push(layer);
   }
-  return [...layers, ...decor, ...john.map((l) => ({ ...l, x: l.x + 16, y: l.y + 15 }))];
+  return [
+    ...shell(Math.max(width, ROOM_W), top),
+    ...[...layers, ...decor, ...john.map((l) => ({ ...l, x: l.x + 16, y: l.y + 15 }))].map(shift),
+  ];
 }
 
 export { SLOT_ITEMS };

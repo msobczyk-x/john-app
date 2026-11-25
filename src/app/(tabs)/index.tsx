@@ -3,6 +3,7 @@ import ExpoScreenTime from 'expo-screen-time';
 import { useEffect } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { baselineDaysLeft, BASELINE_DAYS } from '@/domain/usage/usage';
 import { blockLine, formatCoins, formatMinutes, STATUS } from '@/features/life/copy';
@@ -25,6 +26,7 @@ export default function Home() {
   const router = useRouter();
   const { width } = useWindowDimensions();
   const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
   const groups = useAppStore((s) => s.groups);
   const baselineStartedAt = useAppStore((s) => s.baselineStartedAt);
   const syncError = useRuntimeStore((s) => s.syncError);
@@ -43,7 +45,21 @@ export default function Home() {
   const bonusTrimmed = today !== null && today.bonusKept < 1;
 
   return (
-    <Screen padTop tabBar>
+    <Screen
+      tabBar
+      hero={
+        <View style={[styles.room, { backgroundColor: colors.raised }]}>
+          <RoomScene
+            activity={life.activity}
+            furniture={life.furniture}
+            hour={new Date(now).getHours()}
+            width={width}
+            bleed={{ top: insets.top }}
+            accessibilityLabel={`${STATUS[life.activity]} in his apartment`}
+          />
+        </View>
+      }
+    >
       <Animated.View entering={enter()} style={styles.header}>
         <View style={styles.headerText}>
           <AppText variant="title">{STATUS[life.activity]}</AppText>
@@ -62,16 +78,6 @@ export default function Home() {
             {life.streak}
           </AppText>
         </PressableScale>
-      </Animated.View>
-
-      <Animated.View entering={enter(1)} style={[styles.room, { backgroundColor: colors.raised }]}>
-        <RoomScene
-          activity={life.activity}
-          furniture={life.furniture}
-          hour={new Date(now).getHours()}
-          width={width - space.md * 2}
-          accessibilityLabel={`${STATUS[life.activity]} in his apartment`}
-        />
       </Animated.View>
 
       <Animated.View entering={enter(2)} style={styles.wallet}>
@@ -212,10 +218,9 @@ const styles = StyleSheet.create({
   },
   tabular: { fontVariant: ['tabular-nums'] },
   room: {
-    alignSelf: 'center',
-    borderRadius: radius.lg,
     overflow: 'hidden',
-    marginVertical: space.xs,
+    borderBottomLeftRadius: radius.lg * 2,
+    borderBottomRightRadius: radius.lg * 2,
   },
   wallet: { flexDirection: 'row', gap: space.sm },
   stat: {

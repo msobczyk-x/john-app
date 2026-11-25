@@ -12,25 +12,37 @@ type Props = {
   padTop?: boolean;
   /** Extra bottom space for screens under the floating tab bar. */
   tabBar?: boolean;
+  /**
+   * Full-width content at the very top, drawn behind the status bar with no
+   * side padding. It should cover the top inset itself.
+   */
+  hero?: ReactNode;
 };
 
 const TAB_BAR_SPACE = 88;
 
-export function Screen({ children, footer, padTop, tabBar }: Props) {
+export function Screen({ children, footer, padTop, tabBar, hero }: Props) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   return (
     <View style={[styles.root, { backgroundColor: colors.surface }]}>
       <ScrollView
-        contentInsetAdjustmentBehavior="automatic"
+        contentInsetAdjustmentBehavior={hero ? 'never' : 'automatic'}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={[
-          styles.content,
-          padTop && { paddingTop: insets.top + space.lg },
+          !hero && styles.content,
+          padTop && !hero && { paddingTop: insets.top + space.lg },
           !footer && { paddingBottom: insets.bottom + space.xl + (tabBar ? TAB_BAR_SPACE : 0) },
         ]}
       >
-        {children}
+        {hero ? (
+          <>
+            {hero}
+            <View style={styles.content}>{children}</View>
+          </>
+        ) : (
+          children
+        )}
       </ScrollView>
       {footer ? (
         <View
