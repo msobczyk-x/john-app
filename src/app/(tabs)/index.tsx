@@ -15,7 +15,7 @@ import { useRuntimeStore } from '@/stores/runtime-store';
 import { AppText, Button, Card, Icon, PressableScale, Screen } from '@/ui/components';
 import { type IconName, icons } from '@/ui/icons';
 import { enter } from '@/ui/motion';
-import { RoomScene } from '@/ui/pixel/RoomScene';
+import { RoomScene, roomTopColor } from '@/ui/pixel/RoomScene';
 import { BudgetRing } from '@/ui/skia/BudgetRing';
 import { StreakFlame } from '@/ui/skia/StreakFlame';
 import { radius, space, useTheme } from '@/ui/theme';
@@ -48,7 +48,14 @@ export default function Home() {
     <Screen
       tabBar
       hero={
-        <View style={[styles.room, { backgroundColor: colors.raised }]}>
+        <View>
+          {/* Pulling down past the top reveals this instead of the page colour. */}
+          <View
+            style={[
+              styles.overscroll,
+              { backgroundColor: roomTopColor(life.activity, new Date(now).getHours()) },
+            ]}
+          />
           <RoomScene
             activity={life.activity}
             furniture={life.furniture}
@@ -217,11 +224,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
   },
   tabular: { fontVariant: ['tabular-nums'] },
-  room: {
-    overflow: 'hidden',
-    borderBottomLeftRadius: radius.lg * 2,
-    borderBottomRightRadius: radius.lg * 2,
-  },
+  overscroll: { position: 'absolute', left: 0, right: 0, bottom: '100%', height: 1000 },
   wallet: { flexDirection: 'row', gap: space.sm },
   stat: {
     flex: 1,

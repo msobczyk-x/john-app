@@ -27,7 +27,8 @@ function rows(w: number, h: number, pick: (x: number, y: number) => string): Spr
 /** Wall, baseboard and floorboards for a room `width` wide with `top` extra rows of wall above. */
 function shell(width: number, top: number): Layer[] {
   return [
-    { sprite: rows(width, top + FLOOR_Y, (_, y) => (y < 2 ? 'J' : 'j')), x: 0, y: 0 },
+    // A bleeding room continues past its top edge, so only a boxed one gets the ceiling shade.
+    { sprite: rows(width, top + FLOOR_Y, (_, y) => (top === 0 && y < 2 ? 'J' : 'j')), x: 0, y: 0 },
     { sprite: rows(width, 2, (_, y) => (y === 0 ? 'k' : 'D')), x: 0, y: top + FLOOR_Y },
     {
       sprite: rows(width, ROOM_H - FLOOR_Y - 2, (x, y) =>
