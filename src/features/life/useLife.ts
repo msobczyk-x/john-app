@@ -30,6 +30,7 @@ export function useLife(): Life {
   const goal = useAppStore((s) => s.goalMinutes);
   const startedAt = useAppStore((s) => s.baselineStartedAt) ?? undefined;
   const vacationDays = useAppStore((s) => s.vacationDays);
+  const placements = useAppStore((s) => s.placements);
   const now = useRuntimeStore((s) => s.now);
   const purchases = usePurchases();
   const away = onVacation(vacationDays, now);
@@ -46,7 +47,7 @@ export function useLife(): Life {
   });
   const block = away ? null : blockAt(day, new Date(now));
   const value = happiness(progress.summaries);
-  const room = furnishing(purchases);
+  const room = furnishing(purchases, placements);
   const furniture: Partial<Record<RoomSlot, string>> = {};
   for (const [slot, item] of Object.entries(room)) furniture[slot as RoomSlot] = item.id;
   return {

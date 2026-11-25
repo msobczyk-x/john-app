@@ -60,14 +60,37 @@ export function ownedHobbies(purchases: Purchase[]): Hobby[] {
   );
 }
 
-/** Item shown in each slot: the most recent purchase for it. */
-export function furnishing(purchases: Purchase[]): Partial<Record<Slot, ShopItem>> {
+export type Placements = Partial<Record<Slot, string>>;
+
+/**
+ * Item shown in each slot: the one the user placed there, if they own it,
+ * otherwise the most recent purchase for it.
+ */
+export function furnishing(
+  purchases: Purchase[],
+  placements: Placements = {},
+): Partial<Record<Slot, ShopItem>> {
   const room: Partial<Record<Slot, ShopItem>> = {};
   for (const p of [...purchases].sort((a, b) => a.timestamp - b.timestamp)) {
     const item = SHOP_ITEMS.find((i) => i.id === p.itemId);
     if (item) room[item.slot] = item;
   }
+  for (const [slot, id] of Object.entries(placements) as [Slot, string][]) {
+    const item = SHOP_ITEMS.find((i) => i.id === id && i.slot === slot);
+    if (item && owns(purchases, id)) room[slot] = item;
+  }
   return room;
+}
+
+export type SavingsGoal = { item: ShopItem; affordable: boolean; progress: number };
+
+/** The cheapest item John doesn't own yet, and how close the wallet is to it. */
+export function nextGoal(purchases: Purchase[], money: number): SavingsGoal | null {
+  const item = SHOP_ITEMS.filter((i) => !owns(purchases, i.id)).sort(
+    (a, b) => a.price - b.price,
+  )[0];
+  if (!item) return null;
+  return { item, affordable: money >= item.price, progress: Math.min(1, money / item.price) };
 }
 
 export type BuyCheck = { ok: true } | { ok: false; reason: 'owned' | 'too-expensive' };

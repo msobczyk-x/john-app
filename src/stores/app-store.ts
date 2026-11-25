@@ -4,6 +4,7 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 
 import type { AppGroup } from '@/domain/groups/types';
 import { DEFAULT_DAY, type LifeBlock } from '@/domain/life/schedule';
+import type { Placements, Slot } from '@/domain/life/shop';
 
 export type Goal = 'less-scrolling' | 'better-sleep' | 'more-focus' | 'be-present';
 
@@ -24,6 +25,8 @@ type AppState = {
   seenPayday: string | null;
   /** Achievements already celebrated. */
   seenAchievements: string[];
+  /** Owned items the user put in John's home, per slot. */
+  placements: Placements;
   markLevelSeen: (level: number) => void;
   markPaydaySeen: (day: string) => void;
   markAchievementsSeen: (ids: string[]) => void;
@@ -35,6 +38,7 @@ type AppState = {
   setDay: (day: LifeBlock[]) => void;
   setGoalMinutes: (minutes: number | null) => void;
   setVacationDays: (days: string[]) => void;
+  placeItem: (slot: Slot, itemId: string) => void;
   reset: () => void;
 };
 
@@ -49,6 +53,7 @@ const initial = {
   seenLevel: 1,
   seenAchievements: [] as string[],
   seenPayday: null as string | null,
+  placements: {} as Placements,
 } satisfies Partial<AppState>;
 
 export const useAppStore = create<AppState>()(
@@ -74,15 +79,18 @@ export const useAppStore = create<AppState>()(
       setDay: (day) => set({ day }),
       setGoalMinutes: (goalMinutes) => set({ goalMinutes }),
       setVacationDays: (vacationDays) => set({ vacationDays }),
+      placeItem: (slot, itemId) =>
+        set((s) => ({ placements: { ...s.placements, [slot]: itemId } })),
       reset: () => set(initial),
     }),
     {
       name: 'app-store',
-      version: 3,
+      version: 4,
       migrate: (persisted, version) => {
         let state = persisted as Partial<AppState>;
         if (version < 2) state = { ...state, seenLevel: 1, seenAchievements: [] };
         if (version < 3) state = { ...state, day: DEFAULT_DAY };
+        if (version < 4) state = { ...state, placements: {} };
         return state;
       },
       // Synchronous reads hydrate the store before the first render, so the
