@@ -259,14 +259,14 @@ src/domain/__tests__/wishes.test.ts` → 13 passed (all-settling week has no
     unknown kinds now rank last at no cost. Simplify (inline): nothing to cut.
     Re-verified: `pnpm check` exit 0, 214 tests
 
-- [ ] T10: More shop items and the gardening hobby — covers R11
+- [x] T10: More shop items and the gardening hobby — covers R11
       done when:
   - `pnpm exec jest` passes with catalog, purchase, scheduling, mastery and
     shield-copy tests for the new items and gardening
   - `pnpm room <dir>` renders the new items and the gardening scene; reviewed
   - simulator: buy one new item and gardening, and both show in the room and
     the Day editor
-    branch: plan/life-story-next/t10-shop-hobby · base: plan/life-story-next/t9-weekly-recap · PR: —
+    branch: plan/life-story-next/t10-shop-hobby · base: plan/life-story-next/t9-weekly-recap · PR: none, no git remote (commit 390df87)
     evidence:
   - jest → pass → `pnpm exec jest` → 222 passed (214 before): catalog (30 items, each
     drawn and slotted), purchase (piano lands in its slot; gardening bought for 120 LP),
@@ -299,3 +299,19 @@ src/domain/__tests__/wishes.test.ts` → 13 passed (all-settling week has no
     snapshots and locked ones
     branch: plan/life-story-next/t11-album · base: plan/life-story-next/t10-shop-hobby · PR: —
     evidence:
+  - jest → pass → `pnpm exec jest` → 226 passed; `album.test.ts`: earned pages carry the
+    day of their event and the rest are locked; 28 pages (3 visitors, 5 promotions,
+    5 hobbies × 4 levels) in a fixed order whatever the event order; a repeat keeps the
+    first day; each photo pictures that day's room (activity, visitor, desk, prop,
+    season, December tree)
+  - simulator → pass → Progress → "John's album" opens the album modal: "7 of 28
+    photos", cat/friend (Nov 22), bird (Nov 20), Junior (Nov 26), Associate (Dec 10, tree),
+    Reading Hobbyist and Regular as room snapshots with captions and days; Senior, Lead and
+    Director locked ("Promoted to Senior. Not yet")
+  - `pnpm check` → pass → exit 0
+  - review → `/code-review low`: no findings
+  - simplify → by hand: a redundant test assertion dropped; Progress links share one
+    spaced group. Tried and reverted: reusing `promotionCopy` for captions put
+    "Promoted to Senior!" on locked pages
+  - re-verify → pass → jest 226 passed, `pnpm check` exit 0, album re-opened on the
+    simulator

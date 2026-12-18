@@ -65,6 +65,10 @@ function App() {
             options={{ presentation: 'modal', headerShown: true, title: "John's diary" }}
           />
           <Stack.Screen
+            name="album"
+            options={{ presentation: 'modal', headerShown: true, title: "John's album" }}
+          />
+          <Stack.Screen
             name="reflection"
             options={{ presentation: 'fullScreenModal', animation: 'fade' }}
           />

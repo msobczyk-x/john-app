@@ -59,6 +59,10 @@ const DESK_TIER: Record<RankId, DeskTier> = {
   director: 2,
 };
 
+export function deskTier(rank: RankId): DeskTier {
+  return DESK_TIER[rank];
+}
+
 /** Hobby level that earns the hobby a prop in the room ("Regular"). */
 export const PROP_LEVEL = 3;
 
@@ -82,7 +86,7 @@ export function roomLife(
 ): RoomLife {
   return {
     visitors: VISITORS.filter((v) => v.when(state)).map((v) => v.id),
-    desk: DESK_TIER[rank],
+    desk: deskTier(rank),
     props: HOBBIES.filter((h) => (mastery[h]?.level ?? 0) >= PROP_LEVEL),
     season: seasonOf(today),
     tree: treeUp(today),

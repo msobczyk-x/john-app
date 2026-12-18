@@ -122,7 +122,7 @@ export default function ProgressScreen() {
         </Card>
       </Animated.View>
 
-      <Animated.View entering={enter(4)}>
+      <Animated.View entering={enter(4)} style={styles.links}>
         <PressableScale
           accessibilityRole="button"
           accessibilityLabel="Open your week in review"
@@ -134,6 +134,22 @@ export default function ProgressScreen() {
               <AppText variant="heading">Your week in review</AppText>
               <AppText variant="caption" tone="muted">
                 A quick look back, story style
+              </AppText>
+            </View>
+            <Icon name={icons.chevron} />
+          </Card>
+        </PressableScale>
+        <PressableScale
+          accessibilityRole="button"
+          accessibilityLabel="Open John's album"
+          pressedScale={0.98}
+          onPress={() => router.push('/album')}
+        >
+          <Card style={styles.review}>
+            <View style={styles.flex}>
+              <AppText variant="heading">John&apos;s album</AppText>
+              <AppText variant="caption" tone="muted">
+                A photo for every visitor, promotion and hobby level
               </AppText>
             </View>
             <Icon name={icons.chevron} />
@@ -230,6 +246,7 @@ const styles = StyleSheet.create({
   streak: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   goal: { gap: space.sm },
   review: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  links: { gap: space.sm },
   section: { gap: space.sm, marginTop: space.sm },
   sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
