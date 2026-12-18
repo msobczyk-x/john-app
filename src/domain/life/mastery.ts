@@ -6,10 +6,10 @@ export type HobbyLevel = { level: number; title: string; hours: number };
 /** Lowest first; every hobby climbs the same table. */
 export const HOBBY_LEVELS: readonly HobbyLevel[] = [
   { level: 1, title: 'Beginner', hours: 0 },
-  { level: 2, title: 'Hobbyist', hours: 10 },
-  { level: 3, title: 'Regular', hours: 30 },
-  { level: 4, title: 'Expert', hours: 60 },
-  { level: 5, title: 'Master', hours: 120 },
+  { level: 2, title: 'Hobbyist', hours: 20 },
+  { level: 3, title: 'Regular', hours: 80 },
+  { level: 4, title: 'Expert', hours: 180 },
+  { level: 5, title: 'Master', hours: 400 },
 ];
 
 export function levelFor(hours: number): HobbyLevel {

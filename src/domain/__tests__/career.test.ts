@@ -214,15 +214,18 @@ describe('hobby mastery', () => {
   });
 
   it('fires each level once, on the day it is reached', () => {
-    const summaries = days(16, (i) => (i === 2 ? slip : {}));
+    // Guitar is 2 h a day; day 2 is a slip, so the n-th practice day (n ≥ 3) is day n.
+    const dayReaching = (hours: number) => dayOf(hours / 2);
+    const [, hobbyist, regular] = HOBBY_LEVELS;
+    const summaries = days(regular.hours / 2 + 1, (i) => (i === 2 ? slip : {}));
     expect(masteries(story(summaries))).toEqual([
-      { day: dayOf(5), hobby: 'guitar', level: 2 },
-      { day: dayOf(15), hobby: 'guitar', level: 3 },
+      { day: dayReaching(hobbyist.hours), hobby: 'guitar', level: 2 },
+      { day: dayReaching(regular.hours), hobby: 'guitar', level: 3 },
     ]);
     expect(masteryNow(summaries, PLAN, ['guitar']).guitar).toMatchObject({
-      hours: 30,
+      hours: regular.hours,
       level: 3,
-      title: 'Regular',
+      title: regular.title,
     });
   });
 });
