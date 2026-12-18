@@ -16,6 +16,7 @@ import { eventRewards, lifeStory } from '@/domain/life/story/story';
 import type { LifeEvent } from '@/domain/life/story/types';
 import { currentWish, type WishStatus } from '@/domain/life/story/wishes';
 import { onVacation } from '@/domain/life/vacation';
+import { dayKey } from '@/domain/time';
 import { useProgress } from '@/features/progress/useProgress';
 import { useAppStore } from '@/stores/app-store';
 import { useRuntimeStore } from '@/stores/runtime-store';
@@ -113,6 +114,7 @@ export function useLife(): Life {
       },
       careerToday.rank.id,
       mastery,
+      dayKey(now),
     ),
   };
 }

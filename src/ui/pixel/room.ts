@@ -1,3 +1,4 @@
+import type { Season } from '@/domain/life/calendar';
 import type { RoomLife, VisitorId } from '@/domain/life/room';
 import type { Hobby, JohnActivity } from '@/domain/life/schedule';
 
@@ -226,6 +227,9 @@ const ITEMS: Record<string, Sprite> = {
   trophy: ['E.EEE.E', 'EEEEEEE', '.EEEEE.', '..EEE..', '...E...', '..EEE..', '.kkkkk.', '.kDDDk.'],
 };
 
+/** Where the December tree stands: front left, beside John. */
+const TREE_X = 6;
+
 const SHELF_PLANK = ['kkkkkkkkkkkk', 'kDDDDDDDDDDk'];
 const SHELF_Y = 23;
 
@@ -414,10 +418,79 @@ const DESK_DECOR: Layer[][] = [
   ],
 ];
 
+const SNOWFLAKES = new Set(['2,2', '5,4', '10,1', '11,5', '3,9', '9,10', '12,9', '4,6', '9,3']);
+
+/** What the season puts on the window glass, drawn over the 14×14 window. */
+const WINDOW_SEASON: Record<Season, Sprite> = {
+  winter: rows(14, 14, (x, y) => {
+    const glass = x % 7 !== 0 && x !== 13;
+    if (y === 0) return glass || x === 7 ? 'w' : '.';
+    if (y === 12 && glass) return 'w';
+    if (y === 11 && glass && (x * 3) % 5 < 2) return 'w';
+    return SNOWFLAKES.has(`${x},${y}`) ? 'w' : '.';
+  }),
+  spring: [
+    '..............',
+    '..23...2..32..',
+    '.2DD3.232.D23.',
+    '..3.DDD3.DD...',
+    '......3DD.....',
+    '...........2..',
+    ...fill(14, 8, '.'),
+  ],
+  summer: [
+    '..............',
+    '...Y..........',
+    '..YOY.........',
+    '.YOOOY........',
+    '..YOY.........',
+    '...Y..........',
+    ...fill(14, 8, '.'),
+  ],
+  autumn: [
+    '..............',
+    '...O..........',
+    '..........u...',
+    '.....n........',
+    '.........O....',
+    '..u...........',
+    '..............',
+    '..............',
+    '.........n....',
+    '...O..........',
+    '...........u..',
+    '.....u........',
+    '..n.....O..u..',
+    '..............',
+  ],
+};
+
+const TREE: Sprite = [
+  '.....E.....',
+  '....EYE....',
+  '.....k.....',
+  '....kFk....',
+  '...kFfFk...',
+  '...kfRfk...',
+  '..kFfFfFk..',
+  '..kfFfOfk..',
+  '.kFfAfFfFk.',
+  '.kfFfFfRfk.',
+  'kFfOfFfFfFk',
+  'kkkkkkkkkkk',
+  '....kDk....',
+  '...kttTk...',
+  '...ktTtk...',
+  '....kkk....',
+];
+
 export type VisitorSpot = 'sill' | 'window' | 'armchair' | 'left' | 'right';
 
-/** The scene the room is telling: John's life and what he is doing right now. */
-export type RoomStory = { life: RoomLife; activity: JohnActivity };
+/**
+ * The scene the room is telling: John's life, what he is doing right now and
+ * whether it is dark outside (no summer sun at night).
+ */
+export type RoomStory = { life: RoomLife; activity: JohnActivity; night?: boolean };
 
 /**
  * Which visitors are in the room and where. The friend and the bird keep
@@ -501,14 +574,21 @@ export function roomFrame(
   const front: Layer[] = [];
   const onDesk: Layer[] = [];
   if (story) {
-    const { life, activity } = story;
+    const { life, activity, night } = story;
+    if (!(night && life.season === 'summer'))
+      layers.push({ sprite: WINDOW_SEASON[life.season], x: 25, y: 4 });
     for (const hobby of life.props) {
       if (hobby === activity) continue;
       const { front: inFront, ...layer } = PROPS[hobby];
       (inFront ? front : back).push(layer);
     }
-    for (const { spot } of visitorSpots(story, furniture))
-      front.push(...visitorLayers(spot, furniture));
+    const spots = visitorSpots(story, furniture);
+    for (const { spot } of spots) front.push(...visitorLayers(spot, furniture));
+    if (life.tree) {
+      // In the foreground so furniture never hides it, on whichever side the friend is not standing.
+      const x = spots.some((v) => v.spot === 'left') ? ROOM_W - 1 - TREE[0].length : TREE_X;
+      front.push({ sprite: TREE, x, y: FLOOR_BOTTOM - TREE.length });
+    }
     if (activity === 'working') onDesk.push(...DESK_DECOR[life.desk]);
   }
   return [

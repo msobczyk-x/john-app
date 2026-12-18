@@ -177,12 +177,12 @@ src/domain/__tests__/wishes.test.ts` → 13 passed (all-settling week has no
   - the run resets the app; the simulator's own data was backed up first and
     restored after (Home back to the 28-day streak, 31,647 money)
 
-- [ ] T7: Gate C widget shows John's activity — covers R8
+- [x] T7: Gate C widget shows John's activity — covers R8
       done when:
   - the widget is added to the simulator home screen and a screenshot shows
     John's current activity image matching Home
   - Gate C box ticked with the screenshot path
-    branch: plan/life-story-next/t7-widget · base: plan/life-story-next/t6-onboarding-e2e · PR: —
+    branch: plan/life-story-next/t7-widget · base: plan/life-story-next/t6-onboarding-e2e · PR: none, no git remote (commit 0201392)
     evidence:
   - widget on the simulator home screen matches Home → pass → argent
     `describe` + full-resolution `screenshot` at 16:20 →
@@ -204,6 +204,30 @@ src/domain/__tests__/wishes.test.ts` → 13 passed (all-settling week has no
   - simulator: Home shows the December touch today (2026-12-18)
     branch: plan/life-story-next/t8-seasons · base: plan/life-story-next/t7-widget · PR: —
     evidence:
+  - jest → pass → `pnpm exec jest` → 211 passed (183 before). New:
+    `calendar.test.ts` (season boundaries, northern only; December tree;
+    Christmas Eve to Boxing Day and New Year; day-with-John across clock
+    changes), story tests (first day of a new season once and never on
+    John's first day, Christmas lines on 24 to 26 Dec, 30 and 100 days with
+    John with the number filled in), room tests (each season paints only the
+    window glass, no summer sun at night, the tree stands on the side the
+    friend is not, the room label names the tree)
+  - `pnpm room <dir>` → pass, reviewed by eye → 19 rooms: snow on the frame
+    and panes, pink blossom, a sun in the free pane (none at night), falling
+    leaves; the tree stands in the foreground beside John, and moves right
+    when the friend stands left, so no visitor is hidden
+  - simulator, Home on 2026-12-18 → pass → the room shows the tree and the
+    snowy window; its label ends "A Christmas tree stands in the corner."
+  - Gate B baselines re-shot, because the December touches change all eight →
+    `screenshot-diff` of the old coffee-light baseline against the new Home
+    changed only the tree and the window (0.96 %, no text changes); the
+    eight new baselines then reproduce at 0 % (checked on sleeping-dark after
+    the dev client's "Refreshing…" banner went away)
+  - `pnpm check` → pass (lint flagged `night` missing from the room memo;
+    fixed, so the summer sun redraws at nightfall)
+  - `/code-review` (low) → no findings; simplify (inline, small diff) hoisted
+    the snowflake set out of the per-cell callback; re-verified: `pnpm check`
+    exit 0, 211 tests, winter render byte-identical
 
 - [ ] T9: Weekly recap moments — covers R10
       done when:

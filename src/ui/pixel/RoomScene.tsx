@@ -69,7 +69,7 @@ export function RoomScene({
       SCENES[activity].map((frame) =>
         gridPicture(
           composeFrame(
-            roomFrame(frame, furniture, { width: cols, top }, life && { life, activity }),
+            roomFrame(frame, furniture, { width: cols, top }, life && { life, activity, night }),
             cols,
             rowsTotal,
             sky,
@@ -77,7 +77,7 @@ export function RoomScene({
           scale,
         ),
       ),
-    [activity, furniture, life, sky, scale, cols, top, rowsTotal],
+    [activity, furniture, life, night, sky, scale, cols, top, rowsTotal],
   );
   const picture = useFrameLoop(pictures);
   const canvasWidth = cols * scale;

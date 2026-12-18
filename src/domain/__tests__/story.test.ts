@@ -6,10 +6,11 @@ import { DEFAULT_DAY } from '../life/schedule';
 import { MOMENTS } from '../life/story/moments';
 import { eventsAfter, eventsOn, lifeStory, storyByDay } from '../life/story/story';
 import type { LifeContext, LifeEvent } from '../life/story/types';
+import { dayKey } from '../time';
 
 /** 2026-11-02 is a Monday. */
 const start = (i: number) => new Date(2026, 10, 2 + i).getTime();
-const dayOf = (i: number) => `2026-11-${String(2 + i).padStart(2, '0')}`;
+const dayOf = (i: number) => dayKey(start(i));
 
 function summary(i: number, over: Partial<DaySummary> = {}): DaySummary {
   return {
@@ -30,7 +31,11 @@ function summary(i: number, over: Partial<DaySummary> = {}): DaySummary {
   };
 }
 
-function context(summaries: DaySummary[], baseline: number | null = 360): LifeContext {
+function context(
+  summaries: DaySummary[],
+  baseline: number | null = 360,
+  startedAt?: number,
+): LifeContext {
   const streak = computeStreak(summaries);
   const career = careerByDay(summaries, DEFAULT_DAY);
   const pay = dailyPay({
@@ -49,6 +54,7 @@ function context(summaries: DaySummary[], baseline: number | null = 360): LifeCo
     career,
     baseline,
     day: DEFAULT_DAY,
+    startedAt,
   };
 }
 
@@ -134,6 +140,41 @@ describe('lifeStory', () => {
     const summaries = [summary(0, { urgesResisted: 6 }), summary(1, { urgesResisted: 4 })];
     const urges = achievements(lifeStory(context(summaries))).filter((a) => a.id === 'urges-10');
     expect(urges).toEqual([{ day: dayOf(1), id: 'urges-10' }]);
+  });
+});
+
+describe('calendar moments', () => {
+  const range = (from: number, to: number) =>
+    Array.from({ length: to - from + 1 }, (_, k) => summary(from + k));
+  const daysOf = (events: LifeEvent[], key: string) =>
+    events.filter((e) => e.id.endsWith(`:${key}`)).map((e) => e.day);
+
+  it('notices the first day of a new season, once', () => {
+    // Day 29 is 2026-12-01.
+    expect(daysOf(lifeStory(context(range(25, 33))), 'winter')).toEqual(['2026-12-01']);
+  });
+
+  it("does not call John's first day a new season", () => {
+    expect(daysOf(lifeStory(context(range(29, 33))), 'winter')).toEqual([]);
+  });
+
+  it('keeps Christmas from Christmas Eve to Boxing Day', () => {
+    // Days 50 to 56 are 22 to 28 December.
+    expect(daysOf(lifeStory(context(range(50, 56))), 'christmas')).toEqual([
+      '2026-12-24',
+      '2026-12-25',
+      '2026-12-26',
+    ]);
+  });
+
+  it('marks days with John, counting from the day he moved in', () => {
+    const events = lifeStory(context(range(0, 99), 360, start(0) + 9 * 3600_000));
+    const lines = events.filter((e) => e.id.endsWith(':anniversary'));
+    expect(lines.map((e) => e.day)).toEqual([dayOf(29), dayOf(99)]);
+    const texts = lines.map((e) => (e.kind === 'moment' ? e.text : ''));
+    expect(texts[0]).toMatch(/\b30\b/);
+    expect(texts[1]).toMatch(/\b100\b/);
+    expect(texts.join()).not.toContain('{days}');
   });
 });
 

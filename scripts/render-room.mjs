@@ -25,6 +25,8 @@ const ALL = {
   visitors: ['cat', 'friend', 'bird'],
   desk: 2,
   props: ['reading', 'guitar', 'training', 'painting'],
+  season: 'autumn',
+  tree: false,
 };
 const FURNISHED = {
   floorLeft: 'plant-small',
@@ -56,7 +58,11 @@ const ALT = {
 /** name → [activity, furniture, life | undefined] */
 const CASES = {
   'working-all': ['working', FURNISHED, ALL],
-  'working-desk1': ['working', FURNISHED, { visitors: ['cat'], desk: 1, props: [] }],
+  'working-desk1': [
+    'working',
+    FURNISHED,
+    { visitors: ['cat'], desk: 1, props: [], season: 'autumn', tree: false },
+  ],
   'working-packed': ['working', PACKED, ALL],
   empty: ['working', {}, undefined],
   'empty-life': ['idle', {}, ALL],
@@ -67,13 +73,25 @@ const CASES = {
   'sleeping-all': ['sleeping', FURNISHED, ALL],
   'coffee-left-only': ['coffee', { ...FURNISHED, floorLeft: undefined }, ALL],
   'vacation-all': ['vacation', PACKED, ALL],
+  'winter-tree': ['working', FURNISHED, { ...ALL, season: 'winter', tree: true }],
+  'winter-tree-packed': ['guitar', PACKED, { ...ALL, season: 'winter', tree: true }],
+  'winter-tree-night': ['sleeping', ALT, { ...ALL, season: 'winter', tree: true }],
+  'winter-tree-friend-right': [
+    'working',
+    { ...FURNISHED, floorRight: undefined },
+    { ...ALL, season: 'winter', tree: true },
+  ],
+  spring: ['coffee', FURNISHED, { ...ALL, season: 'spring' }],
+  summer: ['working', ALT, { ...ALL, season: 'summer' }],
+  'summer-night': ['sleeping', FURNISHED, { ...ALL, season: 'summer' }],
 };
 
 const SCALE = 6;
 const GAP = 2;
 const grids = [];
 for (const [name, [activity, furniture, life]] of Object.entries(CASES)) {
-  const frame = roomFrame(SCENES[activity][0], furniture, {}, life && { life, activity });
+  const night = activity === 'sleeping';
+  const frame = roomFrame(SCENES[activity][0], furniture, {}, life && { life, activity, night });
   const grid = composeFrame(frame, ROOM_W, ROOM_H, activity === 'sleeping' ? SKY.night : SKY.day);
   grids.push(grid);
   writeFileSync(join(out, `${name}.png`), png(grid, SCALE, [255, 255, 255]));

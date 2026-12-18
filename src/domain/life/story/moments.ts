@@ -1,5 +1,14 @@
 import { STREAK_MILESTONES } from '../../gamification/streaks';
 import type { DaySummary } from '../../gamification/summary';
+import { dayKey } from '../../time';
+import {
+  ANNIVERSARIES,
+  dayWithJohn,
+  type Holiday,
+  holidayOn,
+  type Season,
+  seasonOf,
+} from '../calendar';
 import type { Hobby, JohnActivity, LifeBlock } from '../schedule';
 import { hash } from './hash';
 import type { LifeContext, LifeEvent, LifeRule } from './types';
@@ -24,14 +33,34 @@ export type DayFact = {
   milestone: number | null;
   /** Limits were set but not all kept: the day still gets a kind line. */
   slip: boolean;
+  /** Set on the first finished day of a new season (not on John's first day). */
+  newSeason: Season | null;
+  holiday: Holiday | null;
+  /** Which day with John this was; day 1 is the day he moved in. */
+  dayWithJohn: number;
 };
 
 export type MomentKind = {
   key: string;
   activity: JohnActivity;
   when: (f: DayFact) => boolean;
+  /** `{days}` stands for the day with John. */
   lines: readonly string[];
 };
+
+const seasonMoment = (season: Season, lines: readonly string[]): MomentKind => ({
+  key: season,
+  activity: 'idle',
+  when: (f) => !f.vacation && f.newSeason === season,
+  lines,
+});
+
+const holidayMoment = (holiday: Holiday, lines: readonly string[]): MomentKind => ({
+  key: holiday,
+  activity: 'idle',
+  when: (f) => f.holiday === holiday,
+  lines,
+});
 
 const hobbyMoment = (hobby: Hobby, lines: readonly string[]): MomentKind => ({
   key: hobby,
@@ -55,6 +84,29 @@ export const MOMENTS: readonly MomentKind[] = [
     ],
   },
   {
+    key: 'anniversary',
+    activity: 'coffee',
+    when: (f) => (ANNIVERSARIES as readonly number[]).includes(f.dayWithJohn),
+    lines: [
+      '{days} days in the flat today. He baked a small cake for it.',
+      'Day {days} with you. He wrote the number on the calendar and drew a star.',
+      'It has been {days} days since the first box was unpacked.',
+      'Day {days}. The flat finally smells like home.',
+    ],
+  },
+  holidayMoment('christmas', [
+    'Hung one more bauble on the tree. It is getting crowded.',
+    'Wrapped presents badly and very happily.',
+    'Called his mum and they sang one carol, off key.',
+    'Ate far too many biscuits and regrets nothing.',
+  ]),
+  holidayMoment('newYear', [
+    'Wrote three hopes for the new year and stuck them on the fridge.',
+    'Watched the fireworks from the window with a mug of cocoa.',
+    'Stayed up until midnight, then fell asleep on the sofa at five past.',
+    'Bought a new calendar and filled in the birthdays first.',
+  ]),
+  {
     key: 'milestone',
     activity: 'idle',
     when: (f) => !f.vacation && f.milestone !== null,
@@ -65,6 +117,30 @@ export const MOMENTS: readonly MomentKind[] = [
       'His mum says he sounds lighter on the phone lately.',
     ],
   },
+  seasonMoment('winter', [
+    'First snow of the winter. He pressed his nose to the window.',
+    'Got the warm blanket out of the cupboard. Winter is here.',
+    'Frost on the window this morning. He drew a smiley in it.',
+    'Made the first big pot of soup of the winter.',
+  ]),
+  seasonMoment('spring', [
+    'The tree outside is in blossom. Spring, finally.',
+    'Opened the window wide for the first time this year.',
+    'Heard the birds before the alarm. Spring is back.',
+    'Swapped the heavy coat for a light jacket.',
+  ]),
+  seasonMoment('summer', [
+    'The first properly hot day. Ice lolly on the balcony.',
+    'Summer light until late. He read outside until nine.',
+    'Bought strawberries at the market and ate them on the way home.',
+    'Slept with the window open and woke to sunshine.',
+  ]),
+  seasonMoment('autumn', [
+    'The leaves are turning. He kicked through a pile on the way home.',
+    'First chilly morning. Out came the big jumper.',
+    'Made apple crumble. The whole flat smells of cinnamon.',
+    'Lit a candle at dinner. The evenings are drawing in.',
+  ]),
   {
     key: 'settling',
     activity: 'coffee',
@@ -177,7 +253,9 @@ function hobbyOn(blocks: LifeBlock[], start: number): Hobby | null {
 function factFor(
   s: DaySummary,
   previousStreak: number,
+  previousDay: string | null,
   workHours: number,
+  movedIn: string,
   ctx: LifeContext,
 ): DayFact {
   const streak = ctx.streakAfterDay[s.day] ?? 0;
@@ -196,6 +274,10 @@ function factFor(
         ? streak
         : null,
     slip: !s.vacation && s.groups.length > 0 && !s.success,
+    newSeason:
+      previousDay !== null && seasonOf(previousDay) !== seasonOf(s.day) ? seasonOf(s.day) : null,
+    holiday: holidayOn(s.day),
+    dayWithJohn: dayWithJohn(s.day, movedIn),
   };
 }
 
@@ -215,7 +297,10 @@ function momentsFor(fact: DayFact, told: Map<string, number>): LifeEvent[] {
         day: fact.day,
         kind: 'moment',
         activity: m.activity,
-        text: m.lines[(hash(m.key) + n) % m.lines.length],
+        text: m.lines[(hash(m.key) + n) % m.lines.length].replace(
+          '{days}',
+          String(fact.dayWithJohn),
+        ),
       };
     });
 }
@@ -224,11 +309,14 @@ function momentsFor(fact: DayFact, told: Map<string, number>): LifeEvent[] {
 export const momentsRule: LifeRule = (ctx) => {
   const hours = new Map(ctx.pay.map((p) => [p.day, p.workHours]));
   const told = new Map<string, number>();
+  const movedIn = ctx.startedAt !== undefined ? dayKey(ctx.startedAt) : ctx.summaries[0]?.day;
   let previousStreak = 0;
+  let previousDay: string | null = null;
   return ctx.summaries.flatMap((s) => {
     if (!s.final) return [];
-    const fact = factFor(s, previousStreak, hours.get(s.day) ?? 0, ctx);
+    const fact = factFor(s, previousStreak, previousDay, hours.get(s.day) ?? 0, movedIn, ctx);
     previousStreak = ctx.streakAfterDay[s.day] ?? 0;
+    previousDay = s.day;
     return momentsFor(fact, told);
   });
 };

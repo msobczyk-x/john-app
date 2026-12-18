@@ -17,12 +17,24 @@ const djb2 = (s: string) => {
 const grid = (frame: ReturnType<typeof roomFrame>) =>
   JSON.stringify(composeFrame(frame, SIZE.width, ROOM_H + SIZE.top));
 
-const NOTHING: RoomLife = { visitors: [], desk: 0, props: [] };
+const NOTHING: RoomLife = { visitors: [], desk: 0, props: [], season: 'summer', tree: false };
 const EVERYTHING: RoomLife = {
   visitors: ['cat', 'friend', 'bird'],
   desk: 2,
   props: ['reading', 'guitar', 'training', 'painting'],
+  season: 'winter',
+  tree: true,
 };
+const SEASONS = ['winter', 'spring', 'summer', 'autumn'] as const;
+
+/** The x and y of every cell that differs between two drawn rooms. */
+function changed(a: ReturnType<typeof roomFrame>, b: ReturnType<typeof roomFrame>) {
+  const ga = composeFrame(a, SIZE.width, ROOM_H + SIZE.top);
+  const gb = composeFrame(b, SIZE.width, ROOM_H + SIZE.top);
+  return ga.flatMap((row, y) => row.flatMap((c, x) => (c === gb[y][x] ? [] : [{ x, y }])));
+}
+/** Room coordinates are shifted by the centring margin and the extra top rows. */
+const DX = (SIZE.width - 64) / 2;
 const scenes = Object.keys(SCENES) as SceneName[];
 
 describe('roomFrame', () => {
@@ -41,11 +53,41 @@ describe('roomFrame', () => {
     expect(djb2(grid(roomFrame(SCENES[scene][0], FULL, SIZE)))).toBe(hash);
   });
 
-  it.each(scenes)('adds nothing to the %s room for a life with nothing in it', (scene) => {
+  it.each(scenes)('adds nothing to the %s room for an empty life on a summer night', (scene) => {
     const john = SCENES[scene][0];
-    expect(grid(roomFrame(john, FULL, SIZE, { life: NOTHING, activity: scene }))).toBe(
+    expect(grid(roomFrame(john, FULL, SIZE, { life: NOTHING, activity: scene, night: true }))).toBe(
       grid(roomFrame(john, FULL, SIZE)),
     );
+  });
+
+  it.each(SEASONS)('paints %s on the window glass only', (season) => {
+    const john = SCENES.idle[0];
+    const cells = changed(
+      roomFrame(john, {}, SIZE, { life: { ...NOTHING, season }, activity: 'idle' }),
+      roomFrame(john, {}, SIZE),
+    );
+    expect(cells.length).toBeGreaterThan(0);
+    for (const { x, y } of cells) {
+      expect(x - DX).toBeGreaterThanOrEqual(25);
+      expect(x - DX).toBeLessThanOrEqual(38);
+      expect(y - SIZE.top).toBeGreaterThanOrEqual(4);
+      expect(y - SIZE.top).toBeLessThanOrEqual(17);
+    }
+  });
+
+  it('puts up the tree on the side the friend is not standing', () => {
+    const john = SCENES.working[0];
+    const withTree = (life: RoomLife, furniture: Record<string, string>) =>
+      changed(
+        roomFrame(john, furniture, SIZE, { life: { ...life, tree: true }, activity: 'working' }),
+        roomFrame(john, furniture, SIZE, { life, activity: 'working' }),
+      ).map(({ x }) => x - DX);
+    const alone = withTree(NOTHING, {});
+    expect(alone.length).toBeGreaterThan(0);
+    expect(Math.max(...alone)).toBeLessThan(32);
+    // A bookshelf on the right puts the friend on the left, so the tree goes right.
+    const friendLeft = withTree({ ...NOTHING, visitors: ['friend'] }, { floorRight: 'bookshelf' });
+    expect(Math.min(...friendLeft)).toBeGreaterThan(32);
   });
 
   it.each(scenes)('shows a fuller life in the %s room', (scene) => {
@@ -112,5 +154,11 @@ describe('roomLabel', () => {
       'John is working in his apartment. A cat is on the windowsill.',
     );
     expect(roomLabel('idle', [])).toBe('John is taking it easy in his apartment.');
+  });
+
+  it('mentions the December tree', () => {
+    expect(roomLabel('idle', [], true)).toBe(
+      'John is taking it easy in his apartment. A Christmas tree stands in the corner.',
+    );
   });
 });

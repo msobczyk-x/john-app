@@ -55,25 +55,26 @@ const arrivals = (events: LifeEvent[]) =>
   events.flatMap((e) => (e.kind === 'visitor' ? [{ day: e.day, visitor: e.visitor }] : []));
 
 const calm: LifeState = { streak: 0, glowingDays: 0, wishDone: false };
+const SUMMER = '2027-07-10';
 
 describe('roomLife', () => {
   it('brings the cat from a 3-day streak', () => {
-    expect(roomLife({ ...calm, streak: 2 }, 'intern', {}).visitors).toEqual([]);
-    expect(roomLife({ ...calm, streak: 3 }, 'intern', {}).visitors).toEqual(['cat']);
+    expect(roomLife({ ...calm, streak: 2 }, 'intern', {}, SUMMER).visitors).toEqual([]);
+    expect(roomLife({ ...calm, streak: 3 }, 'intern', {}, SUMMER).visitors).toEqual(['cat']);
   });
 
   it('brings a friend once John has glowed 3 days running', () => {
-    expect(roomLife({ ...calm, glowingDays: 2 }, 'intern', {}).visitors).toEqual([]);
-    expect(roomLife({ ...calm, glowingDays: 3 }, 'intern', {}).visitors).toEqual(['friend']);
+    expect(roomLife({ ...calm, glowingDays: 2 }, 'intern', {}, SUMMER).visitors).toEqual([]);
+    expect(roomLife({ ...calm, glowingDays: 3 }, 'intern', {}, SUMMER).visitors).toEqual([
+      'friend',
+    ]);
   });
 
   it("brings a bird once this week's wish came true", () => {
-    expect(roomLife({ ...calm, wishDone: true }, 'intern', {}).visitors).toEqual(['bird']);
-    expect(roomLife({ streak: 9, glowingDays: 3, wishDone: true }, 'intern', {}).visitors).toEqual([
-      'cat',
-      'friend',
-      'bird',
-    ]);
+    expect(roomLife({ ...calm, wishDone: true }, 'intern', {}, SUMMER).visitors).toEqual(['bird']);
+    expect(
+      roomLife({ streak: 9, glowingDays: 3, wishDone: true }, 'intern', {}, SUMMER).visitors,
+    ).toEqual(['cat', 'friend', 'bird']);
   });
 
   it.each([
@@ -84,15 +85,32 @@ describe('roomLife', () => {
     ['lead', 2],
     ['director', 2],
   ] as const)('gives a %s desk tier %i', (rank, tier) => {
-    expect(roomLife(calm, rank, {}).desk).toBe(tier);
+    expect(roomLife(calm, rank, {}, SUMMER).desk).toBe(tier);
+  });
+
+  it('reads the season and the December tree from the day', () => {
+    expect(roomLife(calm, 'intern', {}, SUMMER)).toMatchObject({ season: 'summer', tree: false });
+    expect(roomLife(calm, 'intern', {}, '2026-12-18')).toMatchObject({
+      season: 'winter',
+      tree: true,
+    });
+    expect(roomLife(calm, 'intern', {}, '2027-01-05')).toMatchObject({
+      season: 'winter',
+      tree: false,
+    });
   });
 
   it('shows a prop for each hobby John is a Regular at or better', () => {
-    const life = roomLife(calm, 'intern', {
-      guitar: { level: 2 },
-      reading: { level: 3 },
-      painting: { level: 5 },
-    });
+    const life = roomLife(
+      calm,
+      'intern',
+      {
+        guitar: { level: 2 },
+        reading: { level: 3 },
+        painting: { level: 5 },
+      },
+      SUMMER,
+    );
     expect(life.props).toEqual(['reading', 'painting']);
   });
 });

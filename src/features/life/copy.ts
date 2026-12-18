@@ -24,11 +24,16 @@ const VISITOR_WHERE: Record<VisitorId, string> = {
 };
 
 /** "John is working in his apartment. A cat is on the windowsill." */
-export function roomLabel(activity: JohnActivity, visitors: readonly VisitorId[]): string {
+export function roomLabel(
+  activity: JohnActivity,
+  visitors: readonly VisitorId[],
+  tree = false,
+): string {
   const lines = VISITORS.filter((v) => visitors.includes(v.id)).map(
     (v) => `${v.name} ${VISITOR_WHERE[v.id]}.`,
   );
-  return [`${STATUS[activity]} in his apartment.`, ...lines].join(' ');
+  const extras = tree ? ['A Christmas tree stands in the corner.'] : [];
+  return [`${STATUS[activity]} in his apartment.`, ...lines, ...extras].join(' ');
 }
 
 /** "Work · until 17:00"; at work with a `rank` given, the rank stands in: "Junior · until 17:00". */

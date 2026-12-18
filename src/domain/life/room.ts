@@ -1,3 +1,4 @@
+import { seasonOf, treeUp, type Season } from './calendar';
 import type { RankId } from './career';
 import { HOBBIES, type Hobby } from './schedule';
 
@@ -62,16 +63,28 @@ const DESK_TIER: Record<RankId, DeskTier> = {
 export const PROP_LEVEL = 3;
 
 /** The cosmetic side of John's life, as the room shows it. Nothing here is ever taken as a penalty. */
-export type RoomLife = { visitors: VisitorId[]; desk: DeskTier; props: Hobby[] };
+export type RoomLife = {
+  visitors: VisitorId[];
+  desk: DeskTier;
+  props: Hobby[];
+  /** The season outside the window. */
+  season: Season;
+  /** A December tree in the corner. */
+  tree: boolean;
+};
 
+/** The room on `today` (a local day key). */
 export function roomLife(
   state: LifeState,
   rank: RankId,
   mastery: Partial<Record<Hobby, { level: number }>>,
+  today: string,
 ): RoomLife {
   return {
     visitors: VISITORS.filter((v) => v.when(state)).map((v) => v.id),
     desk: DESK_TIER[rank],
     props: HOBBIES.filter((h) => (mastery[h]?.level ?? 0) >= PROP_LEVEL),
+    season: seasonOf(today),
+    tree: treeUp(today),
   };
 }

@@ -81,6 +81,7 @@ export default function Home() {
             accessibilityLabel={roomLabel(
               life.activity,
               visitors.map((v) => v.id),
+              life.room.tree,
             )}
           />
         </View>

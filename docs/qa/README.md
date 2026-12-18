@@ -20,7 +20,8 @@ different model gives a dimension mismatch, so keep one set per model.
    then restart the app.
 2. Keep the simulator's stored history. The baselines show the history captured on
    18 Dec 2026 (a 28-day streak, a visiting friend, a wish that came true). Another
-   history changes the numbers, so it needs its own baselines.
+   history changes the numbers, so it needs its own baselines. The date matters too:
+   in December the room has its tree and a snowy window.
 3. Pin the app clock from the Metro debugger to Fri 18 Dec 2026 at the state's time,
    by setting the runtime store's `now` and replacing `tick` with a no-op.
 4. Set the appearance with `xcrun simctl ui <udid> appearance light|dark`.

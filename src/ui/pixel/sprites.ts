@@ -58,6 +58,8 @@ export const PALETTE: Record<string, string> = {
   Z: '#2E2A3A', // friend's hair
   P: '#D9B44A', // friend's jumper
   o: 'rgba(43,33,24,0.18)', // ground shadow
+  '2': '#F6C1D1', // blossom
+  '3': '#E58FA8', // blossom dark
 };
 
 export type Sprite = readonly string[];
