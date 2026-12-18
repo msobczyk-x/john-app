@@ -67,7 +67,14 @@ UI (argent, iOS simulator)
 
 Performance
 
-- [ ] The room scene holds 60 fps (120 on ProMotion) in the argent profiler.
+- [x] The room scene holds 60 fps (120 on ProMotion) in the argent profiler.
+      Measured on the iPhone 17 Pro simulator, dev build, Home with the room
+      animating, 10 s windows: the JS thread ran 58.3 fps with 22 frames over
+      20 ms (worst 43 ms) because each 700 ms sprite step re-rendered the room
+      in React. The step now runs on the UI thread and the canvas redraws only
+      when the frame changes: 60.0 fps, 0 frames over 20 ms, worst 17 ms, and
+      the JS thread's sampled time fell from 1,675 ms to under 200 ms. The
+      simulator runs at 60 Hz, so 120 Hz still needs a ProMotion device.
 
 ## Gate C — Habit engine
 

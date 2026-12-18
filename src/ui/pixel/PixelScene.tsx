@@ -19,7 +19,7 @@ export function PixelScene({ scene, size, accessibilityLabel }: Props) {
     () => SCENES[scene].map((frame) => gridPicture(composeFrame(frame), scale)),
     [scene, scale],
   );
-  const index = useFrameLoop(pictures.length);
+  const picture = useFrameLoop(pictures);
   const side = SCENE_SIZE * scale;
   return (
     <Canvas
@@ -27,7 +27,7 @@ export function PixelScene({ scene, size, accessibilityLabel }: Props) {
       accessibilityRole="image"
       accessibilityLabel={accessibilityLabel}
     >
-      <Picture picture={pictures[index]} />
+      <Picture picture={picture} />
     </Canvas>
   );
 }

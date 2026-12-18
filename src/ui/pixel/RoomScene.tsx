@@ -79,7 +79,7 @@ export function RoomScene({
       ),
     [activity, furniture, life, sky, scale, cols, top, rowsTotal],
   );
-  const index = useFrameLoop(pictures.length);
+  const picture = useFrameLoop(pictures);
   const canvasWidth = cols * scale;
   const height = rowsTotal * scale;
 
@@ -91,7 +91,7 @@ export function RoomScene({
         accessibilityRole="image"
         accessibilityLabel={accessibilityLabel}
       >
-        <Picture picture={pictures[index]} />
+        <Picture picture={picture} />
         {night ? (
           <Rect
             x={0}

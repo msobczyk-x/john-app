@@ -1,16 +1,30 @@
-import { useEffect, useState } from 'react';
-import { useReducedMotion } from 'react-native-reanimated';
+import {
+  useDerivedValue,
+  useFrameCallback,
+  useReducedMotion,
+  useSharedValue,
+  type SharedValue,
+} from 'react-native-reanimated';
 
 const FRAME_MS = 700;
 
-/** Index of the frame to show; steps slowly, and holds frame 0 under Reduced Motion. */
-export function useFrameLoop(count: number): number {
+/**
+ * The frame to draw, stepped slowly on the UI thread: the scene never
+ * re-renders in React, and the canvas redraws only when the frame changes.
+ * Holds frame 0 under Reduced Motion.
+ */
+export function useFrameLoop<T>(frames: T[]): SharedValue<T> {
   const reduceMotion = useReducedMotion();
-  const [index, setIndex] = useState(0);
-  useEffect(() => {
-    if (reduceMotion || count < 2) return;
-    const id = setInterval(() => setIndex((i) => (i + 1) % count), FRAME_MS);
-    return () => clearInterval(id);
-  }, [count, reduceMotion]);
-  return reduceMotion ? 0 : index % Math.max(1, count);
+  const step = useSharedValue(0);
+  useFrameCallback(
+    ({ timeSinceFirstFrame }) => {
+      const next = Math.floor(timeSinceFirstFrame / FRAME_MS);
+      if (next !== step.get()) step.set(next);
+    },
+    !reduceMotion && frames.length > 1,
+  );
+  return useDerivedValue(
+    () => frames[reduceMotion ? 0 : step.get() % frames.length],
+    [frames, reduceMotion],
+  );
 }
