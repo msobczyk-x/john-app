@@ -98,7 +98,7 @@ describe('dailyPay and wallet', () => {
   });
 
   it('pays only finished days into the wallet', () => {
-    expect(wallet(pay, { money: 500, lifePoints: 0 })).toEqual({
+    expect(wallet(pay, { money: 500, lifePoints: 0 }, { lifePoints: 0 })).toEqual({
       money: 800 + 1212 + 1012 - 500,
       lifePoints: pay.slice(0, 3).reduce((s, p) => s + p.lifePoints, 0),
       earnedMoney: 3024,

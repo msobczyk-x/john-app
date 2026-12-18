@@ -3,7 +3,7 @@ import { type DayPay, dailyPay, type Wallet, wallet } from '@/domain/life/econom
 import { happiness, type Mood, moodFor } from '@/domain/life/happiness';
 import { activityFor, blockAt, type JohnActivity, type LifeBlock } from '@/domain/life/schedule';
 import { furnishing, ownedHobbies, type Purchase, spent } from '@/domain/life/shop';
-import { lifeStory } from '@/domain/life/story/story';
+import { eventRewards, lifeStory } from '@/domain/life/story/story';
 import type { LifeEvent } from '@/domain/life/story/types';
 import { onVacation } from '@/domain/life/vacation';
 import { useProgress } from '@/features/progress/useProgress';
@@ -66,7 +66,7 @@ export function useLife(): Life {
     block,
     today: pay.at(-1) ?? null,
     pay,
-    wallet: wallet(pay, spent(purchases)),
+    wallet: wallet(pay, spent(purchases), eventRewards(story)),
     happiness: value,
     mood: moodFor(value),
     streak: progress.streak.current,

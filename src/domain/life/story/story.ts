@@ -1,9 +1,10 @@
 import { achievementsRule } from './achievements';
 import { momentsRule } from './moments';
 import type { LifeContext, LifeEvent, LifeRule, StoryDay } from './types';
+import { wishesRule } from './wishes';
 
 /** Every mechanic that adds to John's story, in the order its events show within a day. */
-export const RULES: readonly LifeRule[] = [momentsRule, achievementsRule];
+export const RULES: readonly LifeRule[] = [momentsRule, wishesRule, achievementsRule];
 
 /** Everything that happened to John, oldest day first, derived from history alone. */
 export function lifeStory(ctx: LifeContext): LifeEvent[] {
@@ -26,4 +27,11 @@ export function eventsAfter(events: LifeEvent[], seenDay: StoryDay | null): Life
 export function storyByDay(events: LifeEvent[]): { day: StoryDay; events: LifeEvent[] }[] {
   const days = [...new Set(events.map((e) => e.day))].reverse();
   return days.map((day) => ({ day, events: eventsOn(events, day) }));
+}
+
+/** What the story pays John on top of his days' pay. Only fulfilled wishes pay. */
+export function eventRewards(events: LifeEvent[]): { lifePoints: number } {
+  return {
+    lifePoints: events.reduce((sum, e) => sum + (e.kind === 'wish' ? e.lifePoints : 0), 0),
+  };
 }

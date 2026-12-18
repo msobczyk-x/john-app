@@ -1,3 +1,4 @@
+import type { LifeEvent, LifeRule } from './types';
 import type { DaySummary } from '../../gamification/summary';
 import { DAY_MS, startOfDay } from '../../time';
 
@@ -78,3 +79,53 @@ export function wishForWeek(start: number): Wish {
   const index = Math.floor(start / (7 * DAY_MS));
   return WISHES[((index % WISHES.length) + WISHES.length) % WISHES.length];
 }
+
+export type WishStatus = { wish: Wish; weekStart: number; progress: number; done: boolean };
+
+/** Days grouped by the week they fall in, oldest week first. */
+function byWeek(summaries: DaySummary[]): Map<number, DaySummary[]> {
+  const weeks = new Map<number, DaySummary[]>();
+  for (const s of summaries) {
+    const start = weekStart(s.start);
+    weeks.set(start, [...(weeks.get(start) ?? []), s]);
+  }
+  return weeks;
+}
+
+/** John settles in first: a week with any settling-in day has no wish. */
+const hasWish = (days: DaySummary[]) => days.length > 0 && !days.some((d) => d.baseline);
+
+/** This week's wish and how far along it is, or null while John is settling in. */
+export function currentWish(
+  summaries: DaySummary[],
+  baseline: number | null,
+  now: number,
+): WishStatus | null {
+  const start = weekStart(now);
+  const days = byWeek(summaries).get(start) ?? [];
+  if (!hasWish(days)) return null;
+  const wish = wishForWeek(start);
+  const progress = Math.min(wish.target, wish.progress(days, baseline));
+  return { wish, weekStart: start, progress, done: progress >= wish.target };
+}
+
+/** A wish comes true on the first finished day its week reaches the target. A missed one is just let go. */
+export const wishesRule: LifeRule = ({ summaries, baseline }) => {
+  const events: LifeEvent[] = [];
+  for (const [start, days] of byWeek(summaries)) {
+    if (!hasWish(days)) continue;
+    const wish = wishForWeek(start);
+    const day = days.find(
+      (d, i) => d.final && wish.progress(days.slice(0, i + 1), baseline) >= wish.target,
+    );
+    if (!day) continue;
+    events.push({
+      id: `wish:${day.day}:${wish.id}`,
+      day: day.day,
+      kind: 'wish',
+      wish: wish.id,
+      lifePoints: wish.lifePoints,
+    });
+  }
+  return events;
+};

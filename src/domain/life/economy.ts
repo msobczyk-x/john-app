@@ -116,11 +116,18 @@ export function dailyPay(input: EconomyInput): DayPay[] {
 
 export type Wallet = { money: number; lifePoints: number; earnedMoney: number };
 
-/** Paid days minus what was spent. Purchases never exceed earnings, so this stays ≥ 0. */
-export function wallet(pay: DayPay[], spent: { money: number; lifePoints: number }): Wallet {
+/**
+ * Paid days plus story rewards (`eventRewards`), minus what was spent.
+ * Purchases never exceed earnings, so this stays ≥ 0.
+ */
+export function wallet(
+  pay: DayPay[],
+  spent: { money: number; lifePoints: number },
+  rewards: { lifePoints: number },
+): Wallet {
   const paid = pay.filter((p) => p.final);
   const earnedMoney = paid.reduce((sum, p) => sum + p.money, 0);
-  const earnedPoints = paid.reduce((sum, p) => sum + p.lifePoints, 0);
+  const earnedPoints = paid.reduce((sum, p) => sum + p.lifePoints, 0) + rewards.lifePoints;
   return {
     money: Math.max(0, earnedMoney - spent.money),
     lifePoints: Math.max(0, earnedPoints - spent.lifePoints),
