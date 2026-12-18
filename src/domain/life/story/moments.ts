@@ -296,6 +296,7 @@ function momentsFor(fact: DayFact, told: Map<string, number>): LifeEvent[] {
         id: `moment:${fact.day}:${m.key}`,
         day: fact.day,
         kind: 'moment',
+        key: m.key,
         activity: m.activity,
         text: m.lines[(hash(m.key) + n) % m.lines.length].replace(
           '{days}',

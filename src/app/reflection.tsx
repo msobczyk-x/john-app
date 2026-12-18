@@ -14,8 +14,9 @@ import {
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { weeklyReflection } from '@/domain/gamification/reflection';
-import { formatCoins, formatMinutes } from '@/features/life/copy';
+import { weekRecap, weeklyReflection } from '@/domain/gamification/reflection';
+import { currentWish } from '@/domain/life/story/wishes';
+import { formatCoins, formatMinutes, masteryCopy, promotionCopy } from '@/features/life/copy';
 import { useLife } from '@/features/life/useLife';
 import { useProgress } from '@/features/progress/useProgress';
 import { useRuntimeStore } from '@/stores/runtime-store';
@@ -27,6 +28,8 @@ import { StoryBackground } from '@/ui/skia/StoryBackground';
 import { radius, space } from '@/ui/theme';
 
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+/** "Monday" for a story day (YYYY-MM-DD). */
+const weekdayOf = (day: string) => WEEKDAYS[new Date(`${day}T12:00:00`).getDay()];
 // One deep tone per card, each a single warm hue: moss, soil, fern, clay, moss.
 const PALETTES: [string, string][] = [
   ['#24311F', '#161C13'],
@@ -63,6 +66,79 @@ export default function Reflection() {
   }
 
   const weekLabel = r.partial ? 'This week so far' : 'Last week';
+  const recap = weekRecap(
+    life.story,
+    r.days,
+    currentWish(progress.summaries, progress.baseline, r.weekStart),
+  );
+  const wish = recap.wish;
+  const growth = [
+    ...recap.promotions.map((rank) => {
+      const copy = promotionCopy(rank);
+      return `${copy.title} ${copy.raise}`;
+    }),
+    ...recap.masteries.map((m) => masteryCopy(m.hobby, m.level)),
+  ];
+  const recapCards: { key: string; body: ReactNode }[] = [];
+  if (recap.moments.length > 0)
+    recapCards.push({
+      key: 'moments',
+      body: (
+        <>
+          <AppText variant="label" tone="lightMuted">
+            John’s week
+          </AppText>
+          {recap.moments.map((m) => (
+            <View key={m.id} style={styles.moment}>
+              <AppText variant="caption" tone="lightMuted">
+                {weekdayOf(m.day)}
+              </AppText>
+              <AppText variant="heading" tone="light">
+                {m.text}
+              </AppText>
+            </View>
+          ))}
+        </>
+      ),
+    });
+  if (wish)
+    recapCards.push({
+      key: 'wish',
+      body: (
+        <>
+          <AppText variant="label" tone="lightMuted">
+            His wish
+          </AppText>
+          <AppText variant="title" tone="light">
+            {wish.wish.want}
+          </AppText>
+          <AppText variant="heading" tone="light">
+            {wish.done
+              ? `It came true. +${formatCoins(wish.wish.lifePoints)} Life Points`
+              : r.partial
+                ? `${wish.progress} of ${wish.target} so far`
+                : `${wish.progress} of ${wish.target}. A new wish comes on Monday`}
+          </AppText>
+        </>
+      ),
+    });
+  if (growth.length > 0)
+    recapCards.push({
+      key: 'growth',
+      body: (
+        <>
+          <AppText variant="label" tone="lightMuted">
+            Moving up
+          </AppText>
+          {growth.map((line) => (
+            <AppText key={line} variant="title" tone="light">
+              {line}
+            </AppText>
+          ))}
+        </>
+      ),
+    });
+  const endIndex = 4 + recapCards.length;
   const cards: ReactNode[] = [
     <Card key="time" active={index === 0}>
       <AppText variant="label" tone="lightMuted">
@@ -149,7 +225,12 @@ export default function Reflection() {
         </AppText>
       )}
     </Card>,
-    <Card key="end" active={index === 4}>
+    ...recapCards.map((c, k) => (
+      <Card key={c.key} active={index === 4 + k}>
+        {c.body}
+      </Card>
+    )),
+    <Card key="end" active={index === endIndex}>
       <Animated.View entering={appear()} style={styles.companion}>
         <PixelScene
           scene={life.hobbies.at(-1) ?? 'reading'}
@@ -234,6 +315,7 @@ const styles = StyleSheet.create({
   empty: { flex: 1, padding: space.lg, gap: space.lg },
   card: { flex: 1, paddingHorizontal: space.lg, justifyContent: 'center', gap: space.md },
   big: { fontSize: 64, lineHeight: 72 },
+  moment: { gap: 2 },
   dots: { flexDirection: 'row', gap: space.sm, marginVertical: space.md },
   companion: { alignSelf: 'center', borderRadius: radius.lg, overflow: 'hidden' },
   segments: { position: 'absolute', left: space.md, right: space.md, flexDirection: 'row', gap: 4 },

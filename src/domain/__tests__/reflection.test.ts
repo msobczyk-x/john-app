@@ -1,6 +1,7 @@
-import { weeklyReflection } from '../gamification/reflection';
+import { RECAP_MOMENTS, weekRecap, weeklyReflection } from '../gamification/reflection';
 import type { DaySummary } from '../gamification/summary';
-import { weekStart } from '../life/story/wishes';
+import type { LifeEvent } from '../life/story/types';
+import { weekStart, wishForWeek, type WishStatus } from '../life/story/wishes';
 import { DAY_MS } from '../time';
 
 const monday = weekStart(new Date(2026, 10, 18).getTime()); // Mon 16 Nov 2026
@@ -62,5 +63,66 @@ describe('weeklyReflection', () => {
 
   it('returns null without history', () => {
     expect(weeklyReflection([], null, monday)).toBeNull();
+  });
+});
+
+describe('weekRecap', () => {
+  const week = ['2026-11-16', '2026-11-17', '2026-11-18', '2026-11-19', '2026-11-20'];
+  const moment = (day: string, key: string): LifeEvent => ({
+    id: `moment:${day}:${key}`,
+    day,
+    kind: 'moment',
+    key,
+    activity: 'idle',
+    text: `${key} on ${day}`,
+  });
+
+  it('keeps the rarest moments, one a day, oldest first', () => {
+    const events: LifeEvent[] = [
+      moment('2026-11-09', 'milestone'), // last week
+      moment('2026-11-16', 'everyday'),
+      moment('2026-11-16', 'work'),
+      moment('2026-11-17', 'reading'),
+      moment('2026-11-17', 'milestone'),
+      moment('2026-11-18', 'gentle'),
+      moment('2026-11-19', 'weekend'),
+      moment('2026-11-20', 'vacation'),
+    ];
+    const recap = weekRecap(events, week, null);
+    expect(recap.moments).toHaveLength(RECAP_MOMENTS);
+    expect(recap.moments.map((m) => `${m.day} ${m.key}`)).toEqual([
+      '2026-11-16 work',
+      '2026-11-17 milestone',
+      '2026-11-20 vacation',
+    ]);
+  });
+
+  it('never fills the recap with ordinary days', () => {
+    const recap = weekRecap(
+      [moment('2026-11-16', 'everyday'), moment('2026-11-17', 'gentle')],
+      week,
+      null,
+    );
+    expect(recap.moments).toEqual([]);
+  });
+
+  it("brings the week's promotions and new hobby levels, and the wish", () => {
+    const wish: WishStatus = {
+      wish: wishForWeek(monday),
+      weekStart: monday,
+      target: 4,
+      progress: 2,
+      done: false,
+    };
+    const events: LifeEvent[] = [
+      { id: 'p', day: '2026-11-18', kind: 'promotion', rank: 'senior' },
+      { id: 'm', day: '2026-11-19', kind: 'mastery', hobby: 'guitar', level: 3 },
+      { id: 'old', day: '2026-11-10', kind: 'promotion', rank: 'associate' },
+    ];
+    expect(weekRecap(events, week, wish)).toMatchObject({
+      promotions: ['senior'],
+      masteries: [{ hobby: 'guitar', level: 3 }],
+      wish: { done: false, progress: 2, target: 4 },
+    });
   });
 });

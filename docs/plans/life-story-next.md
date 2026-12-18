@@ -195,14 +195,14 @@ src/domain/__tests__/wishes.test.ts` → 13 passed (all-settling week has no
     while the app is closed is not shown here (it needs the real clock to
     cross 17:00)
 
-- [ ] T8: Seasons and holidays — covers R9
+- [x] T8: Seasons and holidays — covers R9
       done when:
   - `pnpm exec jest` passes with tests for season by date (both hemispheres
     out of scope: northern only, noted), seasonal moments, and the days-with-
     John milestones
   - `pnpm room <dir>` renders each season's room touch; reviewed by eye
   - simulator: Home shows the December touch today (2026-12-18)
-    branch: plan/life-story-next/t8-seasons · base: plan/life-story-next/t7-widget · PR: —
+    branch: plan/life-story-next/t8-seasons · base: plan/life-story-next/t7-widget · PR: none, no git remote (commit 11deb34)
     evidence:
   - jest → pass → `pnpm exec jest` → 211 passed (183 before). New:
     `calendar.test.ts` (season boundaries, northern only; December tree;
@@ -236,6 +236,28 @@ src/domain/__tests__/wishes.test.ts` → 13 passed (all-settling week has no
   - simulator: the weekly review story shows those pages
     branch: plan/life-story-next/t9-weekly-recap · base: plan/life-story-next/t8-seasons · PR: —
     evidence:
+  - recap tests → pass → `pnpm exec jest src/domain/__tests__/reflection.test.ts`
+    → 6 passed; `weekRecap` keeps the rarest moments (by `MOMENTS` order,
+    never `everyday` or `gentle`), one a day, at most 3, oldest first, only
+    from the week's days; carries the week's promotions, hobby levels and the
+    wish status (done or how far it got). Moment events now carry their
+    `key`, so nothing parses ids. Full suite: 214 passed
+  - simulator → pass → `screentimeblock://reflection` on 2026-12-18 (last
+    week, 7 to 13 Dec): 8 segments instead of 5. "John's week" shows Monday,
+    Tuesday and Saturday moments, Saturday being the T8 "Day 30" line; "His
+    wish": "I want to finish a book this week." "It came true. +60 Life
+    Points"; "Moving up": "Promoted to Associate! +10% pay"; the closing
+    card follows
+  - each card only shows when it has something to say (no moments, no wish
+    while settling in, no promotion or new level → no card)
+  - `pnpm check` → pass
+  - seen, out of scope: the first card read "0 min, 100% less than before you
+    started" for that week on this simulator's history; it predates T9
+  - `/code-review` (low) → one finding: moments stored without a `key` would
+    rank as the rarest kind. The story is never stored (`useLife` rebuilds it
+    from history; only a seen-day cursor persists), so it cannot happen, but
+    unknown kinds now rank last at no cost. Simplify (inline): nothing to cut.
+    Re-verified: `pnpm check` exit 0, 214 tests
 
 - [ ] T10: More shop items and the gardening hobby — covers R11
       done when:

@@ -1,4 +1,8 @@
-import { weekStart } from '../life/story/wishes';
+import type { RankId } from '../life/career';
+import type { Hobby } from '../life/schedule';
+import { MOMENTS } from '../life/story/moments';
+import type { LifeEvent } from '../life/story/types';
+import { weekStart, type WishStatus } from '../life/story/wishes';
 import { DAY_MS } from '../time';
 import type { DaySummary } from './summary';
 
@@ -64,5 +68,53 @@ export function weeklyReflection(
       : 0,
     days: days.map((d) => d.day),
     bestDay: best ? { start: best.start, minutes: best.totalUsed } : null,
+  };
+}
+
+type Moment = Extract<LifeEvent, { kind: 'moment' }>;
+
+/** What John's week held, for the story's closing pages. */
+export type WeekRecap = {
+  /** The week's best moments, oldest first, at most one a day. */
+  moments: Moment[];
+  /** The week's wish and how it went, or null while John was settling in. */
+  wish: WishStatus | null;
+  promotions: RankId[];
+  masteries: { hobby: Hobby; level: number }[];
+};
+
+export const RECAP_MOMENTS = 3;
+/** Kinds that fill an ordinary day; a recap skips them for the rarer ones. */
+const ORDINARY = new Set(['everyday', 'gentle']);
+const RANK = new Map(MOMENTS.map((m, i) => [m.key, i]));
+
+/**
+ * The recap of the week whose days are `days`, picked from John's story:
+ * moments ranked by how rare their kind is (the order `MOMENTS` lists them).
+ */
+export function weekRecap(
+  events: LifeEvent[],
+  days: readonly string[],
+  wish: WishStatus | null,
+): WeekRecap {
+  const week = events.filter((e) => days.includes(e.day));
+  const picked = new Map<string, Moment>();
+  const candidates = week
+    .flatMap((e) => (e.kind === 'moment' && !ORDINARY.has(e.key) ? [e] : []))
+    .sort(
+      (a, b) =>
+        (RANK.get(a.key) ?? Infinity) - (RANK.get(b.key) ?? Infinity) || a.day.localeCompare(b.day),
+    );
+  for (const m of candidates) {
+    if (picked.size === RECAP_MOMENTS) break;
+    if (!picked.has(m.day)) picked.set(m.day, m);
+  }
+  return {
+    moments: [...picked.values()].sort((a, b) => a.day.localeCompare(b.day)),
+    wish,
+    promotions: week.flatMap((e) => (e.kind === 'promotion' ? [e.rank] : [])),
+    masteries: week.flatMap((e) =>
+      e.kind === 'mastery' ? [{ hobby: e.hobby, level: e.level }] : [],
+    ),
   };
 }

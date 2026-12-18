@@ -11,7 +11,7 @@ export type StoryDay = string;
 type Base = { id: string; day: StoryDay };
 
 export type LifeEvent =
-  | (Base & { kind: 'moment'; activity: JohnActivity; text: string })
+  | (Base & { kind: 'moment'; key: string; activity: JohnActivity; text: string })
   | (Base & { kind: 'achievement'; achievementId: string })
   | (Base & { kind: 'wish'; wish: WishId; lifePoints: number })
   | (Base & { kind: 'promotion'; rank: RankId })
