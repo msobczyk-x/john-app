@@ -160,17 +160,36 @@ describe('wishesRule', () => {
     ]);
   });
 
-  it('has no wish while John settles in', () => {
-    // Settling in runs Wednesday to the next Tuesday, so both weeks it touches go without.
+  it('has no wish while every day of the week is settling in', () => {
+    // Settling in runs Wednesday to the next Tuesday: the first week is all settling in.
+    const summaries = days(5, (i) => good(i, { baseline: true }), 2);
+    expect(wishes(story(summaries).events)).toEqual([]);
+    expect(currentWish(summaries, BASELINE, noon(6))).toBeNull();
+  });
+
+  it('asks for less in the week settling in ends, so the first wish can come true', () => {
+    // Monday and Tuesday of week 2 are the last settling-in days: 5 days are left.
     const summaries = [...days(7, (i) => good(i, { baseline: true }), 2), ...days(5, good, 9)];
-    const { events } = story(summaries);
-    expect(wishes(events)).toEqual([]);
-    expect(currentWish(summaries, BASELINE, noon(13))).toBeNull();
-    expect(
-      currentWish([...summaries, good(14, { final: false })], BASELINE, noon(14)),
-    ).toMatchObject({
-      weekStart: mondayAfter(2),
-      progress: 0,
-    });
+    // That week wishes for 3 good days; 5 of 7 days left asks for 2.
+    const wish = wishForWeek(mondayAfter(1));
+    expect(wish).toMatchObject({ id: 'good-days', target: 3 });
+    const target = 2;
+
+    const status = currentWish(summaries, BASELINE, noon(13));
+    expect(status).toMatchObject({ weekStart: mondayAfter(1), target, done: true });
+    expect(wishes(story(summaries).events)).toEqual([
+      { day: dayOf(9 + target - 1), wish: wish.id },
+    ]);
+  });
+
+  it("names the week's own target in what the user does", () => {
+    for (const w of WISHES) expect(w.how(2)).toContain('2');
+  });
+
+  it('asks for at least one thing when settling in ends on a Sunday', () => {
+    // Settling in covers Monday to Saturday of week 2; only Sunday is left.
+    const summaries = [...days(13, (i) => good(i, { baseline: true }), 0), good(13)];
+    const status = currentWish(summaries, BASELINE, noon(13));
+    expect(status).toMatchObject({ target: 1, progress: 1, done: true });
   });
 });

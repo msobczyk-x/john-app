@@ -10,14 +10,15 @@ import { formatCoins } from './copy';
 /** What John wishes for this week, and how close the user has brought him. */
 export function WishCard({ status }: { status: WishStatus }) {
   const { colors } = useTheme();
-  const { wish, progress, done } = status;
+  const { wish, target, progress, done } = status;
+  const how = wish.how(target);
   const reward = `+${formatCoins(wish.lifePoints)} Life Points`;
-  const line = done ? `Wish come true · ${reward}` : `${progress} of ${wish.target} · ${reward}`;
+  const line = done ? `Wish come true · ${reward}` : `${progress} of ${target} · ${reward}`;
 
   return (
     <View
       accessible
-      accessibilityLabel={`John's wish: ${wish.want} ${done ? 'It came true.' : wish.how} ${line}`}
+      accessibilityLabel={`John's wish: ${wish.want} ${done ? 'It came true.' : how} ${line}`}
     >
       <Card style={styles.card}>
         <View style={[styles.art, { backgroundColor: colors.raised }]}>
@@ -29,7 +30,7 @@ export function WishCard({ status }: { status: WishStatus }) {
           </AppText>
           <AppText variant="heading">{wish.want}</AppText>
           <AppText variant="caption" tone="secondary">
-            {done ? 'You made it happen. He is so happy.' : wish.how}
+            {done ? 'You made it happen. He is so happy.' : how}
           </AppText>
           <View style={[styles.track, { backgroundColor: colors.raised }]}>
             <View
@@ -37,7 +38,7 @@ export function WishCard({ status }: { status: WishStatus }) {
                 styles.fill,
                 {
                   backgroundColor: colors.accent,
-                  width: `${Math.round((progress / wish.target) * 100)}%`,
+                  width: `${Math.round((progress / target) * 100)}%`,
                 },
               ]}
             />
