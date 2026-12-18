@@ -329,7 +329,7 @@ src/domain/__tests__/wishes.test.ts` → 13 passed (all-settling week has no
   - simulator: 5 cold launches, screenshots every ~0.2 s for the first 3 s, show only
     28-day / 31,647 (or a neutral loading state), never other numbers
   - `pnpm exec jest` and `pnpm check` pass; light baselines still diff ≤ 1%
-    branch: plan/life-story-next/t12-launch-flash · base: plan/life-story-next/t11-album · PR: —
+    branch: plan/life-story-next/t12-launch-flash · base: plan/life-story-next/t11-album · PR: none, no git remote (commit 109bc6d)
     evidence:
   - root cause → found → `computeProgress` with empty history (what `useHistory`
     returns before SQLite answers) gives a 35-day streak, the flashed number: empty
