@@ -10,6 +10,11 @@ live in [test-gates.md](test-gates.md#gate-d--validation).
 - Family Controls **distribution** approval for the app and all 4 extensions
   ([store-compliance.md](store-compliance.md#family-controls-entitlement)).
   Development builds on your own iPhone work without it; TestFlight does not.
+  Even those development builds need the paid team: a free personal team cannot
+  sign the Family Controls (Development) capability at all. Checked 2026-12-18 with
+  `xcodebuild -destination 'generic/platform=iOS' -allowProvisioningUpdates`:
+  "Personal development teams … do not support the Family Controls (Development)
+  capability", for the app and all 4 extensions.
 - The physical-iPhone checks in [Gate A](test-gates.md#gate-a--tech-poc).
 
 ## Build and upload
