@@ -62,7 +62,8 @@
     "prepare": "lefthook install",
     "test": "jest",
     "icons": "node --experimental-strip-types --no-warnings scripts/render-icons.mjs",
-    "room": "node --experimental-strip-types --no-warnings scripts/render-room.mjs"
+    "room": "node --experimental-strip-types --no-warnings scripts/render-room.mjs",
+    "day": "node --experimental-strip-types --no-warnings scripts/render-day.mjs"
   },
   "private": true,
   "packageManager": "pnpm@12.18.0",
