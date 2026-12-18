@@ -22,13 +22,13 @@ achievements. That work is committed:
 
 **john. pivot progress** (see [test-gates.md](test-gates.md) for what is verified):
 
-| Stage            | Commits            | State                                                                                                                                   |
-| ---------------- | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
-| A — Tech PoC     | `a3e3835`          | Code done; physical-iPhone checks and the Family Controls request are open                                                              |
-| B — Core game    | `24987c5..50405ac` | Built and checked on the simulator; screenshot diffs and profiling are open                                                             |
-| C — Habit engine | `ecb6ada..b790f0f` | Built, incl. vacation mode; a recorded onboarding e2e test is open                                                                      |
-| D — Validation   | `bfe8ff8..`        | Tooling ready (metrics, share, eas.json, docs/testflight.md); needs paid team                                                           |
-| E — Life story   | `b866b6e..1d4b30c` | E.1 built (event stream, diary, payday story) and checked on the simulator; E.2 (weekly wish) built, simulator check open; E.3–E.4 open |
+| Stage            | Commits            | State                                                                                                                                                                |
+| ---------------- | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A — Tech PoC     | `a3e3835`          | Code done; physical-iPhone checks and the Family Controls request are open                                                                                           |
+| B — Core game    | `24987c5..50405ac` | Built and checked on the simulator; screenshot diffs and profiling are open                                                                                          |
+| C — Habit engine | `ecb6ada..b790f0f` | Built, incl. vacation mode; a recorded onboarding e2e test is open                                                                                                   |
+| D — Validation   | `bfe8ff8..`        | Tooling ready (metrics, share, eas.json, docs/testflight.md); needs paid team                                                                                        |
+| E — Life story   | `b866b6e..f3d0863` | E.1 built (event stream, diary, payday story) and checked on the simulator; E.2 (weekly wish) built, simulator check open; E.3 built, simulator check open; E.4 open |
 
 **The concept changes** ([ADR 0004](adr/0004-pivot-to-john-life-sim.md)): the
 companion becomes **John**, a pixel-art person whose day follows the user's
@@ -135,8 +135,11 @@ the distraction list is still an `AppGroup` (the first one), and
 improvement     = max(0, (baseline − today) / baseline)       // distractive time
 improvementMult = 1 + min(improvement, 0.5)                   // goal reached → 1.5
 streakMult      = 1 + 0.01 × min(streak, 30)
-money           = round(workedHours × 100 × improvementMult × streakMult)
+money           = round(workedHours × 100 × (1 + raise) × improvementMult × streakMult)
 ```
+
+`raise` is the career rank's raise, 0 for an intern
+([ADR 0009](adr/0009-career-raise-in-base-pay.md)).
 
 Worked example: improvement 50%, streak 7, 6 h worked gives ×1.5 × 1.07 =
 ×1.605 and **963 coins**. These numbers are a starting balance, tuned during
@@ -276,7 +279,9 @@ stream or a selector, and none rewards opening the app.
    through `eventRewards`; a missed one costs nothing.
 3. **Hobby mastery and career ladder.** Hobby hours on limit-kept days level
    each hobby. Work hours on calm days earn promotions, each a title and a
-   capped raise (+5% a rank, +25% at most) pinned by a golden test.
+   capped raise (+5% a rank, +25% at most) pinned by a golden test. The raise
+   is part of base pay, so unlocks never trim it
+   ([ADR 0009](adr/0009-career-raise-in-base-pay.md)).
 4. **The room tells the story.** Visitors (a cat on the sill during a 3-day
    streak, a friend when John is glowing), a desk that grows with his rank and
    hobby trophies. Cosmetic selectors over state; only a first arrival is an
