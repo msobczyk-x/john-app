@@ -62,13 +62,18 @@ export function invalidateHistory() {
 
 const NO_PURCHASES: Purchase[] = [];
 
-/** Everything John owns, oldest first. */
-export function usePurchases(): Purchase[] {
-  const { data } = useQuery({
+/** Everything John owns, oldest first, plus whether the first load has finished. */
+export function usePurchasesQuery(): { purchases: Purchase[]; ready: boolean } {
+  const { data, isFetched } = useQuery({
     queryKey: keys.purchases,
     queryFn: () => backend().purchases.list(),
   });
-  return data ?? NO_PURCHASES;
+  return { purchases: data ?? NO_PURCHASES, ready: isFetched };
+}
+
+/** Everything John owns, oldest first; empty until the first load finishes. */
+export function usePurchases(): Purchase[] {
+  return usePurchasesQuery().purchases;
 }
 
 export async function recordPurchase(purchase: Purchase) {

@@ -43,6 +43,12 @@ local branch; push and PR are recorded as impossible.
   for each visitor arrival, promotion and mastered level, derived from the
   event stream, with locked placeholders for ones not yet earned; covered by
   tests and visible on the simulator.
+- R13: Launch shows only the stored history — accepted when: from a cold launch,
+  Home never paints numbers other than the stored ones (no flash of another streak or
+  balance); covered by a check that captures the first seconds after launch.
+- R14: The weekly story reads well with VoiceOver — accepted when: each story card's
+  text is announced as its content, and the tap-to-advance control is a separate
+  "Next" element.
 
 ## Tasks
 
@@ -316,6 +322,39 @@ src/domain/__tests__/wishes.test.ts` → 13 passed (all-settling week has no
   - re-verify → pass → jest 226 passed, `pnpm check` exit 0, album re-opened on the
     simulator
 
+- [x] T12: No flash of another history at launch — covers R13
+      done when:
+  - root cause traced to the first place Home reads data that is not the stored
+    history, and fixed there (not hidden behind a delay)
+  - simulator: 5 cold launches, screenshots every ~0.2 s for the first 3 s, show only
+    28-day / 31,647 (or a neutral loading state), never other numbers
+  - `pnpm exec jest` and `pnpm check` pass; light baselines still diff ≤ 1%
+    branch: plan/life-story-next/t12-launch-flash · base: plan/life-story-next/t11-album · PR: —
+    evidence:
+  - root cause → found → `computeProgress` with empty history (what `useHistory`
+    returns before SQLite answers) gives a 35-day streak, the flashed number: empty
+    history reads as days without screen time. A log showed Home rendering 24,443 /
+    1,397 LP, then 31,647 / 1,830 once the queries landed
+  - first fix (hold the native splash with `preventAutoHideAsync` until the queries
+    are fetched) → fail → the dev build still painted 35 / 24,443: the splash was hidden
+    before our `hide()` (Expo Router handles the splash too)
+  - fix → the root layout renders a splash-styled view instead of the navigator until
+    `useLaunchReady` (progress history, today's history and purchases fetched); it
+    latches once true so finishing onboarding or midnight never unmounts the app
+  - simulator → pass → 5 cold launches, then 2 more after the latch, recorded and cut
+    to 5 fps contact sheets: every Home frame shows 28 / 31,647 / 1,830, never other
+    numbers (before: 35 / 24,443 / 1,397 for ~0.4 s)
+  - `pnpm exec jest` → 226 passed; `pnpm check` → exit 0
+  - home-working-light diff → 0.01% (streak flame); onboarding e2e → 41/41 twice (before
+    and after the latch), app data restored after
+  - review → `/code-review low`: one finding (latch could fire before an async store
+    hydration), a false positive — app-store hydrates synchronously via
+    `Storage.getItemSync` before the first render
+  - simplify → by hand: nothing to remove; the native splash hold stays so release
+    builds keep the native splash rather than the JS stand-in
+  - re-verify → pass → jest 226 passed, `pnpm check` exit 0, the latched build launched
+    twice without a flash, e2e 41/41
+
 ## Final verification (2026-12-18, top branch `plan/life-story-next/t11-album`)
 
 Every task's checks, run again together:
@@ -347,3 +386,16 @@ Every task's checks, run again together:
 | R10 | T9   | jest weekRecap tests                                              | done   |
 | R11 | T10  | jest catalog/purchase/schedule/mastery/shield; simulator purchase | done   |
 | R12 | T11  | jest album tests; simulator album                                 | done   |
+
+## Parked
+
+The user chose to build only T12 for now (2026-12-18).
+
+- T13: Story cards announced by content — covers R14
+  done when:
+  - `describe` on the weekly story lists each card's text as its own element and one
+    "Next" control, on every card including John's week, His wish and Moving up
+  - tapping still advances the story; the onboarding e2e still passes twice
+  - `pnpm check` passes
+    branch: plan/life-story-next/t13-story-a11y · base: plan/life-story-next/t12-launch-flash · PR: —
+    evidence:
