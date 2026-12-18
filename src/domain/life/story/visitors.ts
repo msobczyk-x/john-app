@@ -1,4 +1,4 @@
-import { happiness, moodFor } from '../happiness';
+import { glowingRunByDay } from '../happiness';
 import { type LifeState, type VisitorId, VISITORS } from '../room';
 import type { LifeEvent, LifeRule } from './types';
 import { currentWish } from './wishes';
@@ -10,12 +10,13 @@ import { currentWish } from './wishes';
 export const visitorsRule: LifeRule = ({ summaries, streakAfterDay, baseline }) => {
   const events: LifeEvent[] = [];
   const arrived = new Set<VisitorId>();
+  const glowing = glowingRunByDay(summaries);
   summaries.forEach((s, i) => {
     if (!s.final || arrived.size === VISITORS.length) return;
     const sofar = summaries.slice(0, i + 1);
     const state: LifeState = {
       streak: streakAfterDay[s.day] ?? 0,
-      mood: moodFor(happiness(sofar)),
+      glowingDays: glowing[s.day] ?? 0,
       wishDone: currentWish(sofar, baseline, s.start)?.done ?? false,
     };
     for (const v of VISITORS) {

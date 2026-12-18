@@ -1,7 +1,7 @@
 import { usePurchases } from '@/backend/queries';
 import { type Career, careerByDay, careerNow } from '@/domain/life/career';
 import { type DayPay, dailyPay, type Wallet, wallet } from '@/domain/life/economy';
-import { happiness, type Mood, moodFor } from '@/domain/life/happiness';
+import { glowingRunByDay, happiness, type Mood, moodFor } from '@/domain/life/happiness';
 import { type HobbyMastery, masteryNow } from '@/domain/life/mastery';
 import { type RoomLife, roomLife } from '@/domain/life/room';
 import {
@@ -106,7 +106,11 @@ export function useLife(): Life {
     career: careerToday,
     mastery,
     room: roomLife(
-      { streak: progress.streak.current, mood, wishDone: wish?.done ?? false },
+      {
+        streak: progress.streak.current,
+        glowingDays: Object.values(glowingRunByDay(progress.summaries)).at(-1) ?? 0,
+        wishDone: wish?.done ?? false,
+      },
       careerToday.rank.id,
       mastery,
     ),

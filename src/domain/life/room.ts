@@ -1,9 +1,13 @@
 import type { RankId } from './career';
-import type { Mood } from './happiness';
 import { HOBBIES, type Hobby } from './schedule';
 
-/** What the room reads from John's life: today's streak, mood and wish. */
-export type LifeState = { streak: number; mood: Mood; wishDone: boolean };
+/** What the room reads from John's life: the streak, the glowing run and this week's wish. */
+export type LifeState = {
+  streak: number;
+  /** Finished days in a row John has been glowing. */
+  glowingDays: number;
+  wishDone: boolean;
+};
 
 export type VisitorId = 'cat' | 'friend' | 'bird';
 
@@ -18,6 +22,8 @@ export type Visitor = {
 };
 
 export const CAT_STREAK = 3;
+/** A friend comes once John has glowed this many days running, so the visit feels earned. */
+export const FRIEND_GLOWING_DAYS = 3;
 
 export const VISITORS: readonly Visitor[] = [
   {
@@ -29,7 +35,7 @@ export const VISITORS: readonly Visitor[] = [
   {
     id: 'friend',
     name: 'A friend',
-    when: (s) => s.mood === 'glowing',
+    when: (s) => s.glowingDays >= FRIEND_GLOWING_DAYS,
     arrival: 'An old friend dropped by with snacks. Said I seem really well lately.',
   },
   {

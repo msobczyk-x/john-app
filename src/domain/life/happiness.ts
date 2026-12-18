@@ -38,3 +38,29 @@ export function moodFor(value: number): Mood {
   if (value >= 60) return 'happy';
   return 'content';
 }
+
+/**
+ * How many finished days in a row John has been glowing, as of the end of each
+ * finished day. A day that is not glowing resets the run to 0; a day off
+ * pauses it, like the streak.
+ */
+export function glowingRunByDay(summaries: DaySummary[]): Record<string, number> {
+  const runs: Record<string, number> = {};
+  // The days happiness counts, last week only: one pass instead of a prefix per day.
+  const week: DaySummary[] = [];
+  let run = 0;
+  for (const s of summaries) {
+    if (!s.final) continue;
+    if (s.vacation) {
+      runs[s.day] = run;
+      continue;
+    }
+    if (!s.baseline) {
+      week.push(s);
+      if (week.length > WINDOW_DAYS) week.shift();
+    }
+    run = moodFor(happiness(week)) === 'glowing' ? run + 1 : 0;
+    runs[s.day] = run;
+  }
+  return runs;
+}

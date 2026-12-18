@@ -54,7 +54,7 @@ function story(summaries: DaySummary[]): LifeEvent[] {
 const arrivals = (events: LifeEvent[]) =>
   events.flatMap((e) => (e.kind === 'visitor' ? [{ day: e.day, visitor: e.visitor }] : []));
 
-const calm: LifeState = { streak: 0, mood: 'content', wishDone: false };
+const calm: LifeState = { streak: 0, glowingDays: 0, wishDone: false };
 
 describe('roomLife', () => {
   it('brings the cat from a 3-day streak', () => {
@@ -62,16 +62,18 @@ describe('roomLife', () => {
     expect(roomLife({ ...calm, streak: 3 }, 'intern', {}).visitors).toEqual(['cat']);
   });
 
-  it('brings a friend only when John is glowing', () => {
-    expect(roomLife({ ...calm, mood: 'happy' }, 'intern', {}).visitors).toEqual([]);
-    expect(roomLife({ ...calm, mood: 'glowing' }, 'intern', {}).visitors).toEqual(['friend']);
+  it('brings a friend once John has glowed 3 days running', () => {
+    expect(roomLife({ ...calm, glowingDays: 2 }, 'intern', {}).visitors).toEqual([]);
+    expect(roomLife({ ...calm, glowingDays: 3 }, 'intern', {}).visitors).toEqual(['friend']);
   });
 
   it("brings a bird once this week's wish came true", () => {
     expect(roomLife({ ...calm, wishDone: true }, 'intern', {}).visitors).toEqual(['bird']);
-    expect(roomLife({ streak: 9, mood: 'glowing', wishDone: true }, 'intern', {}).visitors).toEqual(
-      ['cat', 'friend', 'bird'],
-    );
+    expect(roomLife({ streak: 9, glowingDays: 3, wishDone: true }, 'intern', {}).visitors).toEqual([
+      'cat',
+      'friend',
+      'bird',
+    ]);
   });
 
   it.each([
@@ -108,11 +110,20 @@ describe('visitor events', () => {
     expect(arrivals(story(days)).filter((a) => a.visitor === 'cat')).toEqual([]);
   });
 
-  it('brings the friend on the first glowing day', () => {
+  it('brings the friend on the third glowing day in a row, not before', () => {
     // Two rough days to start: the last week is glowing again from day 7.
-    const days = Array.from({ length: 10 }, (_, i) => summary(i, i < 2 ? slip : {}));
+    const friendIn = (n: number) =>
+      arrivals(story(Array.from({ length: n }, (_, i) => summary(i, i < 2 ? slip : {})))).filter(
+        (a) => a.visitor === 'friend',
+      );
+    expect(friendIn(9)).toEqual([]);
+    expect(friendIn(10)).toEqual([{ day: dayOf(9), visitor: 'friend' }]);
+  });
+
+  it('pauses the glowing run on a day off instead of counting it', () => {
+    const days = [0, 1, 2, 3].map((i) => summary(i, i === 2 ? { vacation: true } : {}));
     const friend = arrivals(story(days)).filter((a) => a.visitor === 'friend');
-    expect(friend).toEqual([{ day: dayOf(7), visitor: 'friend' }]);
+    expect(friend).toEqual([{ day: dayOf(3), visitor: 'friend' }]);
   });
 
   it('brings the bird on the day the wish comes true', () => {
