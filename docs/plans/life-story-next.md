@@ -77,14 +77,15 @@ src/domain/__tests__/room.test.ts` → 16 passed after review and simplify (incl
   - simulator Home still shows the friend → pass → `await-ui-element` text on
     the room image: "… A friend is visiting. …" (demo history glowing 28 days)
 
-- [ ] T3: A scaled first wish in the week settling-in ends — covers R4
+- [x] T3: A scaled first wish in the week settling-in ends — covers R4
       done when:
   - `pnpm exec jest src/domain/__tests__/wishes.test.ts` passes with the new
     cases (target scales to days left, at least 1; it can come true; full
     weeks unchanged)
   - simulator: after onboarding with a settling-in week ending mid-week, Home
     shows the wish card (set up via the dev demo or a seeded history)
-    branch: plan/life-story-next/t3-first-wish · base: plan/life-story-next/t2-friend · PR: —
+    branch: plan/life-story-next/t3-first-wish · base: plan/life-story-next/t2-friend · PR: none,
+    no git remote (commits 19d3718, 428b1ed)
     evidence:
   - wishes.test.ts new cases → pass → `pnpm exec jest
 src/domain/__tests__/wishes.test.ts` → 13 passed (all-settling week has no
@@ -104,6 +105,18 @@ src/domain/__tests__/wishes.test.ts` → 13 passed (all-settling week has no
   - Gate B box ticked with the paths
     branch: plan/life-story-next/t4-screenshot-diffs · base: plan/life-story-next/t3-first-wish · PR: —
     evidence:
+  - 8 baselines saved → pass → argent `screenshot` scale 1, iPhone 17 Pro, Reduce
+    Motion on, clock pinned to 07:30/11:00/18:00/23:00 → docs/qa/baselines/home-{coffee,
+    working,hobby,sleeping}-{light,dark}.png, 1206 × 2622
+  - fresh capture vs each baseline → pass → argent `screenshot-diff` captureCurrent →
+    all 8 "unchanged, pixel_mismatch 0%"
+  - Gate B box ticked → pass → docs/test-gates.md links docs/qa/baselines and the recipe
+    in docs/qa/README.md
+  - open finding (not fixed here): once, moving the pinned clock from 18:00 to 23:00
+    changed the title to "John is asleep" while the room kept the reading picture until a
+    scroll. Five later state changes redrew at once, so it is intermittent; worth a look
+    in T5 (room performance)
+  - review and simplify skipped: the diff holds only PNGs and docs, no code
 
 - [ ] T5: Gate B room performance — covers R6
       done when:
