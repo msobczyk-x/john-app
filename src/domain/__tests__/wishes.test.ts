@@ -1,5 +1,6 @@
 import { computeStreak } from '../gamification/streaks';
 import type { DaySummary } from '../gamification/summary';
+import { careerByDay } from '../life/career';
 import { dailyPay, wallet } from '../life/economy';
 import { DEFAULT_DAY } from '../life/schedule';
 import { eventRewards, lifeStory } from '../life/story/story';
@@ -45,9 +46,11 @@ const slip = (i: number) =>
 
 function story(summaries: DaySummary[]) {
   const streak = computeStreak(summaries);
+  const career = careerByDay(summaries, DEFAULT_DAY);
   const pay = dailyPay({
     summaries,
     streakAfterDay: streak.afterDay,
+    rankByDay: Object.fromEntries(Object.entries(career).map(([d, c]) => [d, c.rank])),
     baseline: BASELINE,
     goal: null,
     day: DEFAULT_DAY,
@@ -57,6 +60,7 @@ function story(summaries: DaySummary[]) {
     summaries,
     pay,
     streakAfterDay: streak.afterDay,
+    career,
     baseline: BASELINE,
     day: DEFAULT_DAY,
   });

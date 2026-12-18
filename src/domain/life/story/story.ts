@@ -1,10 +1,18 @@
 import { achievementsRule } from './achievements';
+import { careerRule } from './career';
+import { masteryRule } from './mastery';
 import { momentsRule } from './moments';
 import type { LifeContext, LifeEvent, LifeRule, StoryDay } from './types';
 import { wishesRule } from './wishes';
 
 /** Every mechanic that adds to John's story, in the order its events show within a day. */
-export const RULES: readonly LifeRule[] = [momentsRule, wishesRule, achievementsRule];
+export const RULES: readonly LifeRule[] = [
+  momentsRule,
+  wishesRule,
+  careerRule,
+  masteryRule,
+  achievementsRule,
+];
 
 /** Everything that happened to John, oldest day first, derived from history alone. */
 export function lifeStory(ctx: LifeContext): LifeEvent[] {

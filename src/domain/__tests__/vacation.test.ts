@@ -62,6 +62,7 @@ describe('a vacation in history', () => {
     const pay = dailyPay({
       summaries,
       streakAfterDay: computeStreak(summaries).afterDay,
+      rankByDay: {},
       baseline: null,
       goal: null,
       day: DEFAULT_DAY,

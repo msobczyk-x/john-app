@@ -1,5 +1,6 @@
 import { computeStreak } from '../gamification/streaks';
 import type { DaySummary } from '../gamification/summary';
+import { careerByDay } from '../life/career';
 import { dailyPay } from '../life/economy';
 import { DEFAULT_DAY } from '../life/schedule';
 import { MOMENTS } from '../life/story/moments';
@@ -31,15 +32,24 @@ function summary(i: number, over: Partial<DaySummary> = {}): DaySummary {
 
 function context(summaries: DaySummary[], baseline: number | null = 360): LifeContext {
   const streak = computeStreak(summaries);
+  const career = careerByDay(summaries, DEFAULT_DAY);
   const pay = dailyPay({
     summaries,
     streakAfterDay: streak.afterDay,
+    rankByDay: Object.fromEntries(Object.entries(career).map(([d, c]) => [d, c.rank])),
     baseline,
     goal: null,
     day: DEFAULT_DAY,
     now: summaries.at(-1)!.start + 12 * 3600_000,
   });
-  return { summaries, pay, streakAfterDay: streak.afterDay, baseline, day: DEFAULT_DAY };
+  return {
+    summaries,
+    pay,
+    streakAfterDay: streak.afterDay,
+    career,
+    baseline,
+    day: DEFAULT_DAY,
+  };
 }
 
 const moments = (events: LifeEvent[]) => events.filter((e) => e.kind === 'moment');

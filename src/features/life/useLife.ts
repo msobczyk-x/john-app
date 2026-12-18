@@ -1,7 +1,15 @@
 import { usePurchases } from '@/backend/queries';
+import { type Career, careerByDay, careerNow } from '@/domain/life/career';
 import { type DayPay, dailyPay, type Wallet, wallet } from '@/domain/life/economy';
 import { happiness, type Mood, moodFor } from '@/domain/life/happiness';
-import { activityFor, blockAt, type JohnActivity, type LifeBlock } from '@/domain/life/schedule';
+import { type HobbyMastery, masteryNow } from '@/domain/life/mastery';
+import {
+  activityFor,
+  blockAt,
+  type Hobby,
+  type JohnActivity,
+  type LifeBlock,
+} from '@/domain/life/schedule';
 import { furnishing, ownedHobbies, type Purchase, spent } from '@/domain/life/shop';
 import { eventRewards, lifeStory } from '@/domain/life/story/story';
 import type { LifeEvent } from '@/domain/life/story/types';
@@ -28,6 +36,10 @@ export type Life = {
   story: LifeEvent[];
   /** This week's wish, or null while John is settling in. */
   wish: WishStatus | null;
+  /** John's rank now, from calm work hours. */
+  career: Career;
+  /** Level of each hobby John owns. */
+  mastery: Partial<Record<Hobby, HobbyMastery>>;
 };
 
 /** John's life right now, derived from history, the day plan and purchases. */
@@ -43,9 +55,12 @@ export function useLife(): Life {
   const away = onVacation(vacationDays, now);
 
   // The React Compiler memoizes this; the inputs only change on history or clock updates.
+  const career = careerByDay(progress.summaries, day, startedAt);
+  const rankByDay = Object.fromEntries(Object.entries(career).map(([d, c]) => [d, c.rank]));
   const pay = dailyPay({
     summaries: progress.summaries,
     streakAfterDay: progress.streak.afterDay,
+    rankByDay,
     baseline: progress.baseline,
     goal,
     day,
@@ -56,9 +71,12 @@ export function useLife(): Life {
     summaries: progress.summaries,
     pay,
     streakAfterDay: progress.streak.afterDay,
+    career,
     baseline: progress.baseline,
     day,
+    startedAt,
   });
+  const hobbies = ownedHobbies(purchases);
   const block = away ? null : blockAt(day, new Date(now));
   const value = happiness(progress.summaries);
   const room = furnishing(purchases, placements);
@@ -75,8 +93,10 @@ export function useLife(): Life {
     streak: progress.streak.current,
     purchases,
     furniture,
-    hobbies: ownedHobbies(purchases),
+    hobbies,
     story,
     wish: currentWish(progress.summaries, progress.baseline, now),
+    career: careerNow(progress.summaries, day, startedAt, career),
+    mastery: masteryNow(progress.summaries, day, hobbies, startedAt),
   };
 }

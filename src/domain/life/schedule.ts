@@ -4,6 +4,7 @@ import { type ClockTime, intervalMinutes } from '../time';
 
 export type BlockKind = 'morning' | 'work' | 'hobby' | 'sleep' | 'break';
 export type Hobby = 'guitar' | 'reading' | 'training' | 'painting';
+export const HOBBIES: readonly Hobby[] = ['reading', 'guitar', 'training', 'painting'];
 
 /** What John is doing; each has its own sprite frames and shield copy. */
 export type JohnActivity = 'coffee' | 'working' | Hobby | 'sleeping' | 'idle' | 'vacation';
@@ -95,6 +96,40 @@ function covers([start, end]: [number, number], minute: number): boolean {
 export function blockAt(blocks: LifeBlock[], date: Date): LifeBlock | null {
   const minute = weekMinute(date);
   return blocks.find((b) => occurrences(b).some((o) => covers(o, minute))) ?? null;
+}
+
+export type BlockHoursOptions = {
+  /** Only hobby blocks for this hobby. */
+  hobby?: Hobby;
+  /** Count nothing after this (e.g. now, for today). */
+  until?: number;
+  /** Count nothing before this (e.g. when John moved in). */
+  since?: number;
+};
+
+/**
+ * Hours of `kind` blocks on the calendar day `start` (local midnight), by the
+ * blocks that start that day, counting only time in [since, until).
+ */
+export function blockHours(
+  blocks: LifeBlock[],
+  kind: BlockKind,
+  start: number,
+  { hobby, until, since = -Infinity }: BlockHoursOptions = {},
+): number {
+  const weekday = new Date(start).getDay() + 1;
+  let minutes = 0;
+  for (const b of blocks) {
+    if (b.kind !== kind || !activeOn(b, weekday)) continue;
+    if (hobby && b.hobby !== hobby) continue;
+    const from = new Date(start);
+    from.setHours(b.start.hour, b.start.minute, 0, 0);
+    const blockStart = from.getTime();
+    const blockEnd = blockStart + intervalMinutes(b.start, b.end) * 60000;
+    const counted = Math.min(blockEnd, until ?? blockEnd) - Math.max(blockStart, since);
+    minutes += Math.max(0, counted) / 60000;
+  }
+  return minutes / 60;
 }
 
 export function activityFor(block: LifeBlock | null): JohnActivity {

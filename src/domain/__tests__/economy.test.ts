@@ -9,10 +9,9 @@ import {
   payout,
   streakMultiplier,
   wallet,
-  workHours,
 } from '../life/economy';
 import { happiness, happinessBreakdown, HAPPINESS_FLOOR, HAPPINESS_START } from '../life/happiness';
-import { DEFAULT_DAY } from '../life/schedule';
+import { blockHours, DEFAULT_DAY } from '../life/schedule';
 import { canBuy, furnishing, nextGoal, ownedHobbies, type Purchase, spent } from '../life/shop';
 
 /** 2026-11-02 is a Monday. */
@@ -62,17 +61,27 @@ describe('payout', () => {
   });
 });
 
-describe('work hours', () => {
+describe('block hours', () => {
   it('counts weekday work blocks and the elapsed part of today', () => {
-    expect(workHours(DEFAULT_DAY, start(0))).toBe(8);
-    expect(workHours(DEFAULT_DAY, start(5))).toBe(0); // Saturday
-    expect(workHours(DEFAULT_DAY, start(0), start(0) + 11.5 * 3600_000)).toBe(2.5);
+    expect(blockHours(DEFAULT_DAY, 'work', start(0))).toBe(8);
+    expect(blockHours(DEFAULT_DAY, 'work', start(5))).toBe(0); // Saturday
+    expect(blockHours(DEFAULT_DAY, 'work', start(0), { until: start(0) + 11.5 * 3600_000 })).toBe(
+      2.5,
+    );
   });
 
   it('skips work before John moved in', () => {
-    const joined = start(0) + 11 * 3600_000;
-    expect(workHours(DEFAULT_DAY, start(0), start(0) + 12 * 3600_000, joined)).toBe(1);
-    expect(workHours(DEFAULT_DAY, start(0), undefined, joined)).toBe(6);
+    const since = start(0) + 11 * 3600_000;
+    expect(
+      blockHours(DEFAULT_DAY, 'work', start(0), { until: start(0) + 12 * 3600_000, since }),
+    ).toBe(1);
+    expect(blockHours(DEFAULT_DAY, 'work', start(0), { since })).toBe(6);
+  });
+
+  it('counts hobby blocks per hobby, every day of the week', () => {
+    expect(blockHours(DEFAULT_DAY, 'hobby', start(5))).toBe(4);
+    expect(blockHours(DEFAULT_DAY, 'hobby', start(5), { hobby: 'reading' })).toBe(4);
+    expect(blockHours(DEFAULT_DAY, 'hobby', start(5), { hobby: 'guitar' })).toBe(0);
   });
 });
 
@@ -86,6 +95,7 @@ describe('dailyPay and wallet', () => {
   const pay = dailyPay({
     summaries,
     streakAfterDay: computeStreak(summaries).afterDay,
+    rankByDay: {},
     baseline: 360,
     goal: null,
     day: DEFAULT_DAY,
@@ -187,6 +197,7 @@ describe('pay breakdown', () => {
     workHours: 6,
     improvement: 0.5,
     streak: 7,
+    rank: 'intern' as const,
     multiplier: improvementMultiplier(0.5) * streakMultiplier(7),
     bonusKept: 1,
     money: 963,
@@ -206,6 +217,23 @@ describe('pay breakdown', () => {
     expect(b.bonusLost).toBeGreaterThan(0);
     expect(b.base + b.improvementBonus + b.streakBonus - b.bonusLost).toBe(money);
     expect(money).toBeGreaterThanOrEqual(b.base);
+  });
+
+  it('adds a Junior raise to the base pay: 6 h at +5% with ×1.605 → 1011 coins', () => {
+    const money = payout(6 * 100 * 1.05, day.multiplier, 1);
+    expect(money).toBe(1011);
+    const b = payBreakdown({ ...day, rank: 'junior', money });
+    expect(b).toMatchObject({ base: 600, raisePct: 5, raiseBonus: 30, bonusLost: 0 });
+    expect(b.base + b.raiseBonus + b.improvementBonus + b.streakBonus - b.bonusLost).toBe(1011);
+  });
+
+  it('keeps the raise when unlocks trim the bonus', () => {
+    const kept = bonusKept(9, 0);
+    const money = payout(6 * 100 * 1.05, day.multiplier, kept);
+    expect(money).toBe(630);
+    const b = payBreakdown({ ...day, rank: 'junior', bonusKept: kept, money });
+    expect(b.raiseBonus).toBe(30);
+    expect(b.base + b.raiseBonus + b.improvementBonus + b.streakBonus - b.bonusLost).toBe(money);
   });
 });
 

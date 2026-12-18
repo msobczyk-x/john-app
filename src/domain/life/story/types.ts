@@ -1,6 +1,7 @@
 import type { DaySummary } from '../../gamification/summary';
+import type { CareerByDay, RankId } from '../career';
 import type { DayPay } from '../economy';
-import type { JohnActivity, LifeBlock } from '../schedule';
+import type { Hobby, JohnActivity, LifeBlock } from '../schedule';
 import type { WishId } from './wishes';
 
 /** YYYY-MM-DD of a finished day. */
@@ -11,15 +12,21 @@ type Base = { id: string; day: StoryDay };
 export type LifeEvent =
   | (Base & { kind: 'moment'; activity: JohnActivity; text: string })
   | (Base & { kind: 'achievement'; achievementId: string })
-  | (Base & { kind: 'wish'; wish: WishId; lifePoints: number });
+  | (Base & { kind: 'wish'; wish: WishId; lifePoints: number })
+  | (Base & { kind: 'promotion'; rank: RankId })
+  | (Base & { kind: 'mastery'; hobby: Hobby; level: number });
 
 export type LifeContext = {
   summaries: DaySummary[];
   pay: DayPay[];
   streakAfterDay: Record<string, number>;
+  /** Calm work hours and rank going into each day (`careerByDay`). */
+  career: CareerByDay;
   baseline: number | null;
   /** The current day plan, used for past days too (past plans are not stored). */
   day: LifeBlock[];
+  /** When John moved in: time before that is not his. */
+  startedAt?: number;
 };
 
 export type LifeRule = (ctx: LifeContext) => LifeEvent[];
