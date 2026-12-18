@@ -102,7 +102,7 @@ is unchanged.
     `countedDay`/`limitKept`, `metOn`; skipped dropping `goalTargets` (T6 needs it)
     and a shared test fixture (outside scope)
 
-- [ ] T2: Conversation with John in onboarding — covers R2, R3 (UI), R8, R9 (e2e)
+- [x] T2: Conversation with John in onboarding — covers R2, R3 (UI), R8, R9 (e2e)
       done when:
   - simulator (argent): fresh install → the intro dialogue → pick 2 goals (a 4th
     is refused, Continue is disabled with none) → permissions → apps → your
@@ -111,7 +111,7 @@ is unchanged.
     checkboxes with checked state; Reduce Motion on → no typing animation
   - `.argent/e2e/qa-onboarding-first-run.yaml` updated, passes twice in a row
   - `pnpm check` exits 0
-    branch: plan/john-goals/t2-intro · base: plan/john-goals/t1-goals-domain · PR: —
+    branch: plan/john-goals/t2-intro · base: plan/john-goals/t1-goals-domain · PR: https://github.com/msobczyk-x/john-app/pull/2
     evidence:
   - simulator walk → pass → argent on iPhone 17 (iOS 26.5): Welcome → John's
     intro (3 lines with typing dots, then 5 goal chips) → picked Sleep better,
@@ -136,7 +136,7 @@ ReduceMotionEnabled` + restart: all 3 lines and the chips show at once, no
     checks ran on the "iPhone 17 (iOS 26.5) results" simulator with the same dev
     build
 
-- [ ] T3: Goal journey on Home — covers R4
+- [x] T3: Goal journey on Home — covers R4
       done when:
   - component-free selector tests (`goals.test.ts`) for the card model: week
     kept/target, path of 4 weeks, settling-in state
@@ -146,6 +146,34 @@ ReduceMotionEnabled` + restart: all 3 lines and the chips show at once, no
   - `pnpm check` exits 0
     branch: plan/john-goals/t3-journey · base: plan/john-goals/t2-intro · PR: —
     evidence:
+  - selector tests → pass → `pnpm exec jest goals.test.ts`: this week's kept
+    days against the target mid-week, the kept-week path, and why a goal is
+    paused (settling in, days off, no time in John's day for it)
+  - simulator, settling in → pass → argent on iPhone 17 (iOS 26.5): after
+    onboarding, Home shows "Our goals" with "Starts counting once John has
+    settled in" for each goal and no path; `docs/qa/goals-settling.png`
+  - simulator, demo history → pass → Seed demo history: "Sleep better · 4 of 5
+    nights this week · 1 kept week · next milestone at 2", "Focus at work · Kept
+    this week · 4 workdays"; `docs/qa/goals-journey-light.png`,
+    `docs/qa/goals-journey-dark.png`
+  - VoiceOver → pass → `describe`: each goal reads as one line, e.g. "Sleep
+    better. 4 of 5 nights this week. 1 kept week · next milestone at 2."
+  - e2e → pass → `qa-onboarding-first-run` 45/45 twice; it now waits on an
+    element that stays on screen (the goals card pushes today's pay down) and
+    asserts the settling-in goal line
+  - `pnpm check` → pass → exit 0, 250 tests
+  - found on the way: a catch-up payday card taller than the screen hid its
+    Nice button, so it could not be closed; the card now scrolls (re-checked
+    with the 12-day demo)
+  - review: 2 findings fixed (a goal with no block in John's day, or a week
+    fully covered by settling-in, read "Days off this week"); `goalProgress`
+    now says why it is paused
+  - simplify: settling in comes from Home's own settling-in date rule instead
+    of a second rule; `goalsNow` dropped; `PathBar` split out; `GOAL_REPLY`
+    is a plain record; goal icons share `iconFor`. Skipped: shared `IconTile`
+    and progress-track components (would touch four other screens), grouping
+    weeks once for all goals (under 1 ms at a year of history), and pinning
+    the payday button outside the scroll
 
 - [ ] T4: John's voice and goal milestone events — covers R5
       done when:
