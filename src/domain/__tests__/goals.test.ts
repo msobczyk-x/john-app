@@ -8,6 +8,7 @@ import {
   goalWeeks,
   keptOn,
   milestoneDays,
+  startingDay,
 } from '../life/goals';
 import { DEFAULT_DAY } from '../life/schedule';
 
@@ -181,5 +182,17 @@ describe('journey', () => {
     const p = goalProgress('be-present', days, ctx, start(3));
     expect(p.week).toBeNull();
     expect(p.keptWeeks).toBe(0);
+  });
+});
+
+describe('startingDay', () => {
+  const morning = (goals: Parameters<typeof startingDay>[1]) =>
+    startingDay(DEFAULT_DAY, goals).find((b) => b.kind === 'morning')!.blocksDistractions;
+
+  it('keeps the morning free of feeds when focus is a goal', () => {
+    expect(morning(['focus-work'])).toBe(true);
+    expect(morning(['sleep-better', 'focus-work'])).toBe(true);
+    expect(morning(['sleep-better'])).toBe(false);
+    expect(startingDay(DEFAULT_DAY, [])).toBe(DEFAULT_DAY);
   });
 });

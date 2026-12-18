@@ -20,7 +20,7 @@ export default function Welcome() {
   const { colors } = useTheme();
 
   return (
-    <Screen padTop footer={<Button label="Get started" onPress={() => router.push('/goal')} />}>
+    <Screen padTop footer={<Button label="Get started" onPress={() => router.push('/meet')} />}>
       <Animated.View entering={enter()} style={[styles.room, { backgroundColor: colors.raised }]}>
         <RoomScene
           activity="guitar"

@@ -27,6 +27,8 @@ export type GoalContext = {
 
 type GoalRule = {
   title: string;
+  /** How picking the goal tunes the starting day, if at all. */
+  tuneDay?: (day: LifeBlock[]) => LifeBlock[];
   /** Kept days a full week asks for by default. */
   target: number;
   /** The goal can only be kept on days the plan has this block. */
@@ -48,10 +50,23 @@ export const GOALS: Record<GoalId, GoalRule> = {
     block: 'sleep',
     kept: (d) => calm(d, 'sleep'),
   },
-  'focus-work': { title: 'Focus at work', target: 4, block: 'work', kept: (d) => calm(d, 'work') },
+  'focus-work': {
+    title: 'Focus at work',
+    target: 4,
+    block: 'work',
+    kept: (d) => calm(d, 'work'),
+    // Focus first: keep the morning free of feeds too.
+    tuneDay: (day) =>
+      day.map((b) => (b.kind === 'morning' ? { ...b, blocksDistractions: true } : b)),
+  },
   'more-hobby': { title: 'More hobby time', target: 4, block: 'hobby', kept: limitKept },
   'be-present': { title: 'Be present', target: 3, kept: (d) => d.success },
 };
+
+/** The day onboarding starts from, tuned by the goals picked. */
+export function startingDay(day: LifeBlock[], goals: readonly GoalId[]): LifeBlock[] {
+  return goals.reduce((plan, g) => GOALS[g].tuneDay?.(plan) ?? plan, day);
+}
 
 /** Whether the plan lets the goal be kept on the day starting at `dayStart`. */
 function possibleOn(goal: GoalId, plan: LifeBlock[], dayStart: number): boolean {

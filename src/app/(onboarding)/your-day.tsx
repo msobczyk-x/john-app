@@ -2,20 +2,13 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import type { GoalId } from '@/domain/life/goals';
+import { startingDay } from '@/domain/life/goals';
 import { DEFAULT_DAY, type LifeBlock } from '@/domain/life/schedule';
 import { TimeStepper } from '@/features/day/TimeStepper';
 import { WEEK } from '@/features/day/weekdays';
 import { useAppStore } from '@/stores/app-store';
 import { AppText, Button, PressableScale, Screen } from '@/ui/components';
 import { fieldStyle, space, useTheme } from '@/ui/theme';
-
-/** The default day, tuned by the goals picked earlier. */
-function startingDay(goals: GoalId[]): LifeBlock[] {
-  if (!goals.includes('focus-work')) return DEFAULT_DAY;
-  // Focus first: keep the morning free of feeds too.
-  return DEFAULT_DAY.map((b) => (b.kind === 'morning' ? { ...b, blocksDistractions: true } : b));
-}
 
 function byKind(day: LifeBlock[], kind: LifeBlock['kind']): LifeBlock {
   return day.find((b) => b.kind === kind) ?? DEFAULT_DAY.find((b) => b.kind === kind)!;
@@ -27,7 +20,7 @@ export default function YourDay() {
   const goals = useAppStore((s) => s.goals);
   const setDay = useAppStore((s) => s.setDay);
   const completeOnboarding = useAppStore((s) => s.completeOnboarding);
-  const [day, setLocalDay] = useState(() => startingDay(goals));
+  const [day, setLocalDay] = useState(() => startingDay(DEFAULT_DAY, goals));
   const work = byKind(day, 'work');
   const sleep = byKind(day, 'sleep');
   const workdays = new Set(work.weekdays ?? WEEK.map((w) => w.day));

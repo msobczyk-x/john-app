@@ -71,7 +71,7 @@ is unchanged.
 
 ## Tasks
 
-- [ ] T1: Goals domain, store migration, ADR and Gate F — covers R1, R3 (store), R9
+- [x] T1: Goals domain, store migration, ADR and Gate F — covers R1, R3 (store), R9
       done when:
   - `pnpm exec jest src/domain/__tests__/goals.test.ts` passes: kept-day rules
     for all 5 goals, settling-in and vacation days ignored, week progress,
@@ -83,7 +83,7 @@ is unchanged.
   - `docs/adr/0010-shared-goals.md` exists, and docs/test-gates.md has Gate F with
     unticked boxes
   - `pnpm check` exits 0
-    branch: plan/john-goals/t1-goals-domain · base: main · PR: —
+    branch: plan/john-goals/t1-goals-domain · base: main · PR: https://github.com/msobczyk-x/john-app/pull/1
     evidence:
   - goals.test.ts → pass → `pnpm exec jest src/domain/__tests__/goals.test.ts` → 14 passed
     (kept-day rules for all 5 goals, incl. no sleep block; settling-in and vacation
@@ -113,6 +113,28 @@ is unchanged.
   - `pnpm check` exits 0
     branch: plan/john-goals/t2-intro · base: plan/john-goals/t1-goals-domain · PR: —
     evidence:
+  - simulator walk → pass → argent on iPhone 17 (iOS 26.5): Welcome → John's
+    intro (3 lines with typing dots, then 5 goal chips) → picked Sleep better,
+    Focus at work, Be present, each with John's reply; a 4th chip is disabled
+    ("Up to 3 goals") and a tap on it does nothing; Continue disabled with none;
+    unchecking removes the reply → permissions → apps → your day → Home
+    ("Settling in · day 1 of 7"); `docs/qa/intro-goals.png`
+  - VoiceOver → pass → `describe`: bubbles are "John: …", chips are checkboxes
+    with checked/unchecked state
+  - Reduce Motion → pass → `defaults write com.apple.Accessibility
+ReduceMotionEnabled` + restart: all 3 lines and the chips show at once, no
+    typing dots
+  - e2e → pass → `qa-onboarding-first-run` 44/44 twice in a row, before and again
+    after review and simplify
+  - `pnpm check` → pass → exit 0, 246 tests
+  - review: 1 finding fixed (a reply after uncheck + re-pick skipped the typing
+    pause; lines are now tracked by text), re-checked on the simulator
+  - simplify: meet uses `Screen` (new `header` and `followEnd`), chip names come
+    from `GOALS`, the cap line reads `MAX_GOALS`, one announcement per line, no
+    double dimming; skipped a shared Chip with the unlock screen (outside scope)
+  - note: the shared iPhone 17 Pro simulator was in use by another session, so
+    checks ran on the "iPhone 17 (iOS 26.5) results" simulator with the same dev
+    build
 
 - [ ] T3: Goal journey on Home — covers R4
       done when:
