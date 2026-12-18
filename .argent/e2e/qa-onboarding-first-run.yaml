@@ -18,19 +18,22 @@ steps:
   - await: { visible: { text: Less scrolling. More living. } }
   - await: { idle: true }
 
-  - echo: 'Baseline: fresh state on Welcome. Tap Get started; expect the goal step'
+  - echo: 'Baseline: fresh state on Welcome. Tap Get started; expect John asking about goals'
   - tap: { text: Get started }
-  - await: { visible: { text: What do you want more of? } }
+  - await: { visible: { text: 'So, what do we want more of?' }, timeout: 8000 }
+  - await: { visible: { text: Be present } }
+  - assert: { visible: { text: "Oh, hi! I'm John. I just moved in." } }
   - await: { idle: true }
 
-  - echo: 'Goal step: pick Focus deeper, then Continue; expect Meet John'
-  - tap: { text: Focus deeper }
+  - echo: 'Intro: pick Sleep better and Focus at work; expect a reply from John for each'
+  - tap: { text: Sleep better }
+  - await: { visible: { text: falling asleep with the phone }, timeout: 5000 }
+  - tap: { text: Focus at work }
+  - await: { visible: { text: get somewhere at work }, timeout: 5000 }
+  - await: { idle: true }
+
+  - echo: 'Two goals chosen; Continue (disabled with none); expect the permissions step'
   - tap: { text: { matches: '^Continue$' } }
-  - await: { visible: { text: This is John. He just moved in. } }
-  - await: { idle: true }
-
-  - echo: 'Meet John: tap Help John settle in; expect the permissions step'
-  - tap: { text: Help John settle in }
   - await: { visible: { text: A few permissions } }
   - await: { idle: true }
 
