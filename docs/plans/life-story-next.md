@@ -62,12 +62,13 @@ local branch; push and PR are recorded as impossible.
     step above; each box cites the test file or the simulator check from
     stage E
 
-- [ ] T2: Friend visits after 3 glowing days in a row — covers R3
+- [x] T2: Friend visits after 3 glowing days in a row — covers R3
       done when:
   - `pnpm exec jest src/domain/__tests__/room.test.ts` passes with the new
     cases (2 days: no friend; 3rd day: friend and the visitor event)
   - simulator: Home room still shows the friend with the demo history
-    branch: plan/life-story-next/t2-friend · base: plan/life-story-next/t1-gate-e · PR: —
+    branch: plan/life-story-next/t2-friend · base: plan/life-story-next/t1-gate-e · PR: none, no
+    git remote (commits 2bef0b3, 00ab8b8)
     evidence:
   - room.test.ts new cases → pass → `pnpm exec jest
 src/domain/__tests__/room.test.ts` → 16 passed after review and simplify (incl. a day off pausing the run;
@@ -85,6 +86,15 @@ src/domain/__tests__/room.test.ts` → 16 passed after review and simplify (incl
     shows the wish card (set up via the dev demo or a seeded history)
     branch: plan/life-story-next/t3-first-wish · base: plan/life-story-next/t2-friend · PR: —
     evidence:
+  - wishes.test.ts new cases → pass → `pnpm exec jest
+src/domain/__tests__/wishes.test.ts` → 13 passed (all-settling week has no
+    wish; the week settling ends asks for round(target × days left / 7), at
+    least 1, and comes true; a Sunday-only week asks for 1; full weeks
+    unchanged); 2 fail against the old rule; `pnpm check` exit 0, 183 tests
+  - simulator wish card in the week settling ends → pass → settling start set
+    to Thu Dec 10 via debugger-evaluate (restored afterwards); Home shows
+    "Have 2 good days … 1 of 2 · +60 Life Points" (target 3 scaled to 4 days); re-checked after review and simplify (same text); the test now pins the
+    concrete target (good-days, 3 → 2) instead of re-deriving the formula
 
 - [ ] T4: Gate B screenshot diffs of the 4 activity states in light and dark — covers R5
       done when:
