@@ -5,7 +5,8 @@ import { dailyPay, wallet } from '../life/economy';
 import { DEFAULT_DAY } from '../life/schedule';
 import { eventRewards, lifeStory } from '../life/story/story';
 import type { LifeEvent } from '../life/story/types';
-import { currentWish, weekStart, WISHES, wishForWeek } from '../life/story/wishes';
+import { currentWish, WISHES, wishForWeek } from '../life/story/wishes';
+import { weekStart } from '../life/weeks';
 import { DAY_MS } from '../time';
 
 /** 2026-11-02 is a Monday. */
@@ -26,6 +27,7 @@ function good(i: number, over: Partial<DaySummary> = {}): DaySummary {
     totalUsed: 180,
     urgesResisted: 1,
     unlocks: 0,
+    unlocksByBlock: {},
     mediumUnlocks: 0,
     hardPasses: 0,
     brokeEnforcement: false,

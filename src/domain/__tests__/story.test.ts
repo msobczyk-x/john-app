@@ -22,6 +22,7 @@ function summary(i: number, over: Partial<DaySummary> = {}): DaySummary {
     totalUsed: 180,
     urgesResisted: 0,
     unlocks: 0,
+    unlocksByBlock: {},
     mediumUnlocks: 0,
     hardPasses: 0,
     brokeEnforcement: false,
