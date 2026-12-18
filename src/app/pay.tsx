@@ -1,6 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { rankById } from '@/domain/life/career';
 import { payBreakdown } from '@/domain/life/economy';
 import { HAPPINESS_FLOOR, happinessBreakdown } from '@/domain/life/happiness';
 import { baselineDaysLeft } from '@/domain/usage/usage';
@@ -39,6 +40,12 @@ export default function PaySheet() {
               label={`${formatMinutes(today.workHours * 60)} of work`}
               value={formatCoins(b.base)}
             />
+            {b.raiseBonus > 0 ? (
+              <Row
+                label={`${rankById(today.rank).title} raise · +${b.raisePct}%`}
+                value={`+${formatCoins(b.raiseBonus)}`}
+              />
+            ) : null}
             <Row
               label={
                 settling
@@ -62,7 +69,7 @@ export default function PaySheet() {
             </View>
             <AppText variant="caption" tone="muted">
               Less time in distracting apps and a longer streak raise the bonus. Unlocks only trim
-              the bonus, never the base pay.
+              the bonus, never the base pay or John&apos;s raise.
             </AppText>
           </>
         ) : (

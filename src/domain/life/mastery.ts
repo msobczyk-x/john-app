@@ -8,7 +8,7 @@ export const HOBBY_LEVELS: readonly HobbyLevel[] = [
   { level: 1, title: 'Beginner', hours: 0 },
   { level: 2, title: 'Hobbyist', hours: 10 },
   { level: 3, title: 'Regular', hours: 30 },
-  { level: 4, title: 'Skilled', hours: 60 },
+  { level: 4, title: 'Expert', hours: 60 },
   { level: 5, title: 'Master', hours: 120 },
 ];
 

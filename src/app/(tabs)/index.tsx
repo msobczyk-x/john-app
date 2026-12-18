@@ -77,7 +77,9 @@ export default function Home() {
         <View style={styles.headerText}>
           <AppText variant="title">{STATUS[life.activity]}</AppText>
           <AppText variant="caption" tone="muted">
-            {life.activity === 'vacation' ? 'Days off · nothing is blocked' : blockLine(life.block)}
+            {life.activity === 'vacation'
+              ? 'Days off · nothing is blocked'
+              : blockLine(life.block, life.career.rank.title)}
           </AppText>
         </View>
         <PressableScale

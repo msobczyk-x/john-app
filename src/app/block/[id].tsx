@@ -15,6 +15,7 @@ import {
 import { HOBBY_PRICES } from '@/domain/life/shop';
 import { TimeStepper } from '@/features/day/TimeStepper';
 import { WEEK } from '@/features/day/weekdays';
+import { HOBBY_LABEL } from '@/features/life/copy';
 import { useLife } from '@/features/life/useLife';
 import { newId, useAppStore } from '@/stores/app-store';
 import { AppText, Button, PressableScale, Screen, Toggle } from '@/ui/components';
@@ -22,12 +23,6 @@ import { PixelScene } from '@/ui/pixel/PixelScene';
 import { fieldStyle, radius, space, useTheme } from '@/ui/theme';
 
 const KINDS: BlockKind[] = ['morning', 'work', 'hobby', 'sleep', 'break'];
-const HOBBY_LABEL: Record<Hobby, string> = {
-  reading: 'Reading',
-  guitar: 'Guitar',
-  training: 'Training',
-  painting: 'Painting',
-};
 
 function draftBlock(): LifeBlock {
   return {

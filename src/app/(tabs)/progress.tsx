@@ -7,6 +7,7 @@ import { rollingBaseline, weeklyReclaimed } from '@/domain/life/baseline';
 import { LimitStepper } from '@/features/groups/LimitStepper';
 import { formatCoins, formatMinutes } from '@/features/life/copy';
 import { useLife } from '@/features/life/useLife';
+import { LifeSkillsCard } from '@/features/progress/LifeSkillsCard';
 import { ShareResultsCard } from '@/features/progress/ShareResultsCard';
 import { useProgress } from '@/features/progress/useProgress';
 import { useAppStore } from '@/stores/app-store';
@@ -90,6 +91,10 @@ export default function ProgressScreen() {
       </Animated.View>
 
       <Animated.View entering={enter(2)}>
+        <LifeSkillsCard career={life.career} mastery={life.mastery} />
+      </Animated.View>
+
+      <Animated.View entering={enter(3)}>
         <Card style={styles.goal}>
           <AppText variant="label" tone="secondary">
             Your goal
@@ -117,7 +122,7 @@ export default function ProgressScreen() {
         </Card>
       </Animated.View>
 
-      <Animated.View entering={enter(3)}>
+      <Animated.View entering={enter(4)}>
         <PressableScale
           accessibilityRole="button"
           accessibilityLabel="Open your week in review"
@@ -136,7 +141,7 @@ export default function ProgressScreen() {
         </PressableScale>
       </Animated.View>
 
-      <Animated.View entering={enter(4)}>
+      <Animated.View entering={enter(5)}>
         <Card>
           <AppText variant="label" tone="secondary">
             Last 7 days
@@ -158,7 +163,7 @@ export default function ProgressScreen() {
           {ACHIEVEMENTS.map((a, i) => {
             const unlocked = unlockedIds.has(a.id);
             return (
-              <Animated.View key={a.id} entering={enter(4 + i)} style={{ width: badgeWidth }}>
+              <Animated.View key={a.id} entering={enter(5 + i)} style={{ width: badgeWidth }}>
                 {/* Opacity lives on an inner view: the entering animation owns the outer one. */}
                 <View
                   style={[

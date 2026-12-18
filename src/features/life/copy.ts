@@ -1,5 +1,7 @@
+import { raiseFor, rankById, type RankId } from '@/domain/life/career';
 import type { Mood } from '@/domain/life/happiness';
-import { BLOCK_LABEL, type JohnActivity, type LifeBlock } from '@/domain/life/schedule';
+import { HOBBY_LEVELS } from '@/domain/life/mastery';
+import { BLOCK_LABEL, type Hobby, type JohnActivity, type LifeBlock } from '@/domain/life/schedule';
 import { formatClock } from '@/domain/life/shield';
 
 export const STATUS: Record<JohnActivity, string> = {
@@ -14,9 +16,11 @@ export const STATUS: Record<JohnActivity, string> = {
   vacation: 'John is on vacation',
 };
 
-export function blockLine(block: LifeBlock | null): string {
+/** "Work · until 17:00"; at work with a `rank` given, the rank stands in: "Junior · until 17:00". */
+export function blockLine(block: LifeBlock | null, rank?: string): string {
   if (!block) return 'Free time';
-  return `${BLOCK_LABEL[block.kind]} · until ${formatClock(block.end)}`;
+  const label = block.kind === 'work' && rank ? rank : BLOCK_LABEL[block.kind];
+  return `${label} · until ${formatClock(block.end)}`;
 }
 
 export function formatCoins(n: number): string {
@@ -48,4 +52,27 @@ export function formatStoryDay(day: string): string {
     month: 'short',
     day: 'numeric',
   });
+}
+
+export const HOBBY_LABEL: Record<Hobby, string> = {
+  reading: 'Reading',
+  guitar: 'Guitar',
+  training: 'Training',
+  painting: 'Painting',
+};
+
+const article = (word: string) => (/^[AEIOU]/i.test(word) ? 'an' : 'a');
+
+/** "Promoted to Junior!" and "+5% pay". */
+export function promotionCopy(rank: RankId): { title: string; raise: string } {
+  return {
+    title: `Promoted to ${rankById(rank).title}!`,
+    raise: `+${Math.round(raiseFor(rank) * 100)}% pay`,
+  };
+}
+
+/** "Guitar: now a Hobbyist". */
+export function masteryCopy(hobby: Hobby, level: number): string {
+  const title = HOBBY_LEVELS.find((l) => l.level === level)?.title ?? '';
+  return `${HOBBY_LABEL[hobby]}: now ${article(title)} ${title}`;
 }

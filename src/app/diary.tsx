@@ -5,10 +5,10 @@ import { ACHIEVEMENTS } from '@/domain/gamification/achievements';
 import { storyByDay } from '@/domain/life/story/story';
 import type { LifeEvent } from '@/domain/life/story/types';
 import { WISHES } from '@/domain/life/story/wishes';
-import { formatCoins, formatStoryDay } from '@/features/life/copy';
+import { formatCoins, formatStoryDay, masteryCopy, promotionCopy } from '@/features/life/copy';
 import { useLife } from '@/features/life/useLife';
 import { AppText, Card, Icon } from '@/ui/components';
-import { iconFor } from '@/ui/icons';
+import { iconFor, icons } from '@/ui/icons';
 import { PixelScene } from '@/ui/pixel/PixelScene';
 import { radius, space, useTheme } from '@/ui/theme';
 
@@ -47,6 +47,8 @@ function DayEntry({ day, events }: { day: string; events: LifeEvent[] }) {
   const wishes = events.flatMap((e) =>
     e.kind === 'wish' ? WISHES.filter((w) => w.id === e.wish).map((w) => ({ e, w })) : [],
   );
+  const promotions = events.flatMap((e) => (e.kind === 'promotion' ? [e] : []));
+  const masteries = events.flatMap((e) => (e.kind === 'mastery' ? [e] : []));
 
   return (
     <Card style={styles.entry}>
@@ -80,6 +82,29 @@ function DayEntry({ day, events }: { day: string; events: LifeEvent[] }) {
           </AppText>
         </View>
       ))}
+      {promotions.map((e) => {
+        const copy = promotionCopy(e.rank);
+        const line = `${copy.title} ${copy.raise}`;
+        return (
+          <View key={e.id} style={styles.achievement} accessible accessibilityLabel={line}>
+            <Icon name={icons.briefcase} size={18} color={colors.accent} />
+            <AppText variant="caption" tone="secondary" style={styles.wish}>
+              {line}
+            </AppText>
+          </View>
+        );
+      })}
+      {masteries.map((e) => {
+        const line = masteryCopy(e.hobby, e.level);
+        return (
+          <View key={e.id} style={styles.achievement} accessible accessibilityLabel={line}>
+            <Icon name={iconFor(e.hobby)} size={18} color={colors.accent} />
+            <AppText variant="caption" tone="secondary" style={styles.wish}>
+              {line}
+            </AppText>
+          </View>
+        );
+      })}
       {achievements.map((a) => (
         <View
           key={a.id}

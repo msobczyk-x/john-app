@@ -6,11 +6,17 @@ import Animated from 'react-native-reanimated';
 import { ACHIEVEMENTS } from '@/domain/gamification/achievements';
 import { eventsAfter, eventsOn } from '@/domain/life/story/story';
 import { WISHES } from '@/domain/life/story/wishes';
-import { formatCoins, formatMinutes, plural } from '@/features/life/copy';
+import {
+  formatCoins,
+  formatMinutes,
+  masteryCopy,
+  plural,
+  promotionCopy,
+} from '@/features/life/copy';
 import { useLife } from '@/features/life/useLife';
 import { useAppStore } from '@/stores/app-store';
 import { AppText, Button, Card, Icon } from '@/ui/components';
-import { iconFor } from '@/ui/icons';
+import { iconFor, icons } from '@/ui/icons';
 import { appear } from '@/ui/motion';
 import { PixelScene } from '@/ui/pixel/PixelScene';
 import { Confetti } from '@/ui/skia/Confetti';
@@ -20,7 +26,8 @@ import { useProgress } from './useProgress';
 
 /**
  * Payday: the first visit after a day ends shows what John earned for it, how
- * his day went, and any wishes and achievements since the last visit
+ * his day went, and any wishes, promotions, hobby levels and achievements
+ * since the last visit
  * (confetti once).
  * Shown once per day, based on the story cursor in the store.
  */
@@ -43,10 +50,17 @@ export function Celebrations() {
   const wishes = unseen.flatMap((e) =>
     e.kind === 'wish' ? WISHES.filter((w) => w.id === e.wish).map((w) => ({ e, w })) : [],
   );
+  const promotions = unseen.flatMap((e) => (e.kind === 'promotion' ? [e] : []));
+  const masteries = unseen.flatMap((e) => (e.kind === 'mastery' ? [e] : []));
   const payday =
     !!lastPaid &&
     (seenStoryDay ?? '') < lastPaid.day &&
-    (earned || moments.length > 0 || unlocked.length > 0 || wishes.length > 0);
+    (earned ||
+      moments.length > 0 ||
+      unlocked.length > 0 ||
+      wishes.length > 0 ||
+      promotions.length > 0 ||
+      masteries.length > 0);
   const paidDay = lastPaid ? progress.summaries.find((s) => s.day === lastPaid.day) : undefined;
   const amounts = [
     lastPaid?.money ? `+${formatCoins(lastPaid.money)} coins` : null,
@@ -116,6 +130,40 @@ export function Celebrations() {
                 </AppText>
               </View>
             ))}
+            {promotions.map((e) => {
+              const copy = promotionCopy(e.rank);
+              return (
+                <View key={e.id} style={[styles.section, { borderTopColor: colors.hairline }]}>
+                  <AppText variant="caption" tone="muted" align="center">
+                    Promotion
+                  </AppText>
+                  <View style={styles.achievement}>
+                    <View style={[styles.iconTile, { backgroundColor: colors.surface }]}>
+                      <Icon name={icons.briefcase} size={20} color={colors.accent} />
+                    </View>
+                    <AppText variant="heading">{copy.title}</AppText>
+                  </View>
+                  <AppText variant="heading" tone="accent" align="center">
+                    {copy.raise}
+                  </AppText>
+                </View>
+              );
+            })}
+            {masteries.length ? (
+              <View style={[styles.section, { borderTopColor: colors.hairline }]}>
+                <AppText variant="caption" tone="muted" align="center">
+                  Getting better
+                </AppText>
+                {masteries.map((e) => (
+                  <View key={e.id} style={styles.achievement}>
+                    <View style={[styles.iconTile, { backgroundColor: colors.surface }]}>
+                      <Icon name={iconFor(e.hobby)} size={20} color={colors.accent} />
+                    </View>
+                    <AppText variant="heading">{masteryCopy(e.hobby, e.level)}</AppText>
+                  </View>
+                ))}
+              </View>
+            ) : null}
             {unlocked.length ? (
               <View style={[styles.section, { borderTopColor: colors.hairline }]}>
                 <AppText variant="caption" tone="muted" align="center">
