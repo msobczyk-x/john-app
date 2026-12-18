@@ -197,6 +197,7 @@ describe('computeProgress', () => {
     expect(p.streak.current).toBe(3);
     expect(p.xp).toBeGreaterThan(0);
     expect(p.level.level).toBeGreaterThanOrEqual(1);
-    expect(p.achievements).toContain('first-good-day');
+    // Achievements live on the life story now (see story.test.ts).
+    expect(p).not.toHaveProperty('achievements');
   });
 });

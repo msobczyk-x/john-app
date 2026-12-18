@@ -1,4 +1,3 @@
-import { unlockedAchievements } from './achievements';
 import { challengeHistory, type ChallengeStatus } from './challenges';
 import { type LevelProgress, levelProgress } from './levels';
 import { computeStreak, type StreakState } from './streaks';
@@ -14,7 +13,6 @@ export type Progress = {
   level: LevelProgress;
   streak: StreakState;
   challenge: ChallengeStatus | null;
-  achievements: string[];
   minutesSaved: number;
 };
 
@@ -33,15 +31,6 @@ export function computeProgress(input: Omit<HistoryInput, 'baselineDays'>): Prog
       : summaries
           .filter((s) => s.final && !s.baseline)
           .reduce((sum, s) => sum + Math.max(0, baseline - s.totalUsed), 0);
-  const achievements = unlockedAchievements({
-    level: level.level,
-    bestStreak: streak.best,
-    goodDays: summaries.filter((s) => s.final && s.success).length,
-    urgesTotal: summaries.reduce((sum, s) => sum + s.urgesResisted, 0),
-    challengesDone: weeks.filter((w) => w.done).length,
-    baselineDone: summaries.filter((s) => s.baseline && s.final).length >= BASELINE_DAYS,
-    minutesSaved,
-  });
 
   return {
     summaries,
@@ -51,7 +40,6 @@ export function computeProgress(input: Omit<HistoryInput, 'baselineDays'>): Prog
     level,
     streak,
     challenge: weeks.at(-1) ?? null,
-    achievements,
     minutesSaved,
   };
 }

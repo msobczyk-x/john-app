@@ -7,9 +7,6 @@ export const achievementsRule: LifeRule = ({ summaries, streakAfterDay, baseline
   const events: LifeEvent[] = [];
   const unlocked = new Set<string>();
   const stats: ProgressStats = {
-    // XP levels and weekly challenges are not on the story yet.
-    level: 0,
-    challengesDone: 0,
     bestStreak: 0,
     goodDays: 0,
     urgesTotal: 0,

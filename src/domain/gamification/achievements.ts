@@ -1,9 +1,8 @@
+/** Running totals over finished days, as the story walks them. */
 export type ProgressStats = {
-  level: number;
   bestStreak: number;
   goodDays: number;
   urgesTotal: number;
-  challengesDone: number;
   baselineDone: boolean;
   minutesSaved: number;
 };
@@ -53,25 +52,9 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     unlocked: (s) => s.bestStreak >= 30,
   },
   {
-    id: 'level-5',
-    title: 'Rising star',
-    description: 'Reached level 5.',
-    unlocked: (s) => s.level >= 5,
-  },
-  {
-    id: 'challenge-1',
-    title: 'Challenger',
-    description: 'Completed a weekly challenge.',
-    unlocked: (s) => s.challengesDone >= 1,
-  },
-  {
     id: 'saved-10h',
     title: 'Time reclaimed',
     description: 'Saved 10 hours versus your baseline.',
     unlocked: (s) => s.minutesSaved >= 600,
   },
 ];
-
-export function unlockedAchievements(stats: ProgressStats): string[] {
-  return ACHIEVEMENTS.filter((a) => a.unlocked(stats)).map((a) => a.id);
-}

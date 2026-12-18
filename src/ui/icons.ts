@@ -31,8 +31,6 @@ const byId: Record<string, IconName> = {
   'urges-100': icon('building.columns', 'castle'),
   'streak-7': icon('flame', 'local_fire_department'),
   'streak-30': icon('mountain.2', 'volcano'),
-  'level-5': icon('star', 'star'),
-  'challenge-1': icon('medal', 'military_tech'),
   'saved-10h': icon('hourglass', 'hourglass_empty'),
   // challenges
   'good-days-5': icon('leaf', 'potted_plant'),

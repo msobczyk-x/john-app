@@ -3,6 +3,8 @@ import { type DayPay, dailyPay, type Wallet, wallet } from '@/domain/life/econom
 import { happiness, type Mood, moodFor } from '@/domain/life/happiness';
 import { activityFor, blockAt, type JohnActivity, type LifeBlock } from '@/domain/life/schedule';
 import { furnishing, ownedHobbies, type Purchase, spent } from '@/domain/life/shop';
+import { lifeStory } from '@/domain/life/story/story';
+import type { LifeEvent } from '@/domain/life/story/types';
 import { onVacation } from '@/domain/life/vacation';
 import { useProgress } from '@/features/progress/useProgress';
 import { useAppStore } from '@/stores/app-store';
@@ -21,6 +23,8 @@ export type Life = {
   purchases: Purchase[];
   furniture: Partial<Record<RoomSlot, string>>;
   hobbies: ReturnType<typeof ownedHobbies>;
+  /** Everything that happened to John, oldest day first. */
+  story: LifeEvent[];
 };
 
 /** John's life right now, derived from history, the day plan and purchases. */
@@ -45,6 +49,13 @@ export function useLife(): Life {
     now,
     startedAt,
   });
+  const story = lifeStory({
+    summaries: progress.summaries,
+    pay,
+    streakAfterDay: progress.streak.afterDay,
+    baseline: progress.baseline,
+    day,
+  });
   const block = away ? null : blockAt(day, new Date(now));
   const value = happiness(progress.summaries);
   const room = furnishing(purchases, placements);
@@ -62,5 +73,6 @@ export function useLife(): Life {
     purchases,
     furniture,
     hobbies: ownedHobbies(purchases),
+    story,
   };
 }

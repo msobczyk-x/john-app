@@ -19,8 +19,6 @@ import { radius, space, useTheme } from '@/ui/theme';
 
 const WEEKDAY = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const GRID_COLUMNS = 3;
-/** Achievements tied to XP levels and challenges, which have no UI in the MVP. */
-const HIDDEN_ACHIEVEMENTS = new Set(['level-5', 'challenge-1']);
 const DEFAULT_GOAL_MIN = 60;
 
 export default function ProgressScreen() {
@@ -40,7 +38,9 @@ export default function ProgressScreen() {
     .filter((d) => d.final)
     .slice(-7)
     .reduce((sum, d) => sum + d.money, 0);
-  const achievements = ACHIEVEMENTS.filter((a) => !HIDDEN_ACHIEVEMENTS.has(a.id));
+  const unlockedIds = new Set(
+    life.story.flatMap((e) => (e.kind === 'achievement' ? [e.achievementId] : [])),
+  );
   const week = p.summaries.slice(-7).map((s) => ({
     label: WEEKDAY[new Date(s.start).getDay()],
     minutes: s.totalUsed,
@@ -151,13 +151,12 @@ export default function ProgressScreen() {
             Achievements
           </AppText>
           <AppText variant="caption" tone="muted" style={styles.tabular}>
-            {achievements.filter((a) => p.achievements.includes(a.id)).length} of{' '}
-            {achievements.length}
+            {unlockedIds.size} of {ACHIEVEMENTS.length}
           </AppText>
         </View>
         <View style={styles.grid}>
-          {achievements.map((a, i) => {
-            const unlocked = p.achievements.includes(a.id);
+          {ACHIEVEMENTS.map((a, i) => {
+            const unlocked = unlockedIds.has(a.id);
             return (
               <Animated.View key={a.id} entering={enter(4 + i)} style={{ width: badgeWidth }}>
                 {/* Opacity lives on an inner view: the entering animation owns the outer one. */}
