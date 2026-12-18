@@ -213,6 +213,16 @@ describe('hobby mastery', () => {
     });
   });
 
+  it('levels gardening like any other hobby', () => {
+    const garden = PLAN.map((b) =>
+      b.kind === 'hobby' ? { ...b, hobby: 'gardening' as const } : b,
+    );
+    expect(masteryNow(days(3), garden, ['gardening']).gardening).toMatchObject({
+      hours: 6,
+      level: 1,
+    });
+  });
+
   it('fires each level once, on the day it is reached', () => {
     // Guitar is 2 h a day; day 2 is a slip, so the n-th practice day (n ≥ 3) is day n.
     const dayReaching = (hours: number) => dayOf(hours / 2);

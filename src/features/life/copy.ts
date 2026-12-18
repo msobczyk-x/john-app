@@ -12,6 +12,7 @@ export const STATUS: Record<JohnActivity, string> = {
   guitar: 'John is playing guitar',
   training: 'John is working out',
   painting: 'John is painting',
+  gardening: 'John is gardening',
   sleeping: 'John is asleep',
   idle: 'John is taking it easy',
   vacation: 'John is on vacation',
@@ -79,6 +80,7 @@ export const HOBBY_LABEL: Record<Hobby, string> = {
   guitar: 'Guitar',
   training: 'Training',
   painting: 'Painting',
+  gardening: 'Gardening',
 };
 
 const article = (word: string) => (/^[AEIOU]/i.test(word) ? 'an' : 'a');

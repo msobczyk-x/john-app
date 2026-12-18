@@ -41,6 +41,13 @@ describe("John's day", () => {
     expect(activityAt(DEFAULT_DAY, at(24, 3))).toBe('sleeping');
   });
 
+  it('shows John gardening during a gardening hobby block', () => {
+    const plan = DEFAULT_DAY.map((b) =>
+      b.kind === 'hobby' ? { ...b, hobby: 'gardening' as const } : b,
+    );
+    expect(activityAt(plan, at(23, 17))).toBe('gardening');
+  });
+
   it('skips weekday-only blocks at the weekend', () => {
     // 2026-11-28 is a Saturday.
     expect(activityAt(DEFAULT_DAY, at(28, 11))).toBe('idle');

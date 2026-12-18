@@ -3,8 +3,8 @@ import type { AppGroup, GroupSchedule } from '../groups/types';
 import { type ClockTime, intervalMinutes } from '../time';
 
 export type BlockKind = 'morning' | 'work' | 'hobby' | 'sleep' | 'break';
-export type Hobby = 'guitar' | 'reading' | 'training' | 'painting';
-export const HOBBIES: readonly Hobby[] = ['reading', 'guitar', 'training', 'painting'];
+export type Hobby = 'guitar' | 'reading' | 'training' | 'painting' | 'gardening';
+export const HOBBIES: readonly Hobby[] = ['reading', 'guitar', 'training', 'painting', 'gardening'];
 
 /** What John is doing; each has its own sprite frames and shield copy. */
 export type JohnActivity = 'coffee' | 'working' | Hobby | 'sleeping' | 'idle' | 'vacation';

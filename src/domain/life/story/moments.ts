@@ -181,6 +181,13 @@ export const MOMENTS: readonly MomentKind[] = [
     'Started a small painting for his mum.',
     'Spilled blue on the floor. It looks like a lake.',
   ]),
+  hobbyMoment('gardening', [
+    'The first tomato is turning red. He checked it twice.',
+    'Repotted the basil. It looks very pleased about it.',
+    'Spent the evening with dirt under his nails, happily.',
+    'A new leaf on the lemon tree. He told the neighbour.',
+    'Watered everything and sat with the plants a while.',
+  ]),
   {
     key: 'work',
     activity: 'working',

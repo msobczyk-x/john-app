@@ -3,7 +3,7 @@ import { Alert, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import { recordPurchase } from '@/backend/queries';
-import type { Hobby } from '@/domain/life/schedule';
+import { HOBBIES } from '@/domain/life/schedule';
 import {
   canBuy,
   type Currency,
@@ -12,7 +12,7 @@ import {
   SHOP_ITEMS,
   type Slot,
 } from '@/domain/life/shop';
-import { formatCoins } from '@/features/life/copy';
+import { formatCoins, HOBBY_LABEL } from '@/features/life/copy';
 import { useLife } from '@/features/life/useLife';
 import { useAppStore } from '@/stores/app-store';
 import { useRuntimeStore } from '@/stores/runtime-store';
@@ -36,13 +36,6 @@ const SLOT_LABEL: Record<Slot, string> = {
   shelf: 'Shelf',
 };
 const SLOTS = Object.keys(SLOT_LABEL) as Slot[];
-
-const HOBBIES: { hobby: Hobby; name: string }[] = [
-  { hobby: 'reading', name: 'Reading' },
-  { hobby: 'guitar', name: 'Guitar' },
-  { hobby: 'training', name: 'Training' },
-  { hobby: 'painting', name: 'Painting' },
-];
 
 export default function Shop() {
   const life = useLife();
@@ -100,7 +93,8 @@ export default function Shop() {
           Hobbies
         </AppText>
         <View style={styles.grid}>
-          {HOBBIES.map(({ hobby, name }, i) => {
+          {HOBBIES.map((hobby, i) => {
+            const name = HOBBY_LABEL[hobby];
             const owned = life.hobbies.includes(hobby);
             const price = HOBBY_PRICES[hobby];
             return (

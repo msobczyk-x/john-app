@@ -1,3 +1,5 @@
+import { itemSprite, SLOT_ITEMS } from '../../ui/pixel/room';
+import { PALETTE } from '../../ui/pixel/sprites';
 import { computeStreak } from '../gamification/streaks';
 import type { DaySummary } from '../gamification/summary';
 import { improvement, MAX_IMPROVEMENT, rollingBaseline, weeklyReclaimed } from '../life/baseline';
@@ -12,7 +14,17 @@ import {
 } from '../life/economy';
 import { happiness, happinessBreakdown, HAPPINESS_FLOOR, HAPPINESS_START } from '../life/happiness';
 import { blockHours, DEFAULT_DAY } from '../life/schedule';
-import { canBuy, furnishing, nextGoal, ownedHobbies, type Purchase, spent } from '../life/shop';
+import {
+  canBuy,
+  furnishing,
+  HOBBY_PRICES,
+  hobbyItemId,
+  nextGoal,
+  ownedHobbies,
+  type Purchase,
+  SHOP_ITEMS,
+  spent,
+} from '../life/shop';
 
 /** 2026-11-02 is a Monday. */
 const start = (i: number) => new Date(2026, 10, 2 + i).getTime();
@@ -178,6 +190,37 @@ describe('shop', () => {
     });
     expect(nextGoal(purchases, 1000)?.affordable).toBe(true);
     expect(nextGoal(purchases, 1000)?.progress).toBe(1);
+  });
+
+  it('offers thirty pieces of furniture, each drawn and in its own slot', () => {
+    expect(SHOP_ITEMS).toHaveLength(30);
+    expect(new Set(SHOP_ITEMS.map((i) => i.id)).size).toBe(30);
+    for (const item of SHOP_ITEMS) {
+      const sprite = itemSprite(item.id)!;
+      for (const row of sprite) {
+        expect(row).toHaveLength(sprite[0].length);
+        for (const ch of row) if (ch !== '.') expect(PALETTE).toHaveProperty(ch);
+      }
+      expect(SLOT_ITEMS[item.slot]).toContain(item.id);
+    }
+  });
+
+  it('places a newly bought piece in its slot', () => {
+    const bought: Purchase[] = [
+      ...purchases,
+      { itemId: 'piano', currency: 'money', price: 7000, timestamp: 4 },
+    ];
+    expect(furnishing(bought).floorRight?.id).toBe('piano');
+  });
+
+  it('sells gardening for Life Points', () => {
+    expect(HOBBY_PRICES.gardening).toBe(120);
+    const bought: Purchase[] = [
+      ...purchases,
+      { itemId: hobbyItemId('gardening'), currency: 'lifePoints', price: 120, timestamp: 4 },
+    ];
+    expect(ownedHobbies(bought)).toEqual(['reading', 'guitar', 'gardening']);
+    expect(spent(bought).lifePoints).toBe(180);
   });
 
   it('rejects items already owned or too expensive', () => {

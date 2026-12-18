@@ -28,6 +28,16 @@ export const SHOP_ITEMS: readonly ShopItem[] = [
   { id: 'radio', name: 'Radio', slot: 'shelf', price: 900 },
   { id: 'fishbowl', name: 'Fish bowl', slot: 'shelf', price: 1400 },
   { id: 'trophy', name: 'Trophy', slot: 'shelf', price: 2500 },
+  { id: 'cactus', name: 'Cactus', slot: 'floorLeft', price: 500 },
+  { id: 'beanbag', name: 'Beanbag', slot: 'floorLeft', price: 2200 },
+  { id: 'side-table', name: 'Side table and lamp', slot: 'floorRight', price: 1700 },
+  { id: 'piano', name: 'Upright piano', slot: 'floorRight', price: 7000 },
+  { id: 'photo-frames', name: 'Family photos', slot: 'wallLeft', price: 700 },
+  { id: 'world-map', name: 'World map', slot: 'wallLeft', price: 1100 },
+  { id: 'mirror', name: 'Round mirror', slot: 'wallRight', price: 1200 },
+  { id: 'blinds', name: 'Blinds', slot: 'window', price: 600 },
+  { id: 'paper-lantern', name: 'Paper lantern', slot: 'ceiling', price: 1400 },
+  { id: 'rug-moss', name: 'Moss rug', slot: 'rug', price: 1300 },
 ];
 
 /** Hobbies John can take up, bought with Life Points. Reading is free from the start. */
@@ -36,6 +46,7 @@ export const HOBBY_PRICES: Record<Hobby, number> = {
   guitar: 60,
   training: 100,
   painting: 150,
+  gardening: 120,
 };
 
 export type Purchase = { itemId: string; currency: Currency; price: number; timestamp: number };

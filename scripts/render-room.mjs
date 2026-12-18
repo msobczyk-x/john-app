@@ -24,7 +24,7 @@ mkdirSync(out, { recursive: true });
 const ALL = {
   visitors: ['cat', 'friend', 'bird'],
   desk: 2,
-  props: ['reading', 'guitar', 'training', 'painting'],
+  props: ['reading', 'guitar', 'training', 'painting', 'gardening'],
   season: 'autumn',
   tree: false,
 };
@@ -47,6 +47,22 @@ const PACKED = {
   rug: 'rug-round',
   ceiling: 'pendant',
   shelf: 'trophy',
+};
+const NEW_ITEMS = {
+  floorLeft: 'cactus',
+  floorRight: 'piano',
+  wallLeft: 'world-map',
+  wallRight: 'mirror',
+  window: 'blinds',
+  rug: 'rug-moss',
+  ceiling: 'paper-lantern',
+  shelf: 'fishbowl',
+};
+const NEW_ITEMS_ALT = {
+  ...NEW_ITEMS,
+  floorLeft: 'beanbag',
+  floorRight: 'side-table',
+  wallLeft: 'photo-frames',
 };
 const ALT = {
   ...FURNISHED,
@@ -81,6 +97,8 @@ const CASES = {
     { ...FURNISHED, floorRight: undefined },
     { ...ALL, season: 'winter', tree: true },
   ],
+  'gardening-new-items': ['gardening', NEW_ITEMS, { ...ALL, props: ['gardening'] }],
+  'working-new-items-alt': ['working', NEW_ITEMS_ALT, { ...ALL, props: ['gardening', 'reading'] }],
   spring: ['coffee', FURNISHED, { ...ALL, season: 'spring' }],
   summer: ['working', ALT, { ...ALL, season: 'summer' }],
   'summer-night': ['sleeping', FURNISHED, { ...ALL, season: 'summer' }],

@@ -14,6 +14,15 @@ describe('shield copy', () => {
     });
   });
 
+  it('names the gardening hobby on the shield', () => {
+    const garden = DEFAULT_DAY.find((b) => b.kind === 'hobby')!;
+    expect(blockShield({ ...garden, hobby: 'gardening' }, 'soft')).toMatchObject({
+      title: 'John is tending his plants.',
+      primary: 'Let him garden',
+      image: 'john/gardening.png',
+    });
+  });
+
   it('locks the secondary button in hard mode', () => {
     const sleep = DEFAULT_DAY.find((b) => b.kind === 'sleep')!;
     expect(blockShield(sleep, 'hard')).toMatchObject({
@@ -38,6 +47,7 @@ describe('sprites', () => {
       'guitar',
       'training',
       'painting',
+      'gardening',
       'sleeping',
       'idle',
       'vacation',

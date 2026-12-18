@@ -10,7 +10,7 @@ export const APP_GROUP = 'group.com.maciejsobczyk.screentimeblock';
 /** Device pixels per art pixel: 32 × 6 = 192 px, crisp at the shield's icon size. */
 const SHIELD_SCALE = 6;
 /** Bump when the art changes so installed frames are rewritten. */
-const ART_VERSION = 2;
+const ART_VERSION = 3;
 
 /**
  * Write the first frame of each activity into the App Group container, where

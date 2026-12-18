@@ -225,6 +225,117 @@ const ITEMS: Record<string, Sprite> = {
   radio: ['......k.', '.....k..', 'kkkkkkkk', 'knnnnaak', 'knknnaOk', 'kkkkkkkk'],
   fishbowl: ['..kkkk..', '.kAAAAk.', 'kAAOAAAk', 'kAOOAAAk', 'kAAAAAAk', '.kAAAAk.', '..kkkk..'],
   trophy: ['E.EEE.E', 'EEEEEEE', '.EEEEE.', '..EEE..', '...E...', '..EEE..', '.kkkkk.', '.kDDDk.'],
+  cactus: [
+    '...f...',
+    '..fFf..',
+    'f.fFf..',
+    'fFfFf.f',
+    '.fFFfFf',
+    '..fFf..',
+    '..fFf..',
+    '.kkkkk.',
+    '.ktttk.',
+    '.kTTTk.',
+    '.ktttk.',
+    '..kkk..',
+  ],
+  beanbag: [
+    '....kkkk....',
+    '..kk1111kk..',
+    '.k11111111k.',
+    'k1111111111k',
+    'k1W11111W11k',
+    'k1111111111k',
+    '.k11111111k.',
+    '..kkkkkkkk..',
+  ],
+  'side-table': [
+    '...kkkk...',
+    '..kYYYYk..',
+    '.kYYYYYYk.',
+    '..kkkkkk..',
+    '....kk....',
+    '....kk....',
+    '..kkkkkk..',
+    'kkkkkkkkkk',
+    'kddddddddk',
+    'kDDDDDDDDk',
+    '.kDk..kDk.',
+    '.kDk..kDk.',
+    '.kkk..kkk.',
+  ],
+  piano: [
+    'kkkkkkkkkkkkkk',
+    'kDDDDDDDDDDDDk',
+    'kDddddddddddDk',
+    'kDdaaaaaaaadDk',
+    'kDdaaaaaaaadDk',
+    'kDddddddddddDk',
+    'kkkkkkkkkkkkkk',
+    'kwkwkkwkwkwkwk',
+    'kwkwkkwkwkwkwk',
+    'kwwwwwwwwwwwwk',
+    'kkkkkkkkkkkkkk',
+    'kDddddddddddDk',
+    'kDddddddddddDk',
+    'kDddddddddddDk',
+    'kDk........kDk',
+    'kkk........kkk',
+  ],
+  'photo-frames': [
+    'kkkkkk.......',
+    'kyyyyk.......',
+    'kyssyk.kkkkkk',
+    'kyhhyk.kaaaak',
+    'kyyyyk.kaMMak',
+    'kkkkkk.kMMMak',
+    '.......kffffk',
+    '..kkkk.kkkkkk',
+    '..kOOk.......',
+    '..kkkk.......',
+  ],
+  'world-map': [
+    'kkkkkkkkkkkkkk',
+    'kAAAAAAAAAAAAk',
+    'kAffAAAAfffAAk',
+    'kAfffAAAffffAk',
+    'kAAffAAAfAfAAk',
+    'kAAAfAAAAAffAk',
+    'kAAAfAAAAAAfAk',
+    'kAAAAAAAAAAAAk',
+    'kkkkkkkkkkkkkk',
+  ],
+  mirror: [
+    '..kkkkk..',
+    '.kEEEEEk.',
+    'kEAAwAAEk',
+    'kEAwAAAEk',
+    'kEAAAAAEk',
+    'kEAAAAAEk',
+    'kEAAAAAEk',
+    'kEAAAAAEk',
+    '.kEEEEEk.',
+    '..kkkkk..',
+  ],
+  /** Half drawn over the top of the window. */
+  blinds: rows(14, 8, (x, y) => {
+    if (y === 7 || x === 0 || x === 13) return 'k';
+    return y % 2 === 0 ? 'y' : 'v';
+  }),
+  'paper-lantern': [
+    '....k....',
+    '....k....',
+    '...kkk...',
+    '.kaaaaak.',
+    'kaaYYYaak',
+    'kaYYYYYak',
+    'kaaYYYaak',
+    '.kaaaaak.',
+    '...kkk...',
+  ],
+  'rug-moss': rows(26, 4, (x, y) =>
+    y === 0 || y === 3 || x === 0 || x === 25 ? 'k' : (x + y) % 5 === 0 ? 'F' : 'f',
+  ),
 };
 
 /** Where the December tree stands: front left, beside John. */
@@ -234,13 +345,13 @@ const SHELF_PLANK = ['kkkkkkkkkkkk', 'kDDDDDDDDDDk'];
 const SHELF_Y = 23;
 
 const SLOT_ITEMS: Record<RoomSlot, string[]> = {
-  floorLeft: ['plant-small', 'floor-lamp', 'monstera'],
-  floorRight: ['bookshelf', 'armchair', 'record-player'],
-  wallLeft: ['poster', 'painting'],
-  wallRight: ['clock', 'wall-shelf', 'neon'],
-  window: ['curtains', 'window-plants'],
-  rug: ['rug-striped', 'rug-round'],
-  ceiling: ['string-lights', 'pendant'],
+  floorLeft: ['plant-small', 'floor-lamp', 'monstera', 'cactus', 'beanbag'],
+  floorRight: ['bookshelf', 'armchair', 'record-player', 'side-table', 'piano'],
+  wallLeft: ['poster', 'painting', 'photo-frames', 'world-map'],
+  wallRight: ['clock', 'wall-shelf', 'neon', 'mirror'],
+  window: ['curtains', 'window-plants', 'blinds'],
+  rug: ['rug-striped', 'rug-round', 'rug-moss'],
+  ceiling: ['string-lights', 'pendant', 'paper-lantern'],
   shelf: ['radio', 'fishbowl', 'trophy'],
 };
 
@@ -265,7 +376,9 @@ function place(slot: RoomSlot, itemId: string, sprite: Sprite): Layer {
     case 'wallRight':
       return { sprite, x: ROOM_W - 5 - w, y: 5 };
     case 'window':
-      return itemId === 'curtains' ? { sprite, x: 22, y: 3 } : { sprite, x: 25, y: 17 - h + 1 };
+      if (itemId === 'curtains') return { sprite, x: 22, y: 3 };
+      if (itemId === 'blinds') return { sprite, x: 25, y: 4 };
+      return { sprite, x: 25, y: 17 - h + 1 };
     case 'rug':
       return { sprite, x: Math.floor((ROOM_W - w) / 2), y: 41 };
     case 'ceiling':
@@ -378,6 +491,16 @@ const PROP_BOOKS: Sprite = [
   'kkkkkk.',
 ];
 
+/** A trough of seedlings on the floor. */
+const PROP_SEEDLINGS: Sprite = [
+  '.f..f..f.',
+  'fFf.F.fFf',
+  '.F..F..F.',
+  'kkkkkkkkk',
+  'ktttttttk',
+  'kkkkkkkkk',
+];
+
 const PROP_DUMBBELLS: Sprite = ['kk.kk.kk.kk', 'kiiik.kiiik', 'kk.kk.kk.kk'];
 
 /** Two canvases leaning on the wall: a finished landscape in front of a blank one. */
@@ -402,6 +525,7 @@ const PROPS: Record<Hobby, { sprite: Sprite; x: number; y: number; front: boolea
   painting: { sprite: PROP_CANVASES, x: 42, y: 28, front: false },
   reading: { sprite: PROP_BOOKS, x: 12, y: 39, front: true },
   training: { sprite: PROP_DUMBBELLS, x: 42, y: 43, front: true },
+  gardening: { sprite: PROP_SEEDLINGS, x: 30, y: 40, front: true },
 };
 
 /** Rank decor on John's desk, in room coordinates; only drawn while he works. */

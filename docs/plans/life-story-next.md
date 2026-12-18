@@ -229,12 +229,12 @@ src/domain/__tests__/wishes.test.ts` → 13 passed (all-settling week has no
     the snowflake set out of the per-cell callback; re-verified: `pnpm check`
     exit 0, 211 tests, winter render byte-identical
 
-- [ ] T9: Weekly recap moments — covers R10
+- [x] T9: Weekly recap moments — covers R10
       done when:
   - `pnpm exec jest src/domain/__tests__/reflection.test.ts` passes with the
     recap built from the week's events (best moments, wish, promotion/mastery)
   - simulator: the weekly review story shows those pages
-    branch: plan/life-story-next/t9-weekly-recap · base: plan/life-story-next/t8-seasons · PR: —
+    branch: plan/life-story-next/t9-weekly-recap · base: plan/life-story-next/t8-seasons · PR: none, no git remote (commit 440a7f7)
     evidence:
   - recap tests → pass → `pnpm exec jest src/domain/__tests__/reflection.test.ts`
     → 6 passed; `weekRecap` keeps the rarest moments (by `MOMENTS` order,
@@ -268,6 +268,28 @@ src/domain/__tests__/wishes.test.ts` → 13 passed (all-settling week has no
     the Day editor
     branch: plan/life-story-next/t10-shop-hobby · base: plan/life-story-next/t9-weekly-recap · PR: —
     evidence:
+  - jest → pass → `pnpm exec jest` → 222 passed (214 before): catalog (30 items, each
+    drawn and slotted), purchase (piano lands in its slot; gardening bought for 120 LP),
+    scheduling (`activityAt` returns gardening in a gardening block), mastery (6 h →
+    level 1), shield copy ("John is tending his plants." / "Let him garden")
+  - room render → pass → `pnpm room <dir>` → 21 rooms; gardening-new-items and
+    working-new-items-alt show all 10 new pieces, the gardening scene and the seedling
+    prop; reviewed by eye
+  - simulator → pass → bought Gardening (1,830 → 1,710 LP) and Cactus (31,647 → 31,147);
+    the cactus stands in the room; the Day editor lists Gardening as owned and draws
+    John watering a pot; after saving the hobby block and pinning 18:00, Home reads
+    "John is gardening · Hobby · until 21:00", and the room shows the scene and the cactus.
+    Hobby props still appear only at mastery level 2, as before. The real data was
+    restored afterwards (31,647 / 1,830)
+  - `pnpm check` → pass → exit 0
+  - review → `/code-review low`: one finding (unknown palette keys in new sprites), a
+    false positive — all keys exist; the catalog test now checks each furniture sprite
+    against the palette. Own review found the shield art cache: `ART_VERSION` bumped to 3
+    so installed apps write `john/gardening.png`
+  - simplify → by hand: the shop drops its copy of the hobby list for `HOBBIES` +
+    `HOBBY_LABEL`. Skipped: `SLOT_ITEMS` in room.ts mirrors the catalog slots (predates
+    this task)
+  - re-verify → pass → jest 222 passed, `pnpm check` exit 0
 
 - [ ] T11: John's photo album — covers R12
       done when:

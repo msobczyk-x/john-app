@@ -45,6 +45,7 @@ const byId: Record<string, IconName> = {
   guitar: icon('guitars', 'music_note'),
   training: icon('figure.run', 'fitness_center'),
   painting: icon('paintbrush', 'palette'),
+  gardening: icon('camera.macro', 'potted_plant'),
   // visitors
   cat: icon('cat.fill', 'pets'),
   friend: icon('person.2.fill', 'group'),

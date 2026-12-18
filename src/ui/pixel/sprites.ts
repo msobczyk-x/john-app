@@ -191,6 +191,20 @@ const EASEL: Sprite = [
 
 const BRUSH: Sprite = ['O', 'k', 'k', 's'];
 
+const WATERING_CAN: Sprite = [
+  '..kkk.....',
+  '.k...k....',
+  'kiiiiik..k',
+  'kiiiiiikk.',
+  'kiiiiik...',
+  '.kkkkk....',
+];
+const DROPS_A: Sprite = ['A..', '..A', 'A..'];
+const DROPS_B: Sprite = ['..A', 'A..', '..A'];
+const POT_STEM: Sprite = ['kkkkkkkkkk', 'kttttttttk', '.kTTTTTTk.', '.kttttttk.', '..kkkkkk..'];
+const SPROUT: Sprite = ['..........', '...fFf.f..', '.f..F.fF..', '.Ff.F.F...', '..FfFF....'];
+const BLOOM: Sprite = ['....R.....', '...RYRf...', '.f..F.fF..', '.Ff.F.F...', '..FfFF....'];
+
 const PILLOW: Sprite = ['.kkkkkkkkk.', 'kyyyyyyyyyk', 'kyyyyyyyyyk', 'kyyyyyyyyyk', '.kkkkkkkkk.'];
 
 const BED: Sprite = [
@@ -263,6 +277,7 @@ export type SceneName =
   | 'guitar'
   | 'training'
   | 'painting'
+  | 'gardening'
   | 'sleeping'
   | 'idle'
   | 'vacation';
@@ -346,6 +361,28 @@ export const SCENES: Record<SceneName, readonly Frame[]> = {
       { sprite: HEAD_BLINK, x: 4, y: 9 },
       { sprite: EASEL, x: 19, y: 17 },
       { sprite: BRUSH, x: 16, y: 19 },
+    ],
+  ],
+  gardening: [
+    [
+      { sprite: SHADOW, x: 3, y: 29 },
+      { sprite: BODY_STAND, x: 4, y: 20 },
+      { sprite: HEAD_DOWN, x: 4, y: 9 },
+      { sprite: WATERING_CAN, x: 14, y: 19 },
+      { sprite: HAND, x: 15, y: 20 },
+      { sprite: DROPS_A, x: 23, y: 18 },
+      { sprite: SPROUT, x: 21, y: 20 },
+      { sprite: POT_STEM, x: 21, y: 25 },
+    ],
+    [
+      { sprite: SHADOW, x: 3, y: 29 },
+      { sprite: BODY_STAND, x: 4, y: 20 },
+      { sprite: HEAD_BLINK, x: 4, y: 9 },
+      { sprite: WATERING_CAN, x: 14, y: 19 },
+      { sprite: HAND, x: 15, y: 20 },
+      { sprite: DROPS_B, x: 23, y: 18 },
+      { sprite: BLOOM, x: 21, y: 20 },
+      { sprite: POT_STEM, x: 21, y: 25 },
     ],
   ],
   sleeping: [
