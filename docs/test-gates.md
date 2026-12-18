@@ -105,3 +105,35 @@ UI
 - [ ] TestFlight with 30–50 users for at least 4 weeks.
 - [ ] Reported: Weekly Time Reclaimed, restriction retention at D7 and D30,
       median time in the app.
+
+## Gate E — Life story
+
+Automated
+
+- [x] The story is deterministic: the same history tells the same events, with
+      unique ids, in day order (`story.test.ts`).
+- [x] Every finished day has one or two moments, today none, and a kind of
+      line repeats only after all its siblings were told (`story.test.ts`).
+- [x] A slip day gets a gentle line, never a guilty one (`story.test.ts`).
+- [x] Each achievement fires once, on its first qualifying finished day
+      (`story.test.ts`).
+- [x] A wish comes true once, on the day its target is reached; a missed week
+      emits nothing and takes nothing; wish rewards join the wallet
+      (`wishes.test.ts`).
+- [x] Promotions and hobby levels fire once on the crossing day, ranks never
+      go down, and the raise is base pay that unlocks never trim; the payout
+      golden days stay pinned (`career.test.ts`, `economy.test.ts`).
+- [x] Visitors arrive as an event only the first time; the room with no life
+      renders exactly as before (`room.test.ts`, `ui/pixel/__tests__`).
+
+UI (argent, iOS simulator)
+
+- [x] The payday card leads with the day's moments and lists unseen
+      achievements.
+- [x] The diary lists every finished day, newest first.
+- [x] Home shows John's wish, and its reward shows in Life Points.
+- [x] Home shows the rank, and the pay sheet's rows, raise included, add up
+      to the total.
+- [x] The Progress tab shows the rank and hobby levels.
+- [x] The Home room shows the cat, the friend, the bird, the desk decor and
+      the hobby prop, and its label names the visitors.

@@ -263,7 +263,7 @@ validation.
 - The app is local-only, so metrics come from an opt-in in-app export or a
   survey. Adding analytics means updating the privacy labels first.
 
-### E. Life story — [ADR 0008](adr/0008-life-event-stream.md)
+### E. Life story — [gate](test-gates.md#gate-e--life-story) · [ADR 0008](adr/0008-life-event-stream.md)
 
 The shop runs out after 20 items. These give John a story and months of
 progression without new Screen Time features. Each is a rule in the event

@@ -1,0 +1,151 @@
+# Finish stage E, close the B/C simulator gates, and grow John's world
+
+Source: user interview (2026-12-18), docs/plan.md stage E open decisions,
+docs/test-gates.md Gates B and C.
+
+The repo has no git remote, so each task ends in commits on its own stacked
+local branch; push and PR are recorded as impossible.
+
+## Requirements
+
+- R1: `pnpm check` is green on a clean checkout and with the local
+  `.claude/settings.local.json` present — accepted when: `pnpm check` exits 0.
+- R2: Stage E has a gate — accepted when: docs/test-gates.md has a Gate E whose
+  boxes are ticked only with evidence.
+- R3: The friend visits only after 3 glowing days in a row — accepted when: a
+  test shows no friend after 2 glowing days and the friend on the 3rd, and the
+  visitor event fires on that 3rd day.
+- R4: The week settling-in ends has a reachable wish — accepted when: a test
+  shows a wish whose target shrinks to the days left (at least 1) and that it
+  can come true that week; Home shows the card that week.
+- R5: Gate B screenshot diffs — accepted when: baseline PNGs of the coffee,
+  working, hobby and sleeping states in light and dark exist and
+  `screenshot-diff` against a fresh capture reports a match.
+- R6: Gate B performance — accepted when: an argent profile of Home with the
+  animated room reports 60 fps or better (no frame drops attributable to the
+  room) and the numbers are written in the gate.
+- R7: Gate C onboarding e2e — accepted when: an `argent-qa-e2e` test of the
+  onboarding flow is committed and passes twice in a row.
+- R8: Gate C widget — accepted when: the home-screen widget on the simulator
+  shows John's current activity, captured in a screenshot.
+- R9: Seasons and holidays — accepted when: diary moments and room touches
+  follow the calendar (winter snow on the window, a December tree, spring
+  blossom, summer sun, autumn leaves; a "100 days with John" style milestone),
+  derived from the date, covered by tests, and visible on the simulator.
+- R10: Weekly recap moments — accepted when: the weekly summary story shows the
+  week's best moments, the wish outcome and any promotion or mastery from the
+  event stream; covered by tests and visible on the simulator.
+- R11: More shop and hobbies — accepted when: about 10 new furniture items with
+  sprites are buyable and render in the room, and a new hobby (gardening) can
+  be bought with Life Points, scheduled, levelled, drawn and named on the
+  shield; covered by tests and visible on the simulator.
+- R12: John's photo album — accepted when: a screen collects a pixel snapshot
+  for each visitor arrival, promotion and mastered level, derived from the
+  event stream, with locked placeholders for ones not yet earned; covered by
+  tests and visible on the simulator.
+
+## Tasks
+
+- [ ] T1: Make `pnpm check` green and add Gate E — covers R1, R2
+      done when:
+  - `pnpm check` exits 0
+  - docs/test-gates.md has a Gate E listing stage E's automated and simulator
+    checks, ticked with evidence from the stage E work
+    branch: plan/life-story-next/t1-gate-e · base: main · PR: —
+    evidence:
+  - `pnpm check` exits 0 → pass → `pnpm check; echo $?` → `0` (lint, format,
+    typecheck, 179 tests), re-verified after review and simplify; the fix is
+    `.claude/settings.local.json` in the repo `.gitignore`, which Prettier
+    reads, so it holds on every clone
+  - Gate E in docs/test-gates.md → pass → covered by the `pnpm check` format
+    step above; each box cites the test file or the simulator check from
+    stage E
+
+- [ ] T2: Friend visits after 3 glowing days in a row — covers R3
+      done when:
+  - `pnpm exec jest src/domain/__tests__/room.test.ts` passes with the new
+    cases (2 days: no friend; 3rd day: friend and the visitor event)
+  - simulator: Home room still shows the friend with the demo history
+    branch: plan/life-story-next/t2-friend · base: plan/life-story-next/t1-gate-e · PR: —
+    evidence:
+
+- [ ] T3: A scaled first wish in the week settling-in ends — covers R4
+      done when:
+  - `pnpm exec jest src/domain/__tests__/wishes.test.ts` passes with the new
+    cases (target scales to days left, at least 1; it can come true; full
+    weeks unchanged)
+  - simulator: after onboarding with a settling-in week ending mid-week, Home
+    shows the wish card (set up via the dev demo or a seeded history)
+    branch: plan/life-story-next/t3-first-wish · base: plan/life-story-next/t2-friend · PR: —
+    evidence:
+
+- [ ] T4: Gate B screenshot diffs of the 4 activity states in light and dark — covers R5
+      done when:
+  - baseline PNGs for coffee, working, hobby, sleeping × light, dark are saved
+    under docs/qa/baselines/
+  - `screenshot-diff` of a fresh capture against each baseline reports a match
+  - Gate B box ticked with the paths
+    branch: plan/life-story-next/t4-screenshot-diffs · base: plan/life-story-next/t3-first-wish · PR: —
+    evidence:
+
+- [ ] T5: Gate B room performance — covers R6
+      done when:
+  - argent profiler run on Home for at least 10 s with the room animating
+    reports the frame rate; numbers and limiting factor written into Gate B
+  - if below 60 fps, the cause is fixed and the run repeated
+    branch: plan/life-story-next/t5-room-fps · base: plan/life-story-next/t4-screenshot-diffs · PR: —
+    evidence:
+
+- [ ] T6: Gate C onboarding e2e test — covers R7
+      done when:
+  - an `argent-qa-e2e` YAML for welcome → goal → meet John → permissions →
+    apps picker → your day → Home is committed
+  - it passes twice in a row via `e2e-execute`
+  - Gate C box ticked
+    branch: plan/life-story-next/t6-onboarding-e2e · base: plan/life-story-next/t5-room-fps · PR: —
+    evidence:
+
+- [ ] T7: Gate C widget shows John's activity — covers R8
+      done when:
+  - the widget is added to the simulator home screen and a screenshot shows
+    John's current activity image matching Home
+  - Gate C box ticked with the screenshot path
+    branch: plan/life-story-next/t7-widget · base: plan/life-story-next/t6-onboarding-e2e · PR: —
+    evidence:
+
+- [ ] T8: Seasons and holidays — covers R9
+      done when:
+  - `pnpm exec jest` passes with tests for season by date (both hemispheres
+    out of scope: northern only, noted), seasonal moments, and the days-with-
+    John milestones
+  - `pnpm room <dir>` renders each season's room touch; reviewed by eye
+  - simulator: Home shows the December touch today (2026-12-18)
+    branch: plan/life-story-next/t8-seasons · base: plan/life-story-next/t7-widget · PR: —
+    evidence:
+
+- [ ] T9: Weekly recap moments — covers R10
+      done when:
+  - `pnpm exec jest src/domain/__tests__/reflection.test.ts` passes with the
+    recap built from the week's events (best moments, wish, promotion/mastery)
+  - simulator: the weekly review story shows those pages
+    branch: plan/life-story-next/t9-weekly-recap · base: plan/life-story-next/t8-seasons · PR: —
+    evidence:
+
+- [ ] T10: More shop items and the gardening hobby — covers R11
+      done when:
+  - `pnpm exec jest` passes with catalog, purchase, scheduling, mastery and
+    shield-copy tests for the new items and gardening
+  - `pnpm room <dir>` renders the new items and the gardening scene; reviewed
+  - simulator: buy one new item and gardening, and both show in the room and
+    the Day editor
+    branch: plan/life-story-next/t10-shop-hobby · base: plan/life-story-next/t9-weekly-recap · PR: —
+    evidence:
+
+- [ ] T11: John's photo album — covers R12
+      done when:
+  - `pnpm exec jest` passes with tests for album entries derived from events
+    (earned shown with day, unearned locked, stable order)
+  - simulator: the album screen opens from Progress and shows earned
+    snapshots and locked ones
+    branch: plan/life-story-next/t11-album · base: plan/life-story-next/t10-shop-hobby · PR: —
+    evidence:
