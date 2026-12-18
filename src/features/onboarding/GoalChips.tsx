@@ -3,10 +3,9 @@ import Animated from 'react-native-reanimated';
 
 import { GOAL_IDS, GOALS, type GoalId, MAX_GOALS } from '@/domain/life/goals';
 import { AppText, Icon, PressableScale } from '@/ui/components';
+import { iconFor } from '@/ui/icons';
 import { enter } from '@/ui/motion';
 import { fieldStyle, radius, space, useTheme } from '@/ui/theme';
-
-import { GOAL_CHIP } from './intro';
 
 type Props = { picked: readonly GoalId[]; onToggle: (goal: GoalId) => void };
 
@@ -32,7 +31,7 @@ export function GoalChips({ picked, onToggle }: Props) {
               style={[styles.chip, fieldStyle(colors, checked)]}
             >
               <Icon
-                name={GOAL_CHIP[goal].icon}
+                name={iconFor(goal)}
                 size={16}
                 color={checked ? colors.accent : colors.inkSecondary}
               />

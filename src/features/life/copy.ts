@@ -1,4 +1,5 @@
 import { raiseFor, rankById, type RankId } from '@/domain/life/career';
+import type { GoalId } from '@/domain/life/goals';
 import type { Mood } from '@/domain/life/happiness';
 import { HOBBY_LEVELS } from '@/domain/life/mastery';
 import { type VisitorId, VISITORS } from '@/domain/life/room';
@@ -98,3 +99,12 @@ export function masteryCopy(hobby: Hobby, level: number): string {
   const title = HOBBY_LEVELS.find((l) => l.level === level)?.title ?? '';
   return `${HOBBY_LABEL[hobby]}: now ${article(title)} ${title}`;
 }
+
+/** What a kept day of each goal is called, e.g. "3 of 5 nights". */
+export const GOAL_DAYS: Record<GoalId, [one: string, many: string]> = {
+  'scroll-less': ['day', 'days'],
+  'sleep-better': ['night', 'nights'],
+  'focus-work': ['workday', 'workdays'],
+  'more-hobby': ['evening', 'evenings'],
+  'be-present': ['good day', 'good days'],
+};

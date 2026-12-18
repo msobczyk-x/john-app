@@ -196,3 +196,40 @@ describe('startingDay', () => {
     expect(startingDay(DEFAULT_DAY, [])).toBe(DEFAULT_DAY);
   });
 });
+
+describe('paused goals', () => {
+  const settled = (from: number) => week(from - 7, () => ({ baseline: true }));
+
+  it('waits while every day this week is a settling-in day', () => {
+    const days = week(0, (i) => ({ baseline: i <= 4 }));
+    // Settling-in covered the whole work week, so focus has nothing to count yet.
+    expect(goalProgress('focus-work', days, ctx, start(6))).toEqual(
+      expect.objectContaining({ week: null, paused: 'settling' }),
+    );
+    expect(goalProgress('be-present', days, ctx, start(6)).paused).toBeNull();
+  });
+
+  it('is on days off when every countable day was vacation', () => {
+    const days = [...settled(7), ...week(7, () => ({ vacation: true }))];
+    expect(goalProgress('sleep-better', days, ctx, start(13)).paused).toBe('days-off');
+  });
+
+  it('has no time when John’s day has no block for the goal', () => {
+    const plan = DEFAULT_DAY.filter((b) => b.kind !== 'work');
+    const days = [...settled(7), ...week(7)];
+    expect(goalProgress('focus-work', days, { ...ctx, plan }, start(9))).toEqual(
+      expect.objectContaining({ week: null, paused: 'no-time', keptWeeks: 0 }),
+    );
+  });
+
+  it('is not paused mid-week once days count', () => {
+    const days = [...settled(7), ...week(7), good(14), good(15), good(16, { final: false })];
+    expect(goalProgress('focus-work', days, ctx, start(16))).toEqual(
+      expect.objectContaining({
+        paused: null,
+        week: expect.objectContaining({ kept: 2, target: 4, metOn: null }),
+        keptWeeks: 1,
+      }),
+    );
+  });
+});

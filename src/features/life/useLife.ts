@@ -1,6 +1,7 @@
 import { usePurchases } from '@/backend/queries';
 import { type Career, careerByDay, careerNow } from '@/domain/life/career';
 import { type DayPay, dailyPay, type Wallet, wallet } from '@/domain/life/economy';
+import { type GoalProgress, goalProgress } from '@/domain/life/goals';
 import { glowingRunByDay, happiness, type Mood, moodFor } from '@/domain/life/happiness';
 import { type HobbyMastery, masteryNow } from '@/domain/life/mastery';
 import { type RoomLife, roomLife } from '@/domain/life/room';
@@ -44,6 +45,8 @@ export type Life = {
   mastery: Partial<Record<Hobby, HobbyMastery>>;
   /** Visitors, desk and hobby props the room shows right now. */
   room: RoomLife;
+  /** Where each of the user's goals stands this week and on its path. */
+  goals: GoalProgress[];
 };
 
 /** John's life right now, derived from history, the day plan and purchases. */
@@ -51,6 +54,8 @@ export function useLife(): Life {
   const progress = useProgress();
   const day = useAppStore((s) => s.day);
   const goal = useAppStore((s) => s.goalMinutes);
+  const goals = useAppStore((s) => s.goals);
+  const goalTargets = useAppStore((s) => s.goalTargets);
   const startedAt = useAppStore((s) => s.baselineStartedAt) ?? undefined;
   const vacationDays = useAppStore((s) => s.vacationDays);
   const placements = useAppStore((s) => s.placements);
@@ -115,6 +120,9 @@ export function useLife(): Life {
       careerToday.rank.id,
       mastery,
       dayKey(now),
+    ),
+    goals: goals.map((g) =>
+      goalProgress(g, progress.summaries, { plan: day, goalMinutes: goal }, now, goalTargets),
     ),
   };
 }
