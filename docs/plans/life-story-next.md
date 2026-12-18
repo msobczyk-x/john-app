@@ -152,13 +152,13 @@ src/domain/__tests__/wishes.test.ts` → 13 passed (all-settling week has no
     stored one (28-day, 31,647); a screenshot taken in that second looks like the data
     changed
 
-- [ ] T6: Gate C onboarding e2e test — covers R7
+- [x] T6: Gate C onboarding e2e test — covers R7
       done when:
   - an `argent-qa-e2e` YAML for welcome → goal → meet John → permissions →
     apps picker → your day → Home is committed
   - it passes twice in a row via `e2e-execute`
   - Gate C box ticked
-    branch: plan/life-story-next/t6-onboarding-e2e · base: plan/life-story-next/t5-room-fps · PR: —
+    branch: plan/life-story-next/t6-onboarding-e2e · base: plan/life-story-next/t5-room-fps · PR: none, no git remote (commit e5ebc75)
     evidence:
   - YAML committed → pass → `.argent/e2e/qa-onboarding-first-run.yaml`
     → 52 steps: launch, dev Reset app, then every onboarding step gated by
@@ -184,6 +184,16 @@ src/domain/__tests__/wishes.test.ts` → 13 passed (all-settling week has no
   - Gate C box ticked with the screenshot path
     branch: plan/life-story-next/t7-widget · base: plan/life-story-next/t6-onboarding-e2e · PR: —
     evidence:
+  - widget on the simulator home screen matches Home → pass → argent
+    `describe` + full-resolution `screenshot` at 16:20 →
+    `docs/qa/widget-working.png`; the widget reads "John is working",
+    "Work · until 17:00", flame 28, money 31,647, with John's desk frame;
+    Home at the same minute read "John is working", 28-day streak, 31,647
+  - Gate C box ticked → pass → docs/test-gates.md
+  - no code change: the widget (`src/widgets/`) already sends one timeline
+    entry per block boundary; the timeline switching to another activity
+    while the app is closed is not shown here (it needs the real clock to
+    cross 17:00)
 
 - [ ] T8: Seasons and holidays — covers R9
       done when:

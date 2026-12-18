@@ -100,7 +100,10 @@ UI
       (`.argent/e2e/qa-onboarding-first-run.yaml`; run with
       `argent e2e run qa-onboarding-first-run --platform ios` on a dev build,
       Screen Time already authorized on the simulator).
-- [ ] The widget shows John's current activity.
+- [x] The widget shows John's current activity
+      (`docs/qa/widget-working.png`: during a work block the home-screen
+      widget shows John at his desk, "John is working · Work · until 17:00",
+      with the same streak and money as Home).
 
 ## Gate D — Validation
 
