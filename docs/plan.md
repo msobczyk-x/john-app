@@ -22,13 +22,13 @@ achievements. That work is committed:
 
 **john. pivot progress** (see [test-gates.md](test-gates.md) for what is verified):
 
-| Stage            | Commits            | State                                                                                                                                                                |
-| ---------------- | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A — Tech PoC     | `a3e3835`          | Code done; physical-iPhone checks and the Family Controls request are open                                                                                           |
-| B — Core game    | `24987c5..50405ac` | Built and checked on the simulator; screenshot diffs and profiling are open                                                                                          |
-| C — Habit engine | `ecb6ada..b790f0f` | Built, incl. vacation mode; a recorded onboarding e2e test is open                                                                                                   |
-| D — Validation   | `bfe8ff8..`        | Tooling ready (metrics, share, eas.json, docs/testflight.md); needs paid team                                                                                        |
-| E — Life story   | `b866b6e..f3d0863` | E.1 built (event stream, diary, payday story) and checked on the simulator; E.2 (weekly wish) built, simulator check open; E.3 built, simulator check open; E.4 open |
+| Stage            | Commits            | State                                                                                                                                                                                       |
+| ---------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A — Tech PoC     | `a3e3835`          | Code done; physical-iPhone checks and the Family Controls request are open                                                                                                                  |
+| B — Core game    | `24987c5..50405ac` | Built and checked on the simulator; screenshot diffs and profiling are open                                                                                                                 |
+| C — Habit engine | `ecb6ada..b790f0f` | Built, incl. vacation mode; a recorded onboarding e2e test is open                                                                                                                          |
+| D — Validation   | `bfe8ff8..`        | Tooling ready (metrics, share, eas.json, docs/testflight.md); needs paid team                                                                                                               |
+| E — Life story   | `b866b6e..ea0b34c` | E.1 built (event stream, diary, payday story) and checked on the simulator; E.2 (weekly wish) built, simulator check open; E.3 built, simulator check open; E.4 built, simulator check open |
 
 **The concept changes** ([ADR 0004](adr/0004-pivot-to-john-life-sim.md)): the
 companion becomes **John**, a pixel-art person whose day follows the user's
@@ -285,7 +285,8 @@ stream or a selector, and none rewards opening the app.
 4. **The room tells the story.** Visitors (a cat on the sill during a 3-day
    streak, a friend when John is glowing), a desk that grows with his rank and
    hobby trophies. Cosmetic selectors over state; only a first arrival is an
-   event.
+   event. A bird comes the week a wish comes true. `pnpm room <dir>` renders
+   preview PNGs of the room for a set of life states.
 
 ### Later
 
