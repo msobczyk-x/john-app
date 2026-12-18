@@ -97,13 +97,14 @@ src/domain/__tests__/wishes.test.ts` → 13 passed (all-settling week has no
     "Have 2 good days … 1 of 2 · +60 Life Points" (target 3 scaled to 4 days); re-checked after review and simplify (same text); the test now pins the
     concrete target (good-days, 3 → 2) instead of re-deriving the formula
 
-- [ ] T4: Gate B screenshot diffs of the 4 activity states in light and dark — covers R5
+- [x] T4: Gate B screenshot diffs of the 4 activity states in light and dark — covers R5
       done when:
   - baseline PNGs for coffee, working, hobby, sleeping × light, dark are saved
     under docs/qa/baselines/
   - `screenshot-diff` of a fresh capture against each baseline reports a match
   - Gate B box ticked with the paths
-    branch: plan/life-story-next/t4-screenshot-diffs · base: plan/life-story-next/t3-first-wish · PR: —
+    branch: plan/life-story-next/t4-screenshot-diffs · base: plan/life-story-next/t3-first-wish · PR: none,
+    no git remote (commits 232aec9, bafa51f)
     evidence:
   - 8 baselines saved → pass → argent `screenshot` scale 1, iPhone 17 Pro, Reduce
     Motion on, clock pinned to 07:30/11:00/18:00/23:00 → docs/qa/baselines/home-{coffee,
@@ -125,6 +126,30 @@ src/domain/__tests__/wishes.test.ts` → 13 passed (all-settling week has no
   - if below 60 fps, the cause is fixed and the run repeated
     branch: plan/life-story-next/t5-room-fps · base: plan/life-story-next/t4-screenshot-diffs · PR: —
     evidence:
+  - profile before → fail → argent native profiler (Time Profiler, 10 s) +
+    requestAnimationFrame counter on Home, room animating → JS 58.3 fps, 22 frames
+    > 20 ms, worst 43 ms; JS thread 1,675 ms sampled (41.7%, red)
+  - limiting factor → found → same counter with Reduce Motion (room frozen) →
+    60.0 fps, 0 long frames: the 700 ms sprite step re-rendering RoomScene in React
+  - fix → useFrameLoop returns a shared value stepped by useFrameCallback on the UI
+    thread; the canvas redraws only when the step changes
+  - profile after → pass → JS 60.0 fps, 0 frames > 20 ms, worst 17 ms; JS thread no
+    longer a hotspot; main thread hotspots yellow only (worklets flush, Metal encode,
+    which includes the streak flame redrawing every frame by design)
+  - room still animates → pass → six captures 0.3 s apart alternate between two room
+    hashes
+  - Reduce Motion holds frame 0 → pass → `screenshot-diff` vs home-working-light and
+    home-sleeping-light (jump from 11:00 to 23:00 without scrolling) → 0% each; this
+    also covers the T4 stale-picture finding for that path
+  - Gate B box ticked with the numbers; `pnpm check` exit 0, jest 183 passed
+  - simplify: the frame callback now runs only when the scene can animate (not under
+    Reduce Motion, not for one-frame scenes); re-verified after it → JS 60.0 fps, 0
+    long frames, room hashes alternate, home-hobby-light 0% under Reduce Motion
+  - review: `/code-review` low found nothing
+  - open finding for the final report: right after launch Home paints a different
+    history for about a second (35-day streak, 24,443 money) before settling on the
+    stored one (28-day, 31,647); a screenshot taken in that second looks like the data
+    changed
 
 - [ ] T6: Gate C onboarding e2e test — covers R7
       done when:
