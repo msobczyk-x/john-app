@@ -1,12 +1,11 @@
 import { type GoalId, MAX_GOALS } from '@/domain/life/goals';
-
-const COUNT_WORD = ['none', 'one', 'two', 'three', 'four', 'five'];
+import { countWord } from '@/features/life/copy';
 
 /** What John says before he asks about goals. */
 export const INTRO_LINES = [
   "Oh, hi! I'm John. I just moved in.",
   "Here's the thing: my life follows yours. When you put the phone down, I get to live.",
-  `So, what do we want more of? Pick up to ${COUNT_WORD[MAX_GOALS]}.`,
+  `So, what do we want more of? Pick up to ${countWord(MAX_GOALS)}.`,
 ] as const;
 
 /** John's reply when a goal is picked. */
