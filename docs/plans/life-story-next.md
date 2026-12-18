@@ -46,12 +46,13 @@ local branch; push and PR are recorded as impossible.
 
 ## Tasks
 
-- [ ] T1: Make `pnpm check` green and add Gate E — covers R1, R2
+- [x] T1: Make `pnpm check` green and add Gate E — covers R1, R2
       done when:
   - `pnpm check` exits 0
   - docs/test-gates.md has a Gate E listing stage E's automated and simulator
     checks, ticked with evidence from the stage E work
-    branch: plan/life-story-next/t1-gate-e · base: main · PR: —
+    branch: plan/life-story-next/t1-gate-e · base: main · PR: none, no git remote
+    (commits 6b6a00d, 71876f5)
     evidence:
   - `pnpm check` exits 0 → pass → `pnpm check; echo $?` → `0` (lint, format,
     typecheck, 179 tests), re-verified after review and simplify; the fix is
@@ -68,6 +69,12 @@ local branch; push and PR are recorded as impossible.
   - simulator: Home room still shows the friend with the demo history
     branch: plan/life-story-next/t2-friend · base: plan/life-story-next/t1-gate-e · PR: —
     evidence:
+  - room.test.ts new cases → pass → `pnpm exec jest
+src/domain/__tests__/room.test.ts` → 16 passed after review and simplify (incl. a day off pausing the run;
+    each new case fails against the old behaviour); with the threshold set
+    back to 1, 2 fail (the test catches the old rule); full suite 179 passed
+  - simulator Home still shows the friend → pass → `await-ui-element` text on
+    the room image: "… A friend is visiting. …" (demo history glowing 28 days)
 
 - [ ] T3: A scaled first wish in the week settling-in ends — covers R4
       done when:
