@@ -20,6 +20,7 @@ export const icons = {
   calendar: icon('calendar', 'calendar_today'),
   trash: icon('trash', 'delete'),
   info: icon('info.circle', 'info'),
+  book: icon('book.closed', 'menu_book'),
 } satisfies Record<string, IconName>;
 
 /** Achievement and challenge ids → their icon. Unknown ids fall back to a leaf. */

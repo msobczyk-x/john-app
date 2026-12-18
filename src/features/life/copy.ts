@@ -39,3 +39,13 @@ export const MOOD_LABEL: Record<Mood, string> = {
 export function plural(n: number, one: string, many = `${one}s`): string {
   return `${n} ${n === 1 ? one : many}`;
 }
+
+/** A story day (YYYY-MM-DD) as "Monday, Nov 2". */
+export function formatStoryDay(day: string): string {
+  const [y, m, d] = day.split('-').map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString(undefined, {
+    weekday: 'long',
+    month: 'short',
+    day: 'numeric',
+  });
+}

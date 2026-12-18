@@ -46,6 +46,7 @@ export default function Home() {
   const today = life.today;
   const bonusTrimmed = today !== null && today.bonusKept < 1;
   // Wait for the first payday, so the settling-in card stays the focus before it.
+  const latest = life.story.findLast((e) => e.kind === 'moment');
   const savings = life.wallet.earnedMoney > 0 ? nextGoal(life.purchases, life.wallet.money) : null;
 
   return (
@@ -173,8 +174,30 @@ export default function Home() {
         </Animated.View>
       ) : null}
 
+      <Animated.View entering={enter(5)}>
+        <PressableScale
+          accessibilityRole="button"
+          accessibilityLabel={`John's diary. ${latest?.text ?? 'No entries yet'}`}
+          pressedScale={0.98}
+          onPress={() => router.push('/diary')}
+        >
+          <Card style={styles.diary}>
+            <View style={[styles.diaryIcon, { backgroundColor: colors.raised }]}>
+              <Icon name={icons.book} size={20} color={colors.accent} />
+            </View>
+            <View style={styles.payText}>
+              <AppText variant="heading">John&apos;s diary</AppText>
+              <AppText variant="caption" tone="muted" numberOfLines={1}>
+                {latest?.text ?? 'His first entry comes when today ends.'}
+              </AppText>
+            </View>
+            <Icon name={icons.chevron} size={14} color={colors.inkMuted} />
+          </Card>
+        </PressableScale>
+      </Animated.View>
+
       {usage ? (
-        <Animated.View entering={enter(5)}>
+        <Animated.View entering={enter(6)}>
           <PressableScale
             accessibilityRole="button"
             accessibilityLabel={`Free screen time, ${usage.used} of ${usage.group.dailyLimitMin} minutes used`}
@@ -295,4 +318,12 @@ const styles = StyleSheet.create({
   },
   statPress: { flex: 1 },
   budget: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  diary: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  diaryIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: radius.sm,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
 });
