@@ -24,7 +24,7 @@ export const icons = {
   briefcase: icon('briefcase', 'work'),
 } satisfies Record<string, IconName>;
 
-/** Achievement, wish and hobby ids → their icon. Unknown ids fall back to a leaf. */
+/** Achievement, wish, hobby and visitor ids → their icon. Unknown ids fall back to a leaf. */
 const byId: Record<string, IconName> = {
   // achievements
   'first-good-day': icon('sun.max', 'wb_sunny'),
@@ -45,6 +45,10 @@ const byId: Record<string, IconName> = {
   guitar: icon('guitars', 'music_note'),
   training: icon('figure.run', 'fitness_center'),
   painting: icon('paintbrush', 'palette'),
+  // visitors
+  cat: icon('cat.fill', 'pets'),
+  friend: icon('person.2.fill', 'group'),
+  bird: icon('bird.fill', 'flutter_dash'),
 };
 
 export function iconFor(id: string): IconName {

@@ -4,6 +4,7 @@ import { Modal, StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import { ACHIEVEMENTS } from '@/domain/gamification/achievements';
+import { VISITORS } from '@/domain/life/room';
 import { eventsAfter, eventsOn } from '@/domain/life/story/story';
 import { WISHES } from '@/domain/life/story/wishes';
 import {
@@ -26,9 +27,8 @@ import { useProgress } from './useProgress';
 
 /**
  * Payday: the first visit after a day ends shows what John earned for it, how
- * his day went, and any wishes, promotions, hobby levels and achievements
- * since the last visit
- * (confetti once).
+ * his day went, and any wishes, promotions, hobby levels, visitors and
+ * achievements since the last visit (confetti once).
  * Shown once per day, based on the story cursor in the store.
  */
 export function Celebrations() {
@@ -52,6 +52,9 @@ export function Celebrations() {
   );
   const promotions = unseen.flatMap((e) => (e.kind === 'promotion' ? [e] : []));
   const masteries = unseen.flatMap((e) => (e.kind === 'mastery' ? [e] : []));
+  const visitors = unseen.flatMap((e) =>
+    e.kind === 'visitor' ? VISITORS.filter((v) => v.id === e.visitor).map((v) => ({ e, v })) : [],
+  );
   const payday =
     !!lastPaid &&
     (seenStoryDay ?? '') < lastPaid.day &&
@@ -60,7 +63,8 @@ export function Celebrations() {
       unlocked.length > 0 ||
       wishes.length > 0 ||
       promotions.length > 0 ||
-      masteries.length > 0);
+      masteries.length > 0 ||
+      visitors.length > 0);
   const paidDay = lastPaid ? progress.summaries.find((s) => s.day === lastPaid.day) : undefined;
   const amounts = [
     lastPaid?.money ? `+${formatCoins(lastPaid.money)} coins` : null,
@@ -160,6 +164,23 @@ export function Celebrations() {
                       <Icon name={iconFor(e.hobby)} size={20} color={colors.accent} />
                     </View>
                     <AppText variant="heading">{masteryCopy(e.hobby, e.level)}</AppText>
+                  </View>
+                ))}
+              </View>
+            ) : null}
+            {visitors.length ? (
+              <View style={[styles.section, { borderTopColor: colors.hairline }]}>
+                <AppText variant="caption" tone="muted" align="center">
+                  {visitors.length === 1 ? 'A visitor' : 'Visitors'}
+                </AppText>
+                {visitors.map(({ e, v }) => (
+                  <View key={e.id} style={styles.achievement}>
+                    <View style={[styles.iconTile, { backgroundColor: colors.surface }]}>
+                      <Icon name={iconFor(v.id)} size={20} color={colors.accent} />
+                    </View>
+                    <AppText variant="body" style={styles.wishText}>
+                      {v.arrival}
+                    </AppText>
                   </View>
                 ))}
               </View>

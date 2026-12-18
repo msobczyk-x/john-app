@@ -1,0 +1,133 @@
+import { computeStreak } from '../gamification/streaks';
+import type { DaySummary } from '../gamification/summary';
+import { careerByDay } from '../life/career';
+import { type LifeState, roomLife } from '../life/room';
+import { DEFAULT_DAY } from '../life/schedule';
+import { lifeStory } from '../life/story/story';
+import type { LifeEvent } from '../life/story/types';
+
+/** 2026-11-02 is a Monday. */
+const start = (i: number) => new Date(2026, 10, 2 + i).getTime();
+const dayOf = (i: number) => {
+  const d = new Date(start(i));
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+
+function summary(i: number, over: Partial<DaySummary> = {}): DaySummary {
+  return {
+    day: dayOf(i),
+    start: start(i),
+    final: true,
+    baseline: false,
+    groups: [{ groupId: 'd', used: 180, limit: 240, reached: false }],
+    totalUsed: 180,
+    urgesResisted: 2,
+    unlocks: 0,
+    mediumUnlocks: 0,
+    hardPasses: 0,
+    brokeEnforcement: false,
+    vacation: false,
+    success: true,
+    ...over,
+  };
+}
+
+/** A day that breaks the streak and drags happiness down. */
+const slip: Partial<DaySummary> = {
+  groups: [{ groupId: 'd', used: 300, limit: 240, reached: true }],
+  success: false,
+  unlocks: 2,
+};
+
+function story(summaries: DaySummary[]): LifeEvent[] {
+  const streak = computeStreak(summaries);
+  return lifeStory({
+    summaries,
+    pay: [],
+    streakAfterDay: streak.afterDay,
+    career: careerByDay(summaries, DEFAULT_DAY),
+    baseline: 360,
+    day: DEFAULT_DAY,
+  });
+}
+
+const arrivals = (events: LifeEvent[]) =>
+  events.flatMap((e) => (e.kind === 'visitor' ? [{ day: e.day, visitor: e.visitor }] : []));
+
+const calm: LifeState = { streak: 0, mood: 'content', wishDone: false };
+
+describe('roomLife', () => {
+  it('brings the cat from a 3-day streak', () => {
+    expect(roomLife({ ...calm, streak: 2 }, 'intern', {}).visitors).toEqual([]);
+    expect(roomLife({ ...calm, streak: 3 }, 'intern', {}).visitors).toEqual(['cat']);
+  });
+
+  it('brings a friend only when John is glowing', () => {
+    expect(roomLife({ ...calm, mood: 'happy' }, 'intern', {}).visitors).toEqual([]);
+    expect(roomLife({ ...calm, mood: 'glowing' }, 'intern', {}).visitors).toEqual(['friend']);
+  });
+
+  it("brings a bird once this week's wish came true", () => {
+    expect(roomLife({ ...calm, wishDone: true }, 'intern', {}).visitors).toEqual(['bird']);
+    expect(roomLife({ streak: 9, mood: 'glowing', wishDone: true }, 'intern', {}).visitors).toEqual(
+      ['cat', 'friend', 'bird'],
+    );
+  });
+
+  it.each([
+    ['intern', 0],
+    ['junior', 0],
+    ['associate', 1],
+    ['senior', 1],
+    ['lead', 2],
+    ['director', 2],
+  ] as const)('gives a %s desk tier %i', (rank, tier) => {
+    expect(roomLife(calm, rank, {}).desk).toBe(tier);
+  });
+
+  it('shows a prop for each hobby John is a Regular at or better', () => {
+    const life = roomLife(calm, 'intern', {
+      guitar: { level: 2 },
+      reading: { level: 3 },
+      painting: { level: 5 },
+    });
+    expect(life.props).toEqual(['reading', 'painting']);
+  });
+});
+
+describe('visitor events', () => {
+  it('fires on the first finished day a visitor arrives, and never again', () => {
+    // Streak hits 3 on day 2, breaks on day 3, is back at 3 on day 6.
+    const days = Array.from({ length: 8 }, (_, i) => summary(i, i === 3 ? slip : {}));
+    const cats = arrivals(story(days)).filter((a) => a.visitor === 'cat');
+    expect(cats).toEqual([{ day: dayOf(2), visitor: 'cat' }]);
+  });
+
+  it('does not fire for today, which has not finished', () => {
+    const days = [summary(0), summary(1), summary(2, { final: false })];
+    expect(arrivals(story(days)).filter((a) => a.visitor === 'cat')).toEqual([]);
+  });
+
+  it('brings the friend on the first glowing day', () => {
+    // Two rough days to start: the last week is glowing again from day 7.
+    const days = Array.from({ length: 10 }, (_, i) => summary(i, i < 2 ? slip : {}));
+    const friend = arrivals(story(days)).filter((a) => a.visitor === 'friend');
+    expect(friend).toEqual([{ day: dayOf(7), visitor: 'friend' }]);
+  });
+
+  it('brings the bird on the day the wish comes true', () => {
+    const events = story(Array.from({ length: 7 }, (_, i) => summary(i)));
+    const wish = events.find((e) => e.kind === 'wish');
+    expect(wish).toBeDefined();
+    expect(arrivals(events).filter((a) => a.visitor === 'bird')).toEqual([
+      { day: wish!.day, visitor: 'bird' },
+    ]);
+  });
+
+  it('keeps each id unique across visitors', () => {
+    const events = story(Array.from({ length: 14 }, (_, i) => summary(i)));
+    const ids = events.filter((e) => e.kind === 'visitor').map((e) => e.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(ids).toHaveLength(3);
+  });
+});

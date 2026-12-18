@@ -1,0 +1,71 @@
+import type { RankId } from './career';
+import type { Mood } from './happiness';
+import { HOBBIES, type Hobby } from './schedule';
+
+/** What the room reads from John's life: today's streak, mood and wish. */
+export type LifeState = { streak: number; mood: Mood; wishDone: boolean };
+
+export type VisitorId = 'cat' | 'friend' | 'bird';
+
+export type Visitor = {
+  id: VisitorId;
+  /** Starts a sentence, e.g. "A cat is on the windowsill." */
+  name: string;
+  /** Present while this holds; when it stops, the visitor is simply not there. */
+  when: (s: LifeState) => boolean;
+  /** Diary line, in John's voice, for the first day the visitor ever came. */
+  arrival: string;
+};
+
+export const CAT_STREAK = 3;
+
+export const VISITORS: readonly Visitor[] = [
+  {
+    id: 'cat',
+    name: 'A cat',
+    when: (s) => s.streak >= CAT_STREAK,
+    arrival: 'A ginger cat has started napping on my windowsill. I think she likes it here.',
+  },
+  {
+    id: 'friend',
+    name: 'A friend',
+    when: (s) => s.mood === 'glowing',
+    arrival: 'An old friend dropped by with snacks. Said I seem really well lately.',
+  },
+  {
+    id: 'bird',
+    name: 'A bird',
+    when: (s) => s.wishDone,
+    arrival: 'A little bluebird came to the window. I left some crumbs out for it.',
+  },
+];
+
+/** How grand John's desk is: 0 intern/junior, 1 associate/senior, 2 lead/director. */
+export type DeskTier = 0 | 1 | 2;
+
+const DESK_TIER: Record<RankId, DeskTier> = {
+  intern: 0,
+  junior: 0,
+  associate: 1,
+  senior: 1,
+  lead: 2,
+  director: 2,
+};
+
+/** Hobby level that earns the hobby a prop in the room ("Regular"). */
+export const PROP_LEVEL = 3;
+
+/** The cosmetic side of John's life, as the room shows it. Nothing here is ever taken as a penalty. */
+export type RoomLife = { visitors: VisitorId[]; desk: DeskTier; props: Hobby[] };
+
+export function roomLife(
+  state: LifeState,
+  rank: RankId,
+  mastery: Partial<Record<Hobby, { level: number }>>,
+): RoomLife {
+  return {
+    visitors: VISITORS.filter((v) => v.when(state)).map((v) => v.id),
+    desk: DESK_TIER[rank],
+    props: HOBBIES.filter((h) => (mastery[h]?.level ?? 0) >= PROP_LEVEL),
+  };
+}

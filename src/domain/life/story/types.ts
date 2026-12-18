@@ -1,6 +1,7 @@
 import type { DaySummary } from '../../gamification/summary';
 import type { CareerByDay, RankId } from '../career';
 import type { DayPay } from '../economy';
+import type { VisitorId } from '../room';
 import type { Hobby, JohnActivity, LifeBlock } from '../schedule';
 import type { WishId } from './wishes';
 
@@ -14,7 +15,8 @@ export type LifeEvent =
   | (Base & { kind: 'achievement'; achievementId: string })
   | (Base & { kind: 'wish'; wish: WishId; lifePoints: number })
   | (Base & { kind: 'promotion'; rank: RankId })
-  | (Base & { kind: 'mastery'; hobby: Hobby; level: number });
+  | (Base & { kind: 'mastery'; hobby: Hobby; level: number })
+  | (Base & { kind: 'visitor'; visitor: VisitorId });
 
 export type LifeContext = {
   summaries: DaySummary[];

@@ -2,6 +2,7 @@ import { FlatList, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ACHIEVEMENTS } from '@/domain/gamification/achievements';
+import { VISITORS } from '@/domain/life/room';
 import { storyByDay } from '@/domain/life/story/story';
 import type { LifeEvent } from '@/domain/life/story/types';
 import { WISHES } from '@/domain/life/story/wishes';
@@ -49,6 +50,9 @@ function DayEntry({ day, events }: { day: string; events: LifeEvent[] }) {
   );
   const promotions = events.flatMap((e) => (e.kind === 'promotion' ? [e] : []));
   const masteries = events.flatMap((e) => (e.kind === 'mastery' ? [e] : []));
+  const visitors = events.flatMap((e) =>
+    e.kind === 'visitor' ? VISITORS.filter((v) => v.id === e.visitor).map((v) => ({ e, v })) : [],
+  );
 
   return (
     <Card style={styles.entry}>
@@ -105,6 +109,14 @@ function DayEntry({ day, events }: { day: string; events: LifeEvent[] }) {
           </View>
         );
       })}
+      {visitors.map(({ e, v }) => (
+        <View key={e.id} style={styles.achievement} accessible accessibilityLabel={v.arrival}>
+          <Icon name={iconFor(v.id)} size={18} color={colors.accent} />
+          <AppText variant="caption" tone="secondary" style={styles.wish}>
+            {v.arrival}
+          </AppText>
+        </View>
+      ))}
       {achievements.map((a) => (
         <View
           key={a.id}

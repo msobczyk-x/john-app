@@ -3,6 +3,7 @@ import { type Career, careerByDay, careerNow } from '@/domain/life/career';
 import { type DayPay, dailyPay, type Wallet, wallet } from '@/domain/life/economy';
 import { happiness, type Mood, moodFor } from '@/domain/life/happiness';
 import { type HobbyMastery, masteryNow } from '@/domain/life/mastery';
+import { type RoomLife, roomLife } from '@/domain/life/room';
 import {
   activityFor,
   blockAt,
@@ -40,6 +41,8 @@ export type Life = {
   career: Career;
   /** Level of each hobby John owns. */
   mastery: Partial<Record<Hobby, HobbyMastery>>;
+  /** Visitors, desk and hobby props the room shows right now. */
+  room: RoomLife;
 };
 
 /** John's life right now, derived from history, the day plan and purchases. */
@@ -79,9 +82,13 @@ export function useLife(): Life {
   const hobbies = ownedHobbies(purchases);
   const block = away ? null : blockAt(day, new Date(now));
   const value = happiness(progress.summaries);
-  const room = furnishing(purchases, placements);
+  const furnished = furnishing(purchases, placements);
   const furniture: Partial<Record<RoomSlot, string>> = {};
-  for (const [slot, item] of Object.entries(room)) furniture[slot as RoomSlot] = item.id;
+  for (const [slot, item] of Object.entries(furnished)) furniture[slot as RoomSlot] = item.id;
+  const mood = moodFor(value);
+  const wish = currentWish(progress.summaries, progress.baseline, now);
+  const careerToday = careerNow(progress.summaries, day, startedAt, career);
+  const mastery = masteryNow(progress.summaries, day, hobbies, startedAt);
   return {
     activity: away ? 'vacation' : activityFor(block),
     block,
@@ -89,14 +96,19 @@ export function useLife(): Life {
     pay,
     wallet: wallet(pay, spent(purchases), eventRewards(story)),
     happiness: value,
-    mood: moodFor(value),
+    mood,
     streak: progress.streak.current,
     purchases,
     furniture,
     hobbies,
     story,
-    wish: currentWish(progress.summaries, progress.baseline, now),
-    career: careerNow(progress.summaries, day, startedAt, career),
-    mastery: masteryNow(progress.summaries, day, hobbies, startedAt),
+    wish,
+    career: careerToday,
+    mastery,
+    room: roomLife(
+      { streak: progress.streak.current, mood, wishDone: wish?.done ?? false },
+      careerToday.rank.id,
+      mastery,
+    ),
   };
 }
