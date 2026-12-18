@@ -10,6 +10,7 @@ import { baselineDaysLeft, BASELINE_DAYS } from '@/domain/usage/usage';
 import { blockLine, formatCoins, formatMinutes, MOOD_LABEL, STATUS } from '@/features/life/copy';
 import { SavingsCard } from '@/features/life/SavingsCard';
 import { useLife } from '@/features/life/useLife';
+import { WishCard } from '@/features/life/WishCard';
 import { useTodayUsage } from '@/features/today/useTodayUsage';
 import { FEATURES } from '@/screentime/permissions';
 import { useAppStore } from '@/stores/app-store';
@@ -174,7 +175,13 @@ export default function Home() {
         </Animated.View>
       ) : null}
 
-      <Animated.View entering={enter(5)}>
+      {life.wish ? (
+        <Animated.View entering={enter(5)}>
+          <WishCard status={life.wish} />
+        </Animated.View>
+      ) : null}
+
+      <Animated.View entering={enter(6)}>
         <PressableScale
           accessibilityRole="button"
           accessibilityLabel={`John's diary. ${latest?.text ?? 'No entries yet'}`}
@@ -197,7 +204,7 @@ export default function Home() {
       </Animated.View>
 
       {usage ? (
-        <Animated.View entering={enter(6)}>
+        <Animated.View entering={enter(7)}>
           <PressableScale
             accessibilityRole="button"
             accessibilityLabel={`Free screen time, ${usage.used} of ${usage.group.dailyLimitMin} minutes used`}

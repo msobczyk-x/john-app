@@ -5,6 +5,7 @@ import Animated from 'react-native-reanimated';
 
 import { ACHIEVEMENTS } from '@/domain/gamification/achievements';
 import { eventsAfter, eventsOn } from '@/domain/life/story/story';
+import { WISHES } from '@/domain/life/story/wishes';
 import { formatCoins, formatMinutes, plural } from '@/features/life/copy';
 import { useLife } from '@/features/life/useLife';
 import { useAppStore } from '@/stores/app-store';
@@ -19,7 +20,8 @@ import { useProgress } from './useProgress';
 
 /**
  * Payday: the first visit after a day ends shows what John earned for it, how
- * his day went, and any achievements since the last visit (confetti once).
+ * his day went, and any wishes and achievements since the last visit
+ * (confetti once).
  * Shown once per day, based on the story cursor in the store.
  */
 export function Celebrations() {
@@ -34,13 +36,17 @@ export function Celebrations() {
   const moments = lastPaid
     ? eventsOn(life.story, lastPaid.day).flatMap((e) => (e.kind === 'moment' ? [e] : []))
     : [];
-  const unlocked = eventsAfter(life.story, seenStoryDay).flatMap((e) =>
+  const unseen = eventsAfter(life.story, seenStoryDay);
+  const unlocked = unseen.flatMap((e) =>
     e.kind === 'achievement' ? ACHIEVEMENTS.filter((a) => a.id === e.achievementId) : [],
+  );
+  const wishes = unseen.flatMap((e) =>
+    e.kind === 'wish' ? WISHES.filter((w) => w.id === e.wish).map((w) => ({ e, w })) : [],
   );
   const payday =
     !!lastPaid &&
     (seenStoryDay ?? '') < lastPaid.day &&
-    (earned || moments.length > 0 || unlocked.length > 0);
+    (earned || moments.length > 0 || unlocked.length > 0 || wishes.length > 0);
   const paidDay = lastPaid ? progress.summaries.find((s) => s.day === lastPaid.day) : undefined;
   const amounts = [
     lastPaid?.money ? `+${formatCoins(lastPaid.money)} coins` : null,
@@ -92,8 +98,26 @@ export function Celebrations() {
                 {m.text}
               </AppText>
             ))}
+            {wishes.map(({ e, w }) => (
+              <View key={e.id} style={[styles.section, { borderTopColor: colors.hairline }]}>
+                <AppText variant="caption" tone="muted" align="center">
+                  Wish come true
+                </AppText>
+                <View style={styles.achievement}>
+                  <View style={[styles.iconTile, { backgroundColor: colors.surface }]}>
+                    <Icon name={iconFor(w.id)} size={20} color={colors.accent} />
+                  </View>
+                  <AppText variant="heading" style={styles.wishText}>
+                    {w.want}
+                  </AppText>
+                </View>
+                <AppText variant="heading" tone="accent" align="center">
+                  +{formatCoins(e.lifePoints)} Life Points
+                </AppText>
+              </View>
+            ))}
             {unlocked.length ? (
-              <View style={[styles.achievements, { borderTopColor: colors.hairline }]}>
+              <View style={[styles.section, { borderTopColor: colors.hairline }]}>
                 <AppText variant="caption" tone="muted" align="center">
                   {unlocked.length === 1 ? 'New achievement' : 'New achievements'}
                 </AppText>
@@ -136,13 +160,14 @@ const styles = StyleSheet.create({
   levelCard: { alignItems: 'center', gap: space.sm, padding: space.lg, minWidth: 280 },
   payArt: { borderRadius: radius.md, overflow: 'hidden', marginBottom: space.sm },
   moment: { maxWidth: 280 },
-  achievements: {
+  section: {
     alignSelf: 'stretch',
     gap: space.sm,
     borderTopWidth: StyleSheet.hairlineWidth,
     paddingTop: space.sm,
   },
   achievement: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  wishText: { flexShrink: 1, maxWidth: 220 },
   iconTile: {
     width: 40,
     height: 40,

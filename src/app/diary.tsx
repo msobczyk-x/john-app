@@ -4,7 +4,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ACHIEVEMENTS } from '@/domain/gamification/achievements';
 import { storyByDay } from '@/domain/life/story/story';
 import type { LifeEvent } from '@/domain/life/story/types';
-import { formatStoryDay } from '@/features/life/copy';
+import { WISHES } from '@/domain/life/story/wishes';
+import { formatCoins, formatStoryDay } from '@/features/life/copy';
 import { useLife } from '@/features/life/useLife';
 import { AppText, Card, Icon } from '@/ui/components';
 import { iconFor } from '@/ui/icons';
@@ -43,6 +44,9 @@ function DayEntry({ day, events }: { day: string; events: LifeEvent[] }) {
   const achievements = events.flatMap((e) =>
     e.kind === 'achievement' ? ACHIEVEMENTS.filter((a) => a.id === e.achievementId) : [],
   );
+  const wishes = events.flatMap((e) =>
+    e.kind === 'wish' ? WISHES.filter((w) => w.id === e.wish).map((w) => ({ e, w })) : [],
+  );
 
   return (
     <Card style={styles.entry}>
@@ -63,6 +67,19 @@ function DayEntry({ day, events }: { day: string; events: LifeEvent[] }) {
           ))}
         </View>
       </View>
+      {wishes.map(({ e, w }) => (
+        <View
+          key={e.id}
+          style={styles.achievement}
+          accessible
+          accessibilityLabel={`Wish come true: ${w.want} Plus ${e.lifePoints} Life Points`}
+        >
+          <Icon name={iconFor(w.id)} size={18} color={colors.accent} />
+          <AppText variant="caption" tone="secondary" style={styles.wish}>
+            Wish come true: {w.want} +{formatCoins(e.lifePoints)} Life Points
+          </AppText>
+        </View>
+      ))}
       {achievements.map((a) => (
         <View
           key={a.id}
@@ -87,4 +104,5 @@ const styles = StyleSheet.create({
   art: { borderRadius: radius.sm, overflow: 'hidden', alignSelf: 'flex-start' },
   text: { flex: 1, gap: 4 },
   achievement: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
+  wish: { flex: 1 },
 });

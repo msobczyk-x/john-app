@@ -5,6 +5,7 @@ import { activityFor, blockAt, type JohnActivity, type LifeBlock } from '@/domai
 import { furnishing, ownedHobbies, type Purchase, spent } from '@/domain/life/shop';
 import { eventRewards, lifeStory } from '@/domain/life/story/story';
 import type { LifeEvent } from '@/domain/life/story/types';
+import { currentWish, type WishStatus } from '@/domain/life/story/wishes';
 import { onVacation } from '@/domain/life/vacation';
 import { useProgress } from '@/features/progress/useProgress';
 import { useAppStore } from '@/stores/app-store';
@@ -25,6 +26,8 @@ export type Life = {
   hobbies: ReturnType<typeof ownedHobbies>;
   /** Everything that happened to John, oldest day first. */
   story: LifeEvent[];
+  /** This week's wish, or null while John is settling in. */
+  wish: WishStatus | null;
 };
 
 /** John's life right now, derived from history, the day plan and purchases. */
@@ -74,5 +77,6 @@ export function useLife(): Life {
     furniture,
     hobbies: ownedHobbies(purchases),
     story,
+    wish: currentWish(progress.summaries, progress.baseline, now),
   };
 }
