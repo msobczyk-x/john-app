@@ -2,27 +2,28 @@ import { useRouter } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
-import { type Goal, useAppStore } from '@/stores/app-store';
+import type { GoalId } from '@/domain/life/goals';
+import { useAppStore } from '@/stores/app-store';
 import { AppText, Button, Icon, PressableScale, Screen } from '@/ui/components';
 import type { IconName } from '@/ui/icons';
 import { enter } from '@/ui/motion';
 import { fieldStyle, radius, space, useTheme } from '@/ui/theme';
 
-const GOALS: { goal: Goal; icon: IconName; title: string; body: string }[] = [
+const GOALS: { goal: GoalId; icon: IconName; title: string; body: string }[] = [
   {
-    goal: 'less-scrolling',
+    goal: 'scroll-less',
     icon: { ios: 'wind', android: 'air' },
     title: 'Stop doom-scrolling',
     body: 'Break the endless feed loop',
   },
   {
-    goal: 'better-sleep',
+    goal: 'sleep-better',
     icon: { ios: 'moon', android: 'bedtime' },
     title: 'Sleep better',
     body: 'Keep the phone out of bedtime',
   },
   {
-    goal: 'more-focus',
+    goal: 'focus-work',
     icon: { ios: 'scope', android: 'target' },
     title: 'Focus deeper',
     body: 'Protect time for real work',
@@ -38,8 +39,8 @@ const GOALS: { goal: Goal; icon: IconName; title: string; body: string }[] = [
 export default function GoalScreen() {
   const router = useRouter();
   const { colors } = useTheme();
-  const goal = useAppStore((s) => s.goal);
-  const setGoal = useAppStore((s) => s.setGoal);
+  const goal = useAppStore((s) => s.goals[0]);
+  const setGoals = useAppStore((s) => s.setGoals);
 
   return (
     <Screen
@@ -57,7 +58,7 @@ export default function GoalScreen() {
             <PressableScale
               accessibilityRole="radio"
               accessibilityState={{ selected: active }}
-              onPress={() => setGoal(g.goal)}
+              onPress={() => setGoals([g.goal])}
               pressedScale={0.98}
               style={[styles.option, fieldStyle(colors, active), styles.optionRadius]}
             >

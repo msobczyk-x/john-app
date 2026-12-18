@@ -45,6 +45,7 @@ Decisions at a glance:
 - Platforms: iOS-only MVP, Android parked ([ADR 0006](adr/0006-ios-only-mvp-android-parked.md)).
 - Economy: earnings derived from history, purchases in a ledger, no punishment ([ADR 0007](adr/0007-economy-derived-earnings-purchase-ledger.md)).
 - Story: everything that happens to John is one derived event stream ([ADR 0008](adr/0008-life-event-stream.md)).
+- Goals: 1–3 shared goals counted in kept days, cosmetic milestones ([ADR 0010](adr/0010-shared-goals.md)).
 
 ## 2. Product core
 
@@ -287,6 +288,15 @@ stream or a selector, and none rewards opening the app.
    hobby trophies. Cosmetic selectors over state; only a first arrival is an
    event. A bird comes the week a wish comes true. `pnpm room <dir>` renders
    preview PNGs of the room for a set of life states.
+
+### F. Goals with John — [gate](test-gates.md#gate-f--goals-with-john) · [ADR 0010](adr/0010-shared-goals.md)
+
+Plan: [plans/john-goals.md](plans/john-goals.md). Onboarding opens as a
+conversation with John. The user picks 1–3 shared goals (scroll less, sleep
+better, focus at work, more hobby time, be present), each counted in kept days
+from stored history. John follows them on Home, in his diary and payday lines,
+in the room and album at milestones, and in a weekly check-in that tunes or
+swaps a goal.
 
 ### Later
 

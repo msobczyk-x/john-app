@@ -92,10 +92,30 @@ function covers([start, end]: [number, number], minute: number): boolean {
   );
 }
 
+/**
+ * The block running at `date` and when this occurrence of it started, if any.
+ * An overnight block belongs to the day it started.
+ */
+export function occurrenceAt(
+  blocks: LifeBlock[],
+  date: Date,
+): { block: LifeBlock; startedAt: number } | null {
+  const minute = weekMinute(date);
+  for (const block of blocks) {
+    const o = occurrences(block).find((occ) => covers(occ, minute));
+    if (!o) continue;
+    const since = (minute - o[0] + WEEK_MIN) % WEEK_MIN;
+    const startedAt = new Date(date);
+    startedAt.setSeconds(0, 0);
+    startedAt.setMinutes(startedAt.getMinutes() - since);
+    return { block, startedAt: startedAt.getTime() };
+  }
+  return null;
+}
+
 /** The block running at `date`, if any. An overnight block belongs to the day it started. */
 export function blockAt(blocks: LifeBlock[], date: Date): LifeBlock | null {
-  const minute = weekMinute(date);
-  return blocks.find((b) => occurrences(b).some((o) => covers(o, minute))) ?? null;
+  return occurrenceAt(blocks, date)?.block ?? null;
 }
 
 export type BlockHoursOptions = {

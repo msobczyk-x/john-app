@@ -1,7 +1,8 @@
 import { RECAP_MOMENTS, weekRecap, weeklyReflection } from '../gamification/reflection';
 import type { DaySummary } from '../gamification/summary';
 import type { LifeEvent } from '../life/story/types';
-import { weekStart, wishForWeek, type WishStatus } from '../life/story/wishes';
+import { wishForWeek, type WishStatus } from '../life/story/wishes';
+import { weekStart } from '../life/weeks';
 import { DAY_MS } from '../time';
 
 const monday = weekStart(new Date(2026, 10, 18).getTime()); // Mon 16 Nov 2026
@@ -18,6 +19,7 @@ function day(offset: number, over: Partial<DaySummary> = {}): DaySummary {
     totalUsed: 30,
     urgesResisted: 1,
     unlocks: 0,
+    unlocksByBlock: {},
     mediumUnlocks: 0,
     hardPasses: 0,
     brokeEnforcement: false,
