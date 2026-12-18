@@ -147,10 +147,15 @@ export function goalWeeks(
   return weeks;
 }
 
+/** Why a goal has no week to count right now. */
+export type GoalPause = 'settling' | 'days-off' | 'no-time';
+
 export type GoalProgress = {
   goal: GoalId;
-  /** This week, or null while John is settling in or away all week. */
+  /** This week, or null when `paused` says why there is nothing to count. */
   week: GoalWeek | null;
+  /** Set only when `week` is null. */
+  paused: GoalPause | null;
   /** Weeks met so far, this one included once it is met. */
   keptWeeks: number;
   /** Milestones reached, e.g. [1, 2]. */
@@ -158,6 +163,17 @@ export type GoalProgress = {
   /** The next milestone, or null once all are reached. */
   next: number | null;
 };
+
+function pauseReason(
+  goal: GoalId,
+  summaries: DaySummary[],
+  plan: LifeBlock[],
+  thisWeek: number,
+): GoalPause {
+  if (possibleDays(goal, plan, thisWeek).length === 0) return 'no-time';
+  const away = summaries.some((d) => weekStart(d.start) === thisWeek && d.vacation && !d.baseline);
+  return away ? 'days-off' : 'settling';
+}
 
 export function goalProgress(
   goal: GoalId,
@@ -169,9 +185,11 @@ export function goalProgress(
   const weeks = goalWeeks(goal, summaries, ctx, targets);
   const keptWeeks = weeks.filter((w) => w.metOn).length;
   const thisWeek = weekStart(now);
+  const week = weeks.find((w) => w.weekStart === thisWeek) ?? null;
   return {
     goal,
-    week: weeks.find((w) => w.weekStart === thisWeek) ?? null,
+    week,
+    paused: week ? null : pauseReason(goal, summaries, ctx.plan, thisWeek),
     keptWeeks,
     milestones: MILESTONES.filter((m) => keptWeeks >= m),
     next: MILESTONES.find((m) => keptWeeks < m) ?? null,
