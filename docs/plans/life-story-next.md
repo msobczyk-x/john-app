@@ -291,13 +291,13 @@ src/domain/__tests__/wishes.test.ts` → 13 passed (all-settling week has no
     this task)
   - re-verify → pass → jest 222 passed, `pnpm check` exit 0
 
-- [ ] T11: John's photo album — covers R12
+- [x] T11: John's photo album — covers R12
       done when:
   - `pnpm exec jest` passes with tests for album entries derived from events
     (earned shown with day, unearned locked, stable order)
   - simulator: the album screen opens from Progress and shows earned
     snapshots and locked ones
-    branch: plan/life-story-next/t11-album · base: plan/life-story-next/t10-shop-hobby · PR: —
+    branch: plan/life-story-next/t11-album · base: plan/life-story-next/t10-shop-hobby · PR: none, no git remote (commit 2d03110)
     evidence:
   - jest → pass → `pnpm exec jest` → 226 passed; `album.test.ts`: earned pages carry the
     day of their event and the rest are locked; 28 pages (3 visitors, 5 promotions,
@@ -315,3 +315,35 @@ src/domain/__tests__/wishes.test.ts` → 13 passed (all-settling week has no
     "Promoted to Senior!" on locked pages
   - re-verify → pass → jest 226 passed, `pnpm check` exit 0, album re-opened on the
     simulator
+
+## Final verification (2026-12-18, top branch `plan/life-story-next/t11-album`)
+
+Every task's checks, run again together:
+
+- jest → pass → `pnpm exec jest` → 21 suites, 226 tests passed
+- `pnpm check` → pass → exit 0
+- room render → pass → `pnpm room` → 21 rooms, reviewed
+- Gate B diffs → pass → Home vs the light baselines at 07:30, 11:00, 18:00, 23:00:
+  0.05%, 0.56%, 0.01%, 0.26%, with no text changes; only animation frames (blink,
+  Z's, streak flame) and the dev Tools button differ
+- Gate B performance → pass → frame counter on Home, room animating, 10 s → 60.0 fps,
+  0 frames > 20 ms, worst 17 ms (same as T5)
+- Gate C onboarding → pass → fresh services, then `e2e-execute qa-onboarding-first-run`
+  twice → 41/41 (24.6 s) and 41/41 (22.8 s); app data restored afterwards
+- Gate C widget (T7), friend rule (T2), first wish (T3) → covered by the jest run
+  above and the T7 screenshot; not re-shot
+
+| Req | Task | Evidence now                                                      | Status |
+| --- | ---- | ----------------------------------------------------------------- | ------ |
+| R1  | T1   | `pnpm check` exit 0                                               | done   |
+| R2  | T1   | Gate E in docs/test-gates.md                                      | done   |
+| R3  | T2   | jest (friend after 3 glowing days)                                | done   |
+| R4  | T3   | jest (scaled first wish)                                          | done   |
+| R5  | T4   | four light diffs ≤ 0.56%, no text changes                         | done   |
+| R6  | T5   | 60.0 fps, 0 long frames                                           | done   |
+| R7  | T6   | e2e 41/41 twice                                                   | done   |
+| R8  | T7   | docs/qa/widget-working.png (not re-shot)                          | done   |
+| R9  | T8   | jest calendar + room tests; rooms rendered                        | done   |
+| R10 | T9   | jest weekRecap tests                                              | done   |
+| R11 | T10  | jest catalog/purchase/schedule/mastery/shield; simulator purchase | done   |
+| R12 | T11  | jest album tests; simulator album                                 | done   |
