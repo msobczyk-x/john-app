@@ -1,0 +1,45 @@
+# 0010. Shared goals, counted in kept days
+
+- Status: Accepted
+- Date: 2026-12-18
+
+## Context
+
+Onboarding asked for one goal and used it only to tune the starting day. The
+user never saw it again. John should follow what the user wants out of life
+and show progress on it, without new Screen Time data (usage minutes never
+reach JS, see plan §3) and without changing the economy (ADR 0007).
+
+## Decision
+
+- **1–3 goals from a fixed set** (`src/domain/life/goals.ts`): scroll less,
+  sleep better, focus at work, more hobby time, be present. A goal belongs to
+  the user and to John alike ("we sleep better").
+- **Each goal is a kept-day rule over `DaySummary`**, counted like wishes:
+  finished, ordinary days only (no settling-in week, no vacation). Sleep and
+  focus need to know when an unlock happened, so `buildDaySummaries` takes the
+  day plan and adds `unlocksByBlock` (unlocks per block kind, on the day the block started,
+  from `occurrenceAt` in `schedule.ts`). The tally uses today's
+  plan for past days, the same trade `LifeContext.day` already makes.
+- **A kept week meets the weekly target.** Defaults are 5/5/4/4/3 days, capped
+  at the days the plan allows (focus counts only workdays). The user can tune
+  a target in the weekly check-in, and `goalTargets` stores it. The week the
+  settling-in ends asks for less.
+- **The journey has milestones at 1, 2 and 4 kept weeks**, which need not be
+  in a row. A missed week costs nothing. Milestones are life events (ADR 0008)
+  and change only cosmetics: room touches and album photos. They pay nothing.
+- **Store v6** replaces `goal` with `goals: GoalId[]` and `goalTargets`. The
+  migration (`src/stores/migrations.ts`) carries an existing pick over.
+
+## Consequences
+
+- Goal progress is derived, so it can't drift. Like pay, it is retold if the
+  plan changes.
+- Goals overlap with wishes on purpose: a wish is John's weekly whim and a goal
+  is the user's long-term aim. Neither punishes.
+- Goals need no native work. Adding a goal means adding a rule, a title and
+  copy.
+- An unlock counts against the block it fell in, on the day that block
+  started, so a slip at 01:00 marks the night that began the evening before.
+- Settling-in and vacation days shrink a week's target in proportion to the
+  days the goal could be kept, and a week with none left is not tracked.

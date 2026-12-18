@@ -151,3 +151,36 @@ UI (argent, iOS simulator)
 - [x] The Progress tab shows the rank and hobby levels.
 - [x] The Home room shows the cat, the friend, the bird, the desk decor and
       the hobby prop, and its label names the visitors.
+
+## Gate F — Goals with John
+
+Plan: [plans/john-goals.md](plans/john-goals.md) · [ADR 0010](adr/0010-shared-goals.md)
+
+Automated
+
+- [x] Each goal's kept-day rule; settling-in and vacation days don't count; the
+      week settling in ends asks for less; targets stay within the plan's days
+      (`goals.test.ts`).
+- [x] Milestones at 1, 2 and 4 kept weeks that need not be in a row; a missed
+      week costs nothing (`goals.test.ts`).
+- [x] Unlocks are tallied by the work or sleep block they fell in
+      (`gamification.test.ts`).
+- [x] Store v6 turns the old single goal into `goals` (`migrations.test.ts`).
+- [ ] Goal moments in John's voice only for the chosen goals; one `goal` event
+      per milestone.
+- [ ] Each milestone adds its room touch and album photo.
+- [ ] The weekly check-in moves a target by one day within bounds, or swaps a
+      goal.
+
+UI (argent, iOS simulator)
+
+- [ ] Onboarding opens as a conversation with John; 1–3 goals; then
+      permissions → apps → your day → Home.
+- [ ] The intro reads well with VoiceOver, and Reduce Motion drops the typing
+      animation.
+- [ ] Onboarding QA e2e test updated and passing twice.
+- [ ] Home shows a journey card per goal, with the learning copy while
+      settling in.
+- [ ] Diary and payday card show goal lines.
+- [ ] Room touches and album photos show for reached milestones.
+- [ ] The weekly summary reviews each goal and the check-in choice sticks.
