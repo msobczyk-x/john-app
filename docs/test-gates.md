@@ -94,8 +94,8 @@ Automated
 UI
 
 - [x] Onboarding walked end to end on the iOS simulator with argent
-      (welcome → goal → meet John → permissions → apps picker → your day →
-      Home).
+      (welcome → meet John → permissions → apps picker → your day → Home;
+      since Gate F, meeting John is the goals conversation).
 - [x] Onboarding e2e test recorded with `argent-qa-e2e` and passing twice
       (`.argent/e2e/qa-onboarding-first-run.yaml`; run with
       `argent e2e run qa-onboarding-first-run --platform ios` on a dev build,
@@ -174,11 +174,14 @@ Automated
 
 UI (argent, iOS simulator)
 
-- [ ] Onboarding opens as a conversation with John; 1–3 goals; then
-      permissions → apps → your day → Home.
-- [ ] The intro reads well with VoiceOver, and Reduce Motion drops the typing
-      animation.
-- [ ] Onboarding QA e2e test updated and passing twice.
+- [x] Onboarding opens as a conversation with John; 1–3 goals (a 4th is
+      refused, Continue is disabled with none); then permissions → apps → your
+      day → Home (`docs/qa/intro-goals.png`).
+- [x] The intro reads well with VoiceOver (bubbles read as "John: …", chips as
+      checkboxes with their state), and Reduce Motion shows every line at once
+      with no typing dots.
+- [x] Onboarding QA e2e test updated and passing twice
+      (`.argent/e2e/qa-onboarding-first-run.yaml`).
 - [ ] Home shows a journey card per goal, with the learning copy while
       settling in.
 - [ ] Diary and payday card show goal lines.
