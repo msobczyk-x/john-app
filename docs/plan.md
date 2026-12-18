@@ -43,6 +43,7 @@ Decisions at a glance:
 - Art: cozy pixel art drawn in Skia ([ADR 0005](adr/0005-cozy-pixel-art-in-skia.md)).
 - Platforms: iOS-only MVP, Android parked ([ADR 0006](adr/0006-ios-only-mvp-android-parked.md)).
 - Economy: earnings derived from history, purchases in a ledger, no punishment ([ADR 0007](adr/0007-economy-derived-earnings-purchase-ledger.md)).
+- Story: everything that happens to John is one derived event stream ([ADR 0008](adr/0008-life-event-stream.md)).
 
 ## 2. Product core
 
@@ -257,6 +258,26 @@ validation.
 - Weekly Time Reclaimed, restriction retention at D7 and D30, time in app.
 - The app is local-only, so metrics come from an opt-in in-app export or a
   survey. Adding analytics means updating the privacy labels first.
+
+### E. Life story — [ADR 0008](adr/0008-life-event-stream.md)
+
+The shop runs out after 20 items. These give John a story and months of
+progression without new Screen Time features. Each is a rule in the event
+stream or a selector, and none rewards opening the app.
+
+1. **Event stream and diary.** `lifeStory` with diary moments (short lines in
+   John's voice picked from what the day held), achievements moved onto
+   events, one `seenStoryDay` cursor, the payday card telling the day's story,
+   and a Diary screen.
+2. **Wish of the week.** John wants one thing each week ("keep the free-time
+   limit 4 of 7 days"). Revives `challenges.ts` as a rule. A fulfilled wish pays
+   Life Points through `eventRewards`; a missed one costs nothing.
+3. **Hobby mastery and career ladder.** Hobby hours on limit-kept days level
+   each hobby, with props in the room. Work hours without unlocks earn
+   promotions, each a title, a desk upgrade and a capped raise (+5% a rank,
+   +25% at most) pinned by a golden test.
+4. **Visitors.** A cat on the sill during a 3-day streak, a friend when John is
+   glowing. Cosmetic, and they leave quietly when the condition ends.
 
 ### Later
 

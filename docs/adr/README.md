@@ -12,6 +12,7 @@ new ADR supersedes it, and the old one's status says so.
 | [0005](0005-cozy-pixel-art-in-skia.md)                   | Cozy pixel art drawn in Skia                     | Accepted |
 | [0006](0006-ios-only-mvp-android-parked.md)              | iOS-only MVP, Android parked                     | Accepted |
 | [0007](0007-economy-derived-earnings-purchase-ledger.md) | Derived earnings, purchase ledger, no punishment | Accepted |
+| [0008](0008-life-event-stream.md)                        | One life-event stream for what happens to John   | Accepted |
 
 ## Template
 
