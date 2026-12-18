@@ -119,12 +119,13 @@ src/domain/__tests__/wishes.test.ts` → 13 passed (all-settling week has no
     in T5 (room performance)
   - review and simplify skipped: the diff holds only PNGs and docs, no code
 
-- [ ] T5: Gate B room performance — covers R6
+- [x] T5: Gate B room performance — covers R6
       done when:
   - argent profiler run on Home for at least 10 s with the room animating
     reports the frame rate; numbers and limiting factor written into Gate B
   - if below 60 fps, the cause is fixed and the run repeated
-    branch: plan/life-story-next/t5-room-fps · base: plan/life-story-next/t4-screenshot-diffs · PR: —
+    branch: plan/life-story-next/t5-room-fps · base: plan/life-story-next/t4-screenshot-diffs · PR: none,
+    no git remote (commits c01b7f9, c4b6aa2)
     evidence:
   - profile before → fail → argent native profiler (Time Profiler, 10 s) +
     requestAnimationFrame counter on Home, room animating → JS 58.3 fps, 22 frames
@@ -159,6 +160,22 @@ src/domain/__tests__/wishes.test.ts` → 13 passed (all-settling week has no
   - Gate C box ticked
     branch: plan/life-story-next/t6-onboarding-e2e · base: plan/life-story-next/t5-room-fps · PR: —
     evidence:
+  - YAML committed → pass → `.argent/e2e/qa-onboarding-first-run.yaml`
+    → 52 steps: launch, dev Reset app, then every onboarding step gated by
+    a destination text plus `idle`; ends asserting "Settling in · day 1 of 7"
+    and "Money: 0" on Home
+  - passes twice in a row → pass → `stop-all-simulator-servers` scoped to the
+    simulator, then `e2e-execute` ×2 with the unchanged, prettier-formatted
+    file → 41/41 passed (25.4 s), 41/41 passed (23.1 s)
+  - Gate C box ticked → pass → docs/test-gates.md
+  - accepted dependencies: dev build (Reset app lives in the dev-only Day
+    section); Screen Time already authorized, so the permissions step does
+    not prompt. The system app picker is not in the runner's tree, so its two
+    taps (Social checkbox, Done) stay as points with accessibility-tree waits
+    around them. `idle` warns of a small moving region on Home, Day, Welcome
+    and Meet John: the animated pixel art, not loading.
+  - the run resets the app; the simulator's own data was backed up first and
+    restored after (Home back to the 28-day streak, 31,647 money)
 
 - [ ] T7: Gate C widget shows John's activity — covers R8
       done when:

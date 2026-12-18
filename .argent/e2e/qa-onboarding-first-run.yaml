@@ -1,0 +1,86 @@
+version: 1
+requires:
+  platform: ios
+steps:
+  - echo: 'Start: dev build of john., already onboarded, on Home (Gate C onboarding e2e)'
+  - launch: com.maciejsobczyk.screentimeblock
+  - await: { visible: { text: Today's pay so far }, timeout: 20000 }
+  - await: { idle: true }
+
+  - echo: 'Setup: open Day and use the dev-only Reset app action'
+  - tap: { id: calendar }
+  - await: { visible: { text: John's day } }
+  - await: { idle: true }
+  - scroll-to: { target: { text: Reset app } }
+  - tap: { text: Reset app }
+  - await: { visible: { text: Reset everything? } }
+  - tap: { text: { matches: '^Reset$' } }
+  - await: { visible: { text: Less scrolling. More living. } }
+  - await: { idle: true }
+
+  - echo: 'Baseline: fresh state on Welcome. Tap Get started; expect the goal step'
+  - tap: { text: Get started }
+  - await: { visible: { text: What do you want more of? } }
+  - await: { idle: true }
+
+  - echo: 'Goal step: pick Focus deeper, then Continue; expect Meet John'
+  - tap: { text: Focus deeper }
+  - tap: { text: { matches: '^Continue$' } }
+  - await: { visible: { text: This is John. He just moved in. } }
+  - await: { idle: true }
+
+  - echo: 'Meet John: tap Help John settle in; expect the permissions step'
+  - tap: { text: Help John settle in }
+  - await: { visible: { text: A few permissions } }
+  - await: { idle: true }
+
+  - echo: 'Permissions (already granted on this simulator): Continue; expect the apps step'
+  - tap: { text: { matches: '^Continue$' } }
+  - await: { visible: { text: What pulls you away? } }
+  - await: { idle: true }
+
+  - echo: 'Apps step: open the system app picker'
+  - tap: { text: { matches: '^Choose$' } }
+  # The Screen Time picker is a system view: the runner tree cannot see it, so its
+  # checks stay on the accessibility tree and its taps stay as points.
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        text: Pick the apps that pull you in
+      timeoutMs: 10000
+  - echo: 'Picker: tick the Social category (system view, point tap on its checkbox)'
+  - tool: gesture-tap
+    args:
+      x: 0.149
+      y: 0.2345
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        text: Social, All
+  - echo: "Social chosen; tap the picker's Done (system view, point tap); expect the apps step"
+  - tool: gesture-tap
+    args:
+      x: 0.5
+      y: 0.9155
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        text: Pick the apps that pull you in
+      timeoutMs: 10000
+  - await: { visible: { text: What pulls you away? } }
+  - await: { idle: true }
+
+  - echo: 'One category chosen; Continue (disabled while empty); expect Your day'
+  - tap: { text: { matches: '^Continue$' } }
+  - await: { visible: { text: "Your day, John's day" } }
+  - await: { idle: true }
+
+  - echo: 'Your day: keep defaults, Start the settling-in week; expect Home with John moved in'
+  - tap: { text: Start the settling-in week }
+  - await: { visible: { text: Today's pay so far }, timeout: 15000 }
+  - await: { idle: true }
+  - assert: { visible: { text: Settling in · day 1 of 7 } }
+  - assert: { visible: { text: 'Money: 0' } }

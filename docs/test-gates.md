@@ -96,7 +96,10 @@ UI
 - [x] Onboarding walked end to end on the iOS simulator with argent
       (welcome → goal → meet John → permissions → apps picker → your day →
       Home).
-- [ ] Onboarding e2e test recorded with `argent-qa-e2e` and passing twice.
+- [x] Onboarding e2e test recorded with `argent-qa-e2e` and passing twice
+      (`.argent/e2e/qa-onboarding-first-run.yaml`; run with
+      `argent e2e run qa-onboarding-first-run --platform ios` on a dev build,
+      Screen Time already authorized on the simulator).
 - [ ] The widget shows John's current activity.
 
 ## Gate D — Validation
