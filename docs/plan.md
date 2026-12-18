@@ -274,11 +274,13 @@ stream or a selector, and none rewards opening the app.
    limit 4 of 7 days"). Revives `challenges.ts` as a rule. A fulfilled wish pays
    Life Points through `eventRewards`; a missed one costs nothing.
 3. **Hobby mastery and career ladder.** Hobby hours on limit-kept days level
-   each hobby, with props in the room. Work hours without unlocks earn
-   promotions, each a title, a desk upgrade and a capped raise (+5% a rank,
-   +25% at most) pinned by a golden test.
-4. **Visitors.** A cat on the sill during a 3-day streak, a friend when John is
-   glowing. Cosmetic, and they leave quietly when the condition ends.
+   each hobby. Work hours on calm days earn promotions, each a title and a
+   capped raise (+5% a rank, +25% at most) pinned by a golden test. Retires
+   the unused XP, levels and challenges code.
+4. **The room tells the story.** Visitors (a cat on the sill during a 3-day
+   streak, a friend when John is glowing), a desk that grows with his rank and
+   hobby trophies. Cosmetic selectors over state; only a first arrival is an
+   event.
 
 ### Later
 
