@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { GoalId } from '@/domain/life/goals';
 import { GoalChips } from '@/features/onboarding/GoalChips';
-import { GOAL_CHIP, INTRO_LINES } from '@/features/onboarding/intro';
+import { GOAL_REPLY, INTRO_LINES } from '@/features/onboarding/intro';
 import { JohnBubble, JohnTyping } from '@/features/onboarding/JohnBubble';
 import { useReveal } from '@/features/onboarding/useReveal';
 import { useAppStore } from '@/stores/app-store';
@@ -26,7 +26,7 @@ export default function Meet() {
   const setGoals = useAppStore((s) => s.setGoals);
 
   // John replies to each goal in the order it was picked.
-  const replies = goals.map((g) => GOAL_CHIP[g].reply);
+  const replies = goals.map((g) => GOAL_REPLY[g]);
   const lines = [...INTRO_LINES, ...replies];
   const shown = useReveal(lines, reduceMotion);
   const asked = shown >= INTRO_LINES.length;
