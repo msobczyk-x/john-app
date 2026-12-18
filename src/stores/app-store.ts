@@ -3,14 +3,18 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
 import type { AppGroup } from '@/domain/groups/types';
+import { type GoalId, type GoalTargets, MAX_GOALS } from '@/domain/life/goals';
 import { DEFAULT_DAY, type LifeBlock } from '@/domain/life/schedule';
 import type { Placements, Slot } from '@/domain/life/shop';
 
-export type Goal = 'less-scrolling' | 'better-sleep' | 'more-focus' | 'be-present';
+import { migrateAppState, STORE_VERSION } from './migrations';
 
 type AppState = {
   onboardingDone: boolean;
-  goal: Goal | null;
+  /** What the user and John want more of together, 1…MAX_GOALS once onboarding is done. */
+  goals: GoalId[];
+  /** Weekly targets the user tuned in the check-in. */
+  goalTargets: GoalTargets;
   baselineStartedAt: number | null;
   /** The first group is the distraction list; John's day decides when it is shielded. */
   groups: AppGroup[];
@@ -24,7 +28,8 @@ type AppState = {
   /** Owned items the user put in John's home, per slot. */
   placements: Placements;
   markStorySeen: (day: string) => void;
-  setGoal: (goal: Goal) => void;
+  setGoals: (goals: GoalId[]) => void;
+  setGoalTarget: (goal: GoalId, target: number) => void;
   /** Ends onboarding and starts the settling-in (baseline) week now. */
   completeOnboarding: () => void;
   upsertGroup: (group: AppGroup) => void;
@@ -36,12 +41,10 @@ type AppState = {
   reset: () => void;
 };
 
-/** Fields older versions persisted. */
-type Legacy = { seenPayday?: string | null; seenLevel?: number; seenAchievements?: string[] };
-
 const initial = {
   onboardingDone: false,
-  goal: null,
+  goals: [] as GoalId[],
+  goalTargets: {} as GoalTargets,
   baselineStartedAt: null,
   groups: [],
   day: DEFAULT_DAY,
@@ -55,7 +58,9 @@ export const useAppStore = create<AppState>()(
   persist(
     (set) => ({
       ...initial,
-      setGoal: (goal) => set({ goal }),
+      setGoals: (goals) => set({ goals: goals.slice(0, MAX_GOALS) }),
+      setGoalTarget: (goal, target) =>
+        set((s) => ({ goalTargets: { ...s.goalTargets, [goal]: target } })),
       markStorySeen: (day) =>
         set((s) => ({
           seenStoryDay: s.seenStoryDay && s.seenStoryDay > day ? s.seenStoryDay : day,
@@ -80,19 +85,8 @@ export const useAppStore = create<AppState>()(
     }),
     {
       name: 'app-store',
-      version: 5,
-      migrate: (persisted, version) => {
-        let state = persisted as Partial<AppState> & Legacy;
-        if (version < 3) state = { ...state, day: DEFAULT_DAY };
-        if (version < 4) state = { ...state, placements: {} };
-        if (version < 5) {
-          // One story cursor replaces the payday and achievement flags. It starts at the
-          // last payday shown, so nobody gets old days replayed.
-          const { seenPayday, seenLevel: _level, seenAchievements: _seen, ...rest } = state;
-          state = { ...rest, seenStoryDay: seenPayday ?? null };
-        }
-        return state;
-      },
+      version: STORE_VERSION,
+      migrate: (persisted, version) => migrateAppState<AppState>(persisted, version),
       // Synchronous reads hydrate the store before the first render, so the
       // onboarding gate never flashes the wrong stack.
       storage: createJSONStorage(() => ({
