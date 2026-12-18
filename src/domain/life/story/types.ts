@@ -1,6 +1,7 @@
 import type { DaySummary } from '../../gamification/summary';
 import type { CareerByDay, RankId } from '../career';
 import type { DayPay } from '../economy';
+import type { GoalId, GoalTargets } from '../goals';
 import type { VisitorId } from '../room';
 import type { Hobby, JohnActivity, LifeBlock } from '../schedule';
 import type { WishId } from './wishes';
@@ -16,7 +17,16 @@ export type LifeEvent =
   | (Base & { kind: 'wish'; wish: WishId; lifePoints: number })
   | (Base & { kind: 'promotion'; rank: RankId })
   | (Base & { kind: 'mastery'; hobby: Hobby; level: number })
-  | (Base & { kind: 'visitor'; visitor: VisitorId });
+  | (Base & { kind: 'visitor'; visitor: VisitorId })
+  | (Base & { kind: 'goal'; goal: GoalId; milestone: number });
+
+/** The goals the user picked with John, as the story needs them. */
+export type GoalsInStory = {
+  ids: readonly GoalId[];
+  /** Personal goal for daily distractive minutes, if set. */
+  minutes: number | null;
+  targets: GoalTargets;
+};
 
 export type LifeContext = {
   summaries: DaySummary[];
@@ -29,6 +39,7 @@ export type LifeContext = {
   day: LifeBlock[];
   /** When John moved in: time before that is not his. */
   startedAt?: number;
+  goals?: GoalsInStory;
 };
 
 export type LifeRule = (ctx: LifeContext) => LifeEvent[];

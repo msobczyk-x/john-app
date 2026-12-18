@@ -10,6 +10,7 @@ import { WISHES } from '@/domain/life/story/wishes';
 import {
   formatCoins,
   formatMinutes,
+  goalMilestoneCopy,
   masteryCopy,
   plural,
   promotionCopy,
@@ -55,6 +56,7 @@ export function Celebrations() {
   const visitors = unseen.flatMap((e) =>
     e.kind === 'visitor' ? VISITORS.filter((v) => v.id === e.visitor).map((v) => ({ e, v })) : [],
   );
+  const goals = unseen.flatMap((e) => (e.kind === 'goal' ? [e] : []));
   const payday =
     !!lastPaid &&
     (seenStoryDay ?? '') < lastPaid.day &&
@@ -64,6 +66,7 @@ export function Celebrations() {
       wishes.length > 0 ||
       promotions.length > 0 ||
       masteries.length > 0 ||
+      goals.length > 0 ||
       visitors.length > 0);
   const paidDay = lastPaid ? progress.summaries.find((s) => s.day === lastPaid.day) : undefined;
   const amounts = [
@@ -155,6 +158,23 @@ export function Celebrations() {
                   </View>
                 );
               })}
+              {goals.length ? (
+                <View style={[styles.section, { borderTopColor: colors.hairline }]}>
+                  <AppText variant="caption" tone="muted" align="center">
+                    {goals.length === 1 ? 'Goal milestone' : 'Goal milestones'}
+                  </AppText>
+                  {goals.map((e) => (
+                    <View key={e.id} style={styles.achievement}>
+                      <View style={[styles.iconTile, { backgroundColor: colors.surface }]}>
+                        <Icon name={iconFor(e.goal)} size={20} color={colors.accent} />
+                      </View>
+                      <AppText variant="heading" style={styles.wishText}>
+                        {goalMilestoneCopy(e.goal, e.milestone)}
+                      </AppText>
+                    </View>
+                  ))}
+                </View>
+              ) : null}
               {masteries.length ? (
                 <View style={[styles.section, { borderTopColor: colors.hairline }]}>
                   <AppText variant="caption" tone="muted" align="center">

@@ -184,6 +184,6 @@ UI (argent, iOS simulator)
       (`.argent/e2e/qa-onboarding-first-run.yaml`).
 - [x] Home shows a journey card per goal, with the learning copy while
       settling in.
-- [ ] Diary and payday card show goal lines.
+- [x] Diary and payday card show goal lines.
 - [ ] Room touches and album photos show for reached milestones.
 - [ ] The weekly summary reviews each goal and the check-in choice sticks.

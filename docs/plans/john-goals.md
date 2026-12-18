@@ -144,7 +144,7 @@ ReduceMotionEnabled` + restart: all 3 lines and the chips show at once, no
     and milestones; during settling-in it shows the learning copy; screenshots
     light and dark
   - `pnpm check` exits 0
-    branch: plan/john-goals/t3-journey · base: plan/john-goals/t2-intro · PR: —
+    branch: plan/john-goals/t3-journey · base: plan/john-goals/t2-intro · PR: https://github.com/msobczyk-x/john-app/pull/3
     evidence:
   - selector tests → pass → `pnpm exec jest goals.test.ts`: this week's kept
     days against the target mid-week, the kept-week path, and why a goal is
@@ -183,6 +183,42 @@ ReduceMotionEnabled` + restart: all 3 lines and the chips show at once, no
   - `pnpm check` exits 0
     branch: plan/john-goals/t4-voice · base: plan/john-goals/t3-journey · PR: —
     evidence:
+  - story tests → pass → `pnpm exec jest goal-story.test.ts`:
+    - no goal lines without goals, and only lines about the picked goals;
+    - the third kept night in a row in John's words, and a restless night starts
+      the run over while a day off does not;
+    - a met line wins over a run line;
+    - one goal line a day, for the goal picked first;
+    - the same lines for the same history;
+    - each milestone once, on the day its kept week was met, after the day's
+      moments;
+    - a goal line takes a slot within the two-a-day cap and is never told for an
+      unfinished day.
+  - target changes → pass → `goals.test.ts`: a raised target reaches forward
+    only, so the first kept week and its milestone stay put
+  - simulator → pass → argent on iPhone 17 (iOS 26.5), after onboarding with
+    Sleep better and Focus at work plus Seed demo history:
+    - the payday card leads with "Focused all week. My boss asked what my secret
+      is." and lists "Goal milestones: Sleep better: first kept week, Focus at
+      work: first kept week" (`docs/qa/goals-payday.png`);
+    - the diary shows the goal lines on Dec 15–17 and "Focus at work: first kept
+      week" under Dec 17 (`docs/qa/goals-diary.png`);
+    - Home's diary preview shows the goal line.
+  - e2e → pass → `qa-onboarding-first-run` 45/45 after the changes
+  - `pnpm check` → pass → exit 0, 263 tests
+  - review: 1 finding fixed. Milestones were recomputed from today's targets, so
+    T6's harder or easier choice would have moved past milestones. Target changes
+    are now dated and reach forward only (ADR 0010 updated).
+  - simplify:
+    - goal lines are now moment kinds in `MOMENTS`, sharing rotation, the cap and
+      the finished-day rule, instead of a parallel rule that added a third line;
+    - `goalsRule` emits milestone events only;
+    - `missedOn` sits next to `keptOn`;
+    - `FINAL_MILESTONE` is defined once;
+    - `countWord` is shared with the intro.
+    - Skipped: a shared row component for the diary and payday sections (wishes
+      and visitors repeat the same pattern; a separate cleanup), and computing
+      goal weeks once across the two rules (negligible).
 
 - [ ] T5: Room touches and album photos for milestones — covers R6
       done when:

@@ -1,14 +1,18 @@
 import { StyleSheet, View } from 'react-native';
 
-import { type GoalPause, type GoalProgress, GOALS, MILESTONES } from '@/domain/life/goals';
+import {
+  FINAL_MILESTONE,
+  type GoalPause,
+  type GoalProgress,
+  GOALS,
+  MILESTONES,
+} from '@/domain/life/goals';
 import { BLOCK_LABEL } from '@/domain/life/schedule';
 import { AppText, Card, Icon } from '@/ui/components';
 import { iconFor } from '@/ui/icons';
 import { radius, space, useTheme } from '@/ui/theme';
 
 import { GOAL_DAYS, plural } from './copy';
-
-const PATH_WEEKS = MILESTONES[MILESTONES.length - 1];
 
 const PAUSED: Record<GoalPause, (p: GoalProgress) => string> = {
   settling: () => 'Starts counting next week',
@@ -37,7 +41,7 @@ function PathBar({ keptWeeks }: { keptWeeks: number }) {
   const { colors } = useTheme();
   return (
     <View style={styles.path}>
-      {Array.from({ length: PATH_WEEKS }, (_, i) => (
+      {Array.from({ length: FINAL_MILESTONE }, (_, i) => (
         <View
           key={i}
           style={[

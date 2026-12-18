@@ -1,5 +1,6 @@
 import { achievementsRule } from './achievements';
 import { careerRule } from './career';
+import { goalsRule } from './goals';
 import { masteryRule } from './mastery';
 import { momentsRule } from './moments';
 import type { LifeContext, LifeEvent, LifeRule, StoryDay } from './types';
@@ -9,6 +10,7 @@ import { wishesRule } from './wishes';
 /** Every mechanic that adds to John's story, in the order its events show within a day. */
 export const RULES: readonly LifeRule[] = [
   momentsRule,
+  goalsRule,
   wishesRule,
   careerRule,
   masteryRule,

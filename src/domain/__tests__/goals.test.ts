@@ -9,6 +9,7 @@ import {
   keptOn,
   milestoneDays,
   startingDay,
+  withTarget,
 } from '../life/goals';
 import { DEFAULT_DAY } from '../life/schedule';
 
@@ -126,9 +127,11 @@ describe('goal weeks', () => {
 
   it('caps focus at the workdays in the plan and honours user targets', () => {
     expect(fullTarget('focus-work', {}, DEFAULT_DAY, start(0))).toBe(4);
-    expect(fullTarget('focus-work', { 'focus-work': 7 }, DEFAULT_DAY, start(0))).toBe(5);
-    expect(fullTarget('be-present', { 'be-present': 0 }, DEFAULT_DAY, start(0))).toBe(1);
-    expect(fullTarget('sleep-better', { 'sleep-better': 6 }, DEFAULT_DAY, start(0))).toBe(6);
+    const set = (goal: keyof typeof GOALS, target: number) =>
+      withTarget({}, goal, target, start(0));
+    expect(fullTarget('focus-work', set('focus-work', 7), DEFAULT_DAY, start(0))).toBe(5);
+    expect(fullTarget('be-present', set('be-present', 0), DEFAULT_DAY, start(0))).toBe(1);
+    expect(fullTarget('sleep-better', set('sleep-better', 6), DEFAULT_DAY, start(0))).toBe(6);
   });
 
   it('every goal has a default target and a title', () => {
@@ -231,5 +234,34 @@ describe('paused goals', () => {
         keptWeeks: 1,
       }),
     );
+  });
+});
+
+describe('target changes', () => {
+  it('reach forward only, so a kept week and its milestone stay put', () => {
+    const days = [...week(0), ...week(7, (i) => ({ success: i !== 9 && i !== 10 }))];
+    const before = goalWeeks('be-present', days, ctx);
+    // Raised to 5 from the second week: the first week stays kept at 3.
+    const harder = withTarget({}, 'be-present', 5, start(7));
+    const after = goalWeeks('be-present', days, ctx, harder);
+    expect(after[0]).toEqual(before[0]);
+    expect(after[1]).toEqual(expect.objectContaining({ kept: 5, target: 5 }));
+    expect(milestoneDays('be-present', days, ctx, harder)[0]).toEqual({
+      milestone: 1,
+      day: dayOf(2),
+    });
+  });
+
+  it('replaces a change for the same or a later week', () => {
+    const once = withTarget({}, 'focus-work', 3, start(7));
+    const twice = withTarget(
+      withTarget(once, 'focus-work', 5, start(14)),
+      'focus-work',
+      2,
+      start(7),
+    );
+    expect(twice['focus-work']).toEqual([{ target: 2, from: start(7) }]);
+    expect(fullTarget('focus-work', twice, DEFAULT_DAY, start(0))).toBe(4);
+    expect(fullTarget('focus-work', twice, DEFAULT_DAY, start(14))).toBe(2);
   });
 });

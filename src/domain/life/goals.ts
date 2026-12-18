@@ -15,9 +15,29 @@ export type GoalId = (typeof GOAL_IDS)[number];
 export const MAX_GOALS = 3;
 /** Kept weeks (not necessarily in a row) at which the journey reaches a milestone. */
 export const MILESTONES: readonly number[] = [1, 2, 4];
+/** The last milestone: the end of the journey. */
+export const FINAL_MILESTONE = MILESTONES[MILESTONES.length - 1];
 
-/** User-tuned weekly targets; a goal without one uses its default. */
-export type GoalTargets = Partial<Record<GoalId, number>>;
+/** A weekly target the user set, for the weeks starting at `from` onward. */
+export type TargetChange = { target: number; from: number };
+
+/**
+ * User-tuned weekly targets, oldest change first. A change only reaches
+ * forward, so weeks already kept and the milestones they earned stay put. A
+ * goal without a change uses its default.
+ */
+export type GoalTargets = Partial<Record<GoalId, TargetChange[]>>;
+
+/** `targets` with `target` applying to `goal` from the week starting `from`. */
+export function withTarget(
+  targets: GoalTargets,
+  goal: GoalId,
+  target: number,
+  from: number,
+): GoalTargets {
+  const kept = (targets[goal] ?? []).filter((c) => c.from < from);
+  return { ...targets, [goal]: [...kept, { target, from }] };
+}
 
 export type GoalContext = {
   plan: LifeBlock[];
@@ -79,6 +99,11 @@ export function keptOn(goal: GoalId, d: DaySummary, ctx: GoalContext): boolean {
   return countedDay(d) && possibleOn(goal, ctx.plan, d.start) && GOALS[goal].kept(d, ctx);
 }
 
+/** A finished, ordinary day on which the plan allowed the goal and it did not hold. */
+export function missedOn(goal: GoalId, d: DaySummary, ctx: GoalContext): boolean {
+  return countedDay(d) && possibleOn(goal, ctx.plan, d.start) && !GOALS[goal].kept(d, ctx);
+}
+
 /** Local midnight of each day in the week starting `weekStartTs` the goal can be kept on. */
 function possibleDays(goal: GoalId, plan: LifeBlock[], weekStartTs: number): number[] {
   const days: number[] = [];
@@ -90,9 +115,13 @@ function possibleDays(goal: GoalId, plan: LifeBlock[], weekStartTs: number): num
   return days;
 }
 
-/** The user's target, else the default, within 1…the days the goal can be kept. */
-function clampTarget(goal: GoalId, targets: GoalTargets, possible: number): number {
-  return Math.min(Math.max(1, possible), Math.max(1, targets[goal] ?? GOALS[goal].target));
+/**
+ * The target for the week starting `week`: the user's latest change by then,
+ * else the default, within 1…the days the goal can be kept.
+ */
+function clampTarget(goal: GoalId, targets: GoalTargets, week: number, possible: number): number {
+  const set = targets[goal]?.findLast((c) => c.from <= week)?.target;
+  return Math.min(Math.max(1, possible), Math.max(1, set ?? GOALS[goal].target));
 }
 
 /** The full-week target for a goal in the week starting `weekStartTs`. */
@@ -102,7 +131,7 @@ export function fullTarget(
   plan: LifeBlock[],
   weekStartTs: number,
 ): number {
-  return clampTarget(goal, targets, possibleDays(goal, plan, weekStartTs).length);
+  return clampTarget(goal, targets, weekStartTs, possibleDays(goal, plan, weekStartTs).length);
 }
 
 export type GoalWeek = {
@@ -132,7 +161,7 @@ export function goalWeeks(
     const left = possible.filter((t) => !skipped.has(t)).length;
     if (left === 0) continue;
     const target = scaledWeekTarget(
-      clampTarget(goal, targets, possible.length),
+      clampTarget(goal, targets, start, possible.length),
       possible.length,
       left,
     );
