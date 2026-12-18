@@ -55,6 +55,8 @@ export const PALETTE: Record<string, string> = {
   N: '#C98A5E', // armchair
   g: '#A6683F', // armchair dark
   '1': '#7D98B8', // blue fabric
+  Z: '#2E2A3A', // friend's hair
+  P: '#D9B44A', // friend's jumper
   o: 'rgba(43,33,24,0.18)', // ground shadow
 };
 

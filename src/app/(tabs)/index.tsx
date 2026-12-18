@@ -7,7 +7,14 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { nextGoal } from '@/domain/life/shop';
 import { baselineDaysLeft, BASELINE_DAYS } from '@/domain/usage/usage';
-import { blockLine, formatCoins, formatMinutes, MOOD_LABEL, STATUS } from '@/features/life/copy';
+import {
+  blockLine,
+  formatCoins,
+  formatMinutes,
+  MOOD_LABEL,
+  roomLabel,
+  STATUS,
+} from '@/features/life/copy';
 import { SavingsCard } from '@/features/life/SavingsCard';
 import { useLife } from '@/features/life/useLife';
 import { WishCard } from '@/features/life/WishCard';
@@ -18,6 +25,7 @@ import { useRuntimeStore } from '@/stores/runtime-store';
 import { AppText, Button, Card, Icon, PressableScale, Screen } from '@/ui/components';
 import { type IconName, icons } from '@/ui/icons';
 import { enter } from '@/ui/motion';
+import { visitorSpots } from '@/ui/pixel/room';
 import { RoomScene, roomTopColor } from '@/ui/pixel/RoomScene';
 import { BudgetRing } from '@/ui/skia/BudgetRing';
 import { StreakFlame } from '@/ui/skia/StreakFlame';
@@ -48,6 +56,7 @@ export default function Home() {
   const bonusTrimmed = today !== null && today.bonusKept < 1;
   // Wait for the first payday, so the settling-in card stays the focus before it.
   const latest = life.story.findLast((e) => e.kind === 'moment');
+  const visitors = visitorSpots({ life: life.room, activity: life.activity }, life.furniture);
   const savings = life.wallet.earnedMoney > 0 ? nextGoal(life.purchases, life.wallet.money) : null;
 
   return (
@@ -68,7 +77,11 @@ export default function Home() {
             hour={new Date(now).getHours()}
             width={width}
             bleed={{ top: insets.top }}
-            accessibilityLabel={`${STATUS[life.activity]} in his apartment`}
+            life={life.room}
+            accessibilityLabel={roomLabel(
+              life.activity,
+              visitors.map((v) => v.id),
+            )}
           />
         </View>
       }

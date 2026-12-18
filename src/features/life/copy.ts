@@ -1,6 +1,7 @@
 import { raiseFor, rankById, type RankId } from '@/domain/life/career';
 import type { Mood } from '@/domain/life/happiness';
 import { HOBBY_LEVELS } from '@/domain/life/mastery';
+import { type VisitorId, VISITORS } from '@/domain/life/room';
 import { BLOCK_LABEL, type Hobby, type JohnActivity, type LifeBlock } from '@/domain/life/schedule';
 import { formatClock } from '@/domain/life/shield';
 
@@ -15,6 +16,20 @@ export const STATUS: Record<JohnActivity, string> = {
   idle: 'John is taking it easy',
   vacation: 'John is on vacation',
 };
+
+const VISITOR_WHERE: Record<VisitorId, string> = {
+  cat: 'is on the windowsill',
+  friend: 'is visiting',
+  bird: 'is at the window',
+};
+
+/** "John is working in his apartment. A cat is on the windowsill." */
+export function roomLabel(activity: JohnActivity, visitors: readonly VisitorId[]): string {
+  const lines = VISITORS.filter((v) => visitors.includes(v.id)).map(
+    (v) => `${v.name} ${VISITOR_WHERE[v.id]}.`,
+  );
+  return [`${STATUS[activity]} in his apartment.`, ...lines].join(' ');
+}
 
 /** "Work · until 17:00"; at work with a `rank` given, the rank stands in: "Junior · until 17:00". */
 export function blockLine(block: LifeBlock | null, rank?: string): string {

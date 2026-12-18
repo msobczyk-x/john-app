@@ -2,6 +2,7 @@ import { Canvas, Picture, Rect } from '@shopify/react-native-skia';
 import { useMemo } from 'react';
 import { View } from 'react-native';
 
+import type { RoomLife } from '@/domain/life/room';
 import type { JohnActivity } from '@/domain/life/schedule';
 
 import { gridPicture } from './draw';
@@ -22,6 +23,8 @@ type Props = {
    * safe-area top inset).
    */
   bleed?: { top: number };
+  /** Visitors, desk and hobby props from John's life; without it the room is just furnished. */
+  life?: RoomLife;
   accessibilityLabel: string;
 };
 
@@ -46,7 +49,15 @@ export function roomTopColor(activity: JohnActivity, hour: number): string {
 }
 
 /** John's apartment with him in the middle doing what his day says. */
-export function RoomScene({ activity, furniture, hour, width, bleed, accessibilityLabel }: Props) {
+export function RoomScene({
+  activity,
+  furniture,
+  hour,
+  width,
+  bleed,
+  life,
+  accessibilityLabel,
+}: Props) {
   const scale = Math.max(1, Math.floor(width / ROOM_W));
   const cols = bleed ? Math.ceil(width / scale) : ROOM_W;
   const top = bleed ? Math.ceil(bleed.top / scale) : 0;
@@ -57,11 +68,16 @@ export function RoomScene({ activity, furniture, hour, width, bleed, accessibili
     () =>
       SCENES[activity].map((frame) =>
         gridPicture(
-          composeFrame(roomFrame(frame, furniture, { width: cols, top }), cols, rowsTotal, sky),
+          composeFrame(
+            roomFrame(frame, furniture, { width: cols, top }, life && { life, activity }),
+            cols,
+            rowsTotal,
+            sky,
+          ),
           scale,
         ),
       ),
-    [activity, furniture, sky, scale, cols, top, rowsTotal],
+    [activity, furniture, life, sky, scale, cols, top, rowsTotal],
   );
   const index = useFrameLoop(pictures.length);
   const canvasWidth = cols * scale;

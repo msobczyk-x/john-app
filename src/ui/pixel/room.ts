@@ -1,3 +1,6 @@
+import type { RoomLife, VisitorId } from '@/domain/life/room';
+import type { Hobby, JohnActivity } from '@/domain/life/schedule';
+
 import type { Frame, Layer, Sprite } from './sprites';
 
 /**
@@ -280,6 +283,186 @@ const ORDER: RoomSlot[] = [
   'rug',
 ];
 
+const CAT_SITTING: Sprite = [
+  'k.....k...',
+  'kUk.kUk...',
+  'kuuuuuk...',
+  'kueueuk...',
+  'kuuruuk.k.',
+  '.kuuuk.kuk',
+  'kuuyuuk.uk',
+  'kuuyuuukuk',
+  'kuuyuuuuk.',
+  '.kkkkkkk..',
+];
+
+const BIRD: Sprite = ['.kk...', 'kBek..', 'OBBBk.', '.kWBBk', '..kkk.', '..k.k.'];
+
+const FRIEND_STAND: Sprite = [
+  '..kkkkkkkk..',
+  '.kZZZZZZZZk.',
+  'kZZZZZZZZZZk',
+  'kZZssssssZZk',
+  'kZssssssssZk',
+  'kZsessssesZk',
+  'kZsessssesZk',
+  'kZrssssssrZk',
+  'kZssssmmsZZk',
+  'kZksssssskZk',
+  'kZ.kkkkkk.Zk',
+  '.kPPPPPPPPk.',
+  'kPPPPPPPPPPk',
+  'kPgPPPPPPgPk',
+  'kPgPPPPPPgPk',
+  'ksgPPPPPPgsk',
+  '.kppppppppk.',
+  '.kpppkkpppk.',
+  '.kppk..kppk.',
+  '.kbbk..kbbk.',
+  '.kkkk..kkkk.',
+];
+
+const FRIEND_SIT: Sprite = [
+  ...FRIEND_STAND.slice(0, 16),
+  'kppppppppppk',
+  'kppppppppppk',
+  '.kbbk..kbbk.',
+  '.kkkk..kkkk.',
+];
+
+const SHADOW: Sprite = ['..oooooooooo..', 'oooooooooooooo'];
+
+const DESK_PLANT: Sprite = ['f.f.', 'fFf.', '.Ff.', 'kttk', '.tt.'];
+const DESK_MUG: Sprite = ['kkkk.', 'kyykk', 'kyyk.', 'kkkk.'];
+const DESK_LAMP: Sprite = [
+  '.kkkkk',
+  'kEEEEk',
+  '.kYYY.',
+  '.k....',
+  '.k....',
+  '.k....',
+  '.k....',
+  '.k....',
+  '.k....',
+  'kkk...',
+];
+
+const PROP_GUITAR: Sprite = [
+  '..kkk..',
+  '..kUk..',
+  '..kUk..',
+  '..kUk..',
+  '..kUk..',
+  '.kkUkk.',
+  'kuuUuuk',
+  'kuuUuuk',
+  '.kuuuk.',
+  '.kuKuk.',
+  'kuuuuuk',
+  'kuuuuuk',
+  'kuuuuuk',
+  '.kkkkk.',
+];
+
+const PROP_BOOKS: Sprite = [
+  'kkkkkk.',
+  'knnnyk.',
+  'kkkkkkk',
+  '.kBBByk',
+  'kkkkkkk',
+  'kfffyk.',
+  'kkkkkk.',
+];
+
+const PROP_DUMBBELLS: Sprite = ['kk.kk.kk.kk', 'kiiik.kiiik', 'kk.kk.kk.kk'];
+
+/** Two canvases leaning on the wall: a finished landscape in front of a blank one. */
+const PROP_CANVASES: Sprite = [
+  '....kkkkkkk',
+  '....kdddddk',
+  '....kdaaadk',
+  '....kdaaadk',
+  'kkkkkkkkadk',
+  'kddddddkadk',
+  'kdaaOOdkadk',
+  'kdaaOOdkadk',
+  'kdRaaadkddk',
+  'kdRRfFdkkkk',
+  'kddddddk...',
+  'kkkkkkkk...',
+];
+
+/** Where each hobby's prop stands; back props lean on the wall behind John, front ones sit on the floor. */
+const PROPS: Record<Hobby, { sprite: Sprite; x: number; y: number; front: boolean }> = {
+  guitar: { sprite: PROP_GUITAR, x: 14, y: 26, front: false },
+  painting: { sprite: PROP_CANVASES, x: 42, y: 28, front: false },
+  reading: { sprite: PROP_BOOKS, x: 12, y: 39, front: true },
+  training: { sprite: PROP_DUMBBELLS, x: 42, y: 43, front: true },
+};
+
+/** Rank decor on John's desk, in room coordinates; only drawn while he works. */
+const DESK_DECOR: Layer[][] = [
+  [],
+  [
+    { sprite: DESK_PLANT, x: 22, y: 32 },
+    { sprite: DESK_MUG, x: 37, y: 33 },
+  ],
+  [
+    { sprite: DESK_LAMP, x: 20, y: 27 },
+    { sprite: DESK_PLANT, x: 23, y: 32 },
+    { sprite: DESK_MUG, x: 37, y: 33 },
+  ],
+];
+
+export type VisitorSpot = 'sill' | 'window' | 'armchair' | 'left' | 'right';
+
+/** The scene the room is telling: John's life and what he is doing right now. */
+export type RoomStory = { life: RoomLife; activity: JohnActivity };
+
+/**
+ * Which visitors are in the room and where. The friend and the bird keep
+ * daytime hours, so they are not there while John sleeps; nobody visits an
+ * empty flat but the cat.
+ */
+export function visitorSpots(
+  { life, activity }: RoomStory,
+  furniture: Partial<Record<RoomSlot, string>>,
+): { id: VisitorId; spot: VisitorSpot }[] {
+  const away = activity === 'sleeping' || activity === 'vacation';
+  const spotFor = (id: VisitorId): VisitorSpot | null => {
+    if (id === 'cat') return 'sill';
+    if (away) return null;
+    if (id === 'bird') return 'window';
+    if (furniture.floorRight === 'armchair') return 'armchair';
+    return furniture.floorLeft && !furniture.floorRight ? 'right' : 'left';
+  };
+  return life.visitors.flatMap((id) => {
+    const spot = spotFor(id);
+    return spot ? [{ id, spot }] : [];
+  });
+}
+
+function visitorLayers(spot: VisitorSpot, furniture: Partial<Record<RoomSlot, string>>): Layer[] {
+  switch (spot) {
+    case 'sill':
+      return [{ sprite: CAT_SITTING, x: 26, y: 8 }];
+    case 'window':
+      return [{ sprite: BIRD, x: 33, y: 5 }];
+    case 'armchair':
+      return [{ sprite: FRIEND_SIT, x: 49, y: 23 }];
+    case 'left':
+    case 'right': {
+      // In front of a floor item, step aside so part of it still shows.
+      const beside = furniture.floorLeft ? ITEMS[furniture.floorLeft]?.[0].length : undefined;
+      const x = spot === 'right' ? ROOM_W - 15 : beside ? Math.min(8, beside - 2) : 3;
+      return [
+        { sprite: SHADOW, x: x - 1, y: 44 },
+        { sprite: FRIEND_STAND, x, y: 25 },
+      ];
+    }
+  }
+}
+
 export type RoomSize = {
   /** Columns; anything past 64 is extra wall and floor split evenly on both sides. */
   width?: number;
@@ -288,13 +471,15 @@ export type RoomSize = {
 };
 
 /**
- * One room frame: furniture by slot (item ids) around John's activity frame.
+ * One room frame: furniture by slot (item ids) around John's activity frame,
+ * plus visitors, desk decor and hobby props when his `story` is given.
  * The furnished 64×48 room sits centred at the bottom of a `width` × (48 + `top`) canvas.
  */
 export function roomFrame(
   john: Frame,
   furniture: Partial<Record<RoomSlot, string>>,
   { width = ROOM_W, top = 0 }: RoomSize = {},
+  story?: RoomStory,
 ): Frame {
   const dx = Math.max(0, Math.floor((width - ROOM_W) / 2));
   const shift = (l: Layer): Layer => ({ ...l, x: l.x + dx, y: l.y + top });
@@ -312,9 +497,30 @@ export function roomFrame(
     if (slot === 'rug') layers.push(layer);
     else decor.push(layer);
   }
+  const back: Layer[] = [];
+  const front: Layer[] = [];
+  const onDesk: Layer[] = [];
+  if (story) {
+    const { life, activity } = story;
+    for (const hobby of life.props) {
+      if (hobby === activity) continue;
+      const { front: inFront, ...layer } = PROPS[hobby];
+      (inFront ? front : back).push(layer);
+    }
+    for (const { spot } of visitorSpots(story, furniture))
+      front.push(...visitorLayers(spot, furniture));
+    if (activity === 'working') onDesk.push(...DESK_DECOR[life.desk]);
+  }
   return [
     ...shell(Math.max(width, ROOM_W), top),
-    ...[...layers, ...decor, ...john.map((l) => ({ ...l, x: l.x + 16, y: l.y + 15 }))].map(shift),
+    ...[
+      ...layers,
+      ...back,
+      ...decor,
+      ...front,
+      ...john.map((l) => ({ ...l, x: l.x + 16, y: l.y + 15 })),
+      ...onDesk,
+    ].map(shift),
   ];
 }
 
