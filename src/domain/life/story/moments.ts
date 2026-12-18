@@ -199,27 +199,36 @@ function factFor(
   };
 }
 
-/** The day's moments: the first kinds that apply, each with a line picked by hash. */
-export function momentsFor(fact: DayFact): LifeEvent[] {
+/**
+ * The day's moments: the first kinds that apply. Each kind walks its lines in
+ * turn from a start picked by hash, so a line only comes back after all of
+ * its siblings were told. `told` counts how often each kind was told before.
+ */
+function momentsFor(fact: DayFact, told: Map<string, number>): LifeEvent[] {
   return MOMENTS.filter((m) => m.when(fact))
     .slice(0, MOMENTS_PER_DAY)
-    .map((m) => ({
-      id: `moment:${fact.day}:${m.key}`,
-      day: fact.day,
-      kind: 'moment',
-      activity: m.activity,
-      text: m.lines[hash(fact.day + m.key) % m.lines.length],
-    }));
+    .map((m) => {
+      const n = told.get(m.key) ?? 0;
+      told.set(m.key, n + 1);
+      return {
+        id: `moment:${fact.day}:${m.key}`,
+        day: fact.day,
+        kind: 'moment',
+        activity: m.activity,
+        text: m.lines[(hash(m.key) + n) % m.lines.length],
+      };
+    });
 }
 
 /** Diary moments for every finished day. */
 export const momentsRule: LifeRule = (ctx) => {
   const hours = new Map(ctx.pay.map((p) => [p.day, p.workHours]));
+  const told = new Map<string, number>();
   let previousStreak = 0;
   return ctx.summaries.flatMap((s) => {
     if (!s.final) return [];
     const fact = factFor(s, previousStreak, hours.get(s.day) ?? 0, ctx);
     previousStreak = ctx.streakAfterDay[s.day] ?? 0;
-    return momentsFor(fact);
+    return momentsFor(fact, told);
   });
 };

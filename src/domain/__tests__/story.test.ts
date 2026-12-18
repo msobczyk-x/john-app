@@ -68,6 +68,17 @@ describe('lifeStory', () => {
     expect(eventsOn(events, dayOf(10))).toEqual([]);
   });
 
+  it('tells every line of a kind before repeating one', () => {
+    const reading = MOMENTS.find((m) => m.key === 'reading')!;
+    const summaries = Array.from({ length: reading.lines.length * 2 }, (_, i) => summary(i));
+    const texts = moments(lifeStory(context(summaries))).flatMap((m) =>
+      m.kind === 'moment' && m.activity === 'reading' ? [m.text] : [],
+    );
+    const round = reading.lines.length;
+    expect(new Set(texts.slice(0, round)).size).toBe(round);
+    expect(texts.slice(round)).toEqual(texts.slice(0, round));
+  });
+
   it('keeps events in day order', () => {
     const days = lifeStory(context(week())).map((e) => e.day);
     expect(days).toEqual([...days].sort());
