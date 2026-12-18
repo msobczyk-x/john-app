@@ -150,17 +150,17 @@ validation.
 
 ### What happens to the existing gamification
 
-| Existing (`src/domain/gamification/`) | john.                                                        |
-| ------------------------------------- | ------------------------------------------------------------ |
-| `summary.ts`, `progress.ts`           | Kept; `computeProgress` also derives earnings                |
-| `streaks.ts` (+ freezes)              | Kept; the streak now feeds `streakMult`                      |
-| `companion.ts` health and wilting     | Retired; John never suffers                                  |
-| Garden plants                         | Retired; replaced by apartment items                         |
-| `companion/mood.ts`                   | Replaced by Happiness                                        |
-| `xp.ts`, `levels.ts`                  | Kept internally; become Career XP and Hobby XP after the MVP |
-| `achievements.ts`                     | Kept, reworded for John                                      |
-| `challenges.ts`                       | Hidden for the MVP                                           |
-| `reflection.ts`                       | Becomes the weekly summary with Time Reclaimed               |
+| Existing (`src/domain/gamification/`) | john.                                                  |
+| ------------------------------------- | ------------------------------------------------------ |
+| `summary.ts`, `progress.ts`           | Kept; `computeProgress` also derives earnings          |
+| `streaks.ts` (+ freezes)              | Kept; the streak now feeds `streakMult`                |
+| `companion.ts` health and wilting     | Retired; John never suffers                            |
+| Garden plants                         | Retired; replaced by apartment items                   |
+| `companion/mood.ts`                   | Replaced by Happiness                                  |
+| `xp.ts`, `levels.ts`                  | Retired in stage E.2                                   |
+| `achievements.ts`                     | Kept, reworded for John                                |
+| `challenges.ts`                       | Retired in E.2; its week rotation lives on in the wish |
+| `reflection.ts`                       | Becomes the weekly summary with Time Reclaimed         |
 
 ### Balance
 
@@ -271,12 +271,12 @@ stream or a selector, and none rewards opening the app.
    events, one `seenStoryDay` cursor, the payday card telling the day's story,
    and a Diary screen.
 2. **Wish of the week.** John wants one thing each week ("keep the free-time
-   limit 4 of 7 days"). Revives `challenges.ts` as a rule. A fulfilled wish pays
-   Life Points through `eventRewards`; a missed one costs nothing.
+   limit 4 of 7 days"). Replaces `challenges.ts` with a rule and retires the
+   unused XP, levels and challenges code. A fulfilled wish pays Life Points
+   through `eventRewards`; a missed one costs nothing.
 3. **Hobby mastery and career ladder.** Hobby hours on limit-kept days level
    each hobby. Work hours on calm days earn promotions, each a title and a
-   capped raise (+5% a rank, +25% at most) pinned by a golden test. Retires
-   the unused XP, levels and challenges code.
+   capped raise (+5% a rank, +25% at most) pinned by a golden test.
 4. **The room tells the story.** Visitors (a cat on the sill during a 3-day
    streak, a friend when John is glowing), a desk that grows with his rank and
    hobby trophies. Cosmetic selectors over state; only a first arrival is an

@@ -1,5 +1,5 @@
+import { weekStart } from '../life/story/wishes';
 import { DAY_MS } from '../time';
-import { evaluateWeek, type ChallengeStatus, weekStart } from './challenges';
 import type { DaySummary } from './summary';
 
 export type WeeklyReflection = {
@@ -20,7 +20,6 @@ export type WeeklyReflection = {
   days: string[];
   /** Lightest finished day of the week, if any. */
   bestDay: { start: number; minutes: number } | null;
-  challenge: ChallengeStatus;
 };
 
 /**
@@ -65,6 +64,5 @@ export function weeklyReflection(
       : 0,
     days: days.map((d) => d.day),
     bestDay: best ? { start: best.start, minutes: best.totalUsed } : null,
-    challenge: evaluateWeek(summaries, start, baseline),
   };
 }

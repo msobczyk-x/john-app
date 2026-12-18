@@ -23,7 +23,7 @@ export const icons = {
   book: icon('book.closed', 'menu_book'),
 } satisfies Record<string, IconName>;
 
-/** Achievement and challenge ids → their icon. Unknown ids fall back to a leaf. */
+/** Achievement and wish ids → their icon. Unknown ids fall back to a leaf. */
 const byId: Record<string, IconName> = {
   // achievements
   'first-good-day': icon('sun.max', 'wb_sunny'),
@@ -33,10 +33,12 @@ const byId: Record<string, IconName> = {
   'streak-7': icon('flame', 'local_fire_department'),
   'streak-30': icon('mountain.2', 'volcano'),
   'saved-10h': icon('hourglass', 'hourglass_empty'),
-  // challenges
-  'good-days-5': icon('leaf', 'potted_plant'),
-  'no-unlocks-3': icon('lock', 'lock'),
-  'cut-20': icon('scissors', 'content_cut'),
+  // wishes
+  'calm-evenings': icon('book', 'menu_book'),
+  'good-days': icon('phone', 'call'),
+  'hold-the-line': icon('lock', 'lock'),
+  'cut-back': icon('fork.knife', 'restaurant'),
+  urges: icon('figure.walk', 'directions_walk'),
 };
 
 export function iconFor(id: string): IconName {

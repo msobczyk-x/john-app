@@ -1,6 +1,6 @@
-import { weekStart } from '../gamification/challenges';
 import { weeklyReflection } from '../gamification/reflection';
 import type { DaySummary } from '../gamification/summary';
+import { weekStart } from '../life/story/wishes';
 import { DAY_MS } from '../time';
 
 const monday = weekStart(new Date(2026, 10, 18).getTime()); // Mon 16 Nov 2026

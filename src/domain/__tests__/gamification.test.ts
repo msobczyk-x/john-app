@@ -1,9 +1,6 @@
-import { challengeForWeek, CHALLENGES, evaluateWeek, weekStart } from '../gamification/challenges';
-import { levelForXp, levelProgress, xpForLevel } from '../gamification/levels';
 import { computeProgress } from '../gamification/progress';
 import { computeStreak, MAX_FREEZES } from '../gamification/streaks';
 import { baselineMinutes, buildDaySummaries, type DaySummary } from '../gamification/summary';
-import { mediumUnlockCost, totalXp, XP, xpForDay } from '../gamification/xp';
 import type { AppGroup } from '../groups/types';
 import { dayKey } from '../time';
 
@@ -43,20 +40,6 @@ function summary(over: Partial<DaySummary> = {}): DaySummary {
 const days = (pattern: string) =>
   [...pattern].map((c, i) => summary({ day: `d${i}`, success: c === '✓', final: c !== '·' }));
 
-describe('levels', () => {
-  it('grows quadratically', () => {
-    expect([1, 2, 3, 4].map(xpForLevel)).toEqual([0, 50, 200, 450]);
-    expect(levelForXp(0)).toBe(1);
-    expect(levelForXp(49)).toBe(1);
-    expect(levelForXp(50)).toBe(2);
-    expect(levelForXp(450)).toBe(4);
-  });
-
-  it('reports progress inside a level', () => {
-    expect(levelProgress(125)).toEqual({ level: 2, into: 75, needed: 150, ratio: 0.5 });
-  });
-});
-
 describe('streaks', () => {
   it('counts consecutive good days and ignores the unfinished day', () => {
     const s = computeStreak(days('✓✓✗✓✓✓·'));
@@ -82,36 +65,6 @@ describe('streaks', () => {
     const d = days('✓');
     d.push(summary({ final: false, success: true }));
     expect(computeStreak(d).todayOnTrack).toBe(true);
-  });
-});
-
-describe('xp', () => {
-  it('rewards good days, capped urges and time saved', () => {
-    const d = summary({ urgesResisted: 15, totalUsed: 40 });
-    expect(xpForDay(d, 80)).toEqual({
-      goodDays: XP.goodDay,
-      urges: XP.urgesPerDayCap * XP.urgeResisted,
-      timeSaved: 4 * XP.per10MinSaved,
-      unlockCosts: 0,
-    });
-  });
-
-  it('does not award time saved during the baseline or for unfinished days', () => {
-    expect(xpForDay(summary({ baseline: true, totalUsed: 0 }), 80).timeSaved).toBe(0);
-    expect(xpForDay(summary({ final: false, totalUsed: 0 }), 80).timeSaved).toBe(0);
-  });
-
-  it('charges escalating costs for medium unlocks and never goes negative', () => {
-    expect([0, 1, 2].map(mediumUnlockCost)).toEqual([10, 20, 30]);
-    const streak = computeStreak([]);
-    const { total, breakdown } = totalXp(
-      [summary({ success: false, mediumUnlocks: 3 })],
-      null,
-      streak,
-      0,
-    );
-    expect(breakdown.unlockCosts).toBe(60);
-    expect(total).toBe(0);
   });
 });
 
@@ -164,23 +117,6 @@ describe('buildDaySummaries', () => {
   });
 });
 
-describe('challenges', () => {
-  it('rotates weekly and measures progress inside the week', () => {
-    const start = weekStart(at(3));
-    expect(new Date(start).getDay()).toBe(1);
-    expect(CHALLENGES).toContain(challengeForWeek(start));
-    const status = evaluateWeek(
-      [
-        summary({ start, urgesResisted: 4 }),
-        summary({ start: start + 86_400_000, urgesResisted: 4 }),
-      ],
-      start,
-      null,
-    );
-    expect(status.progress).toBeLessThanOrEqual(status.def.target);
-  });
-});
-
 describe('computeProgress', () => {
   it('derives a consistent snapshot', () => {
     const p = computeProgress({
@@ -195,8 +131,6 @@ describe('computeProgress', () => {
       now: at(3),
     });
     expect(p.streak.current).toBe(3);
-    expect(p.xp).toBeGreaterThan(0);
-    expect(p.level.level).toBeGreaterThanOrEqual(1);
     // Achievements live on the life story now (see story.test.ts).
     expect(p).not.toHaveProperty('achievements');
   });
