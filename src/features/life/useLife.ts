@@ -56,6 +56,7 @@ export function useLife(): Life {
   const goal = useAppStore((s) => s.goalMinutes);
   const goals = useAppStore((s) => s.goals);
   const goalTargets = useAppStore((s) => s.goalTargets);
+  const goalSpans = useAppStore((s) => s.goalSpans);
   const startedAt = useAppStore((s) => s.baselineStartedAt) ?? undefined;
   const vacationDays = useAppStore((s) => s.vacationDays);
   const placements = useAppStore((s) => s.placements);
@@ -84,8 +85,9 @@ export function useLife(): Life {
     baseline: progress.baseline,
     day,
     startedAt,
-    goals: { ids: goals, minutes: goal, targets: goalTargets },
+    goals: { ids: goals, spans: goalSpans, minutes: goal, targets: goalTargets },
   });
+  const goalContext = { plan: day, goalMinutes: goal, spans: goalSpans };
   const hobbies = ownedHobbies(purchases);
   const block = away ? null : blockAt(day, new Date(now));
   const value = happiness(progress.summaries);
@@ -123,8 +125,6 @@ export function useLife(): Life {
       dayKey(now),
       goalTouches(story, goals),
     ),
-    goals: goals.map((g) =>
-      goalProgress(g, progress.summaries, { plan: day, goalMinutes: goal }, now, goalTargets),
-    ),
+    goals: goals.map((g) => goalProgress(g, progress.summaries, goalContext, now, goalTargets)),
   };
 }

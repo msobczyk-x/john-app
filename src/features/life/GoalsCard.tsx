@@ -16,6 +16,7 @@ import { GOAL_DAYS, plural } from './copy';
 
 const PAUSED: Record<GoalPause, (p: GoalProgress) => string> = {
   settling: () => 'Starts counting next week',
+  'picked-late': () => 'Starts counting on Monday',
   'days-off': () => 'Days off this week',
   'no-time': (p) => {
     const block = GOALS[p.goal].block;

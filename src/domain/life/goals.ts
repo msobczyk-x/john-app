@@ -1,6 +1,7 @@
 import { blockHours, type LifeBlock } from './schedule';
 import { byWeek, scaledWeekTarget, weekStart } from './weeks';
 import { countedDay, type DaySummary, limitKept } from '../gamification/summary';
+import { dayKey } from '../time';
 
 /** What the user and John want more of together. Each is counted in kept days. */
 export const GOAL_IDS = [
@@ -39,8 +40,33 @@ export function withTarget(
   return { ...targets, [goal]: [...kept, { target, from }] };
 }
 
+/** Local days a goal was picked, `until` excluded. A null `from` is the start of history. */
+export type GoalSpan = { from: string | null; until: string | null };
+
+/**
+ * When each goal was picked, oldest span first. A goal without spans was
+ * picked in onboarding and never swapped, so all its days count.
+ */
+export type GoalSpans = Partial<Record<GoalId, GoalSpan[]>>;
+
+/** `spans` with `from` dropped and `to` picked on `day` (YYYY-MM-DD). */
+export function swapSpans(spans: GoalSpans, from: GoalId, to: GoalId, day: string): GoalSpans {
+  const { [from]: dropped = [{ from: null, until: null }], [to]: earlier = [], ...rest } = spans;
+  const closed = dropped
+    .map((s) => ({ from: s.from, until: s.until ?? day }))
+    .filter((s) => s.from === null || s.from < s.until);
+  const last = earlier.at(-1);
+  // Dropped earlier the same day: carry the span on instead of starting another.
+  const picked =
+    last && last.until !== null && last.until >= day
+      ? [...earlier.slice(0, -1), { from: last.from, until: null }]
+      : [...earlier, { from: day, until: null }];
+  return { ...rest, ...(closed.length > 0 && { [from]: closed }), [to]: picked };
+}
+
 export type GoalContext = {
   plan: LifeBlock[];
+  spans?: GoalSpans;
   /** Personal goal for daily distractive minutes, if set. */
   goalMinutes: number | null;
 };
@@ -94,9 +120,25 @@ function possibleOn(goal: GoalId, plan: LifeBlock[], dayStart: number): boolean 
   return !block || blockHours(plan, block, dayStart) > 0;
 }
 
-/** A finished, ordinary day on which the plan allowed the goal and it held. */
+/** Whether the goal was picked on some day from the one starting `first` to `last`. */
+function pickedWithin(goal: GoalId, first: number, last: number, { spans }: GoalContext): boolean {
+  const own = spans?.[goal];
+  const began = (s: GoalSpan) => s.from === null || s.from <= dayKey(last);
+  return !own || own.some((s) => began(s) && (s.until === null || s.until > dayKey(first)));
+}
+
+export function pickedOn(goal: GoalId, dayStart: number, ctx: GoalContext): boolean {
+  return pickedWithin(goal, dayStart, dayStart, ctx);
+}
+
+/** A finished, ordinary day on which the goal was picked, the plan allowed it and it held. */
 export function keptOn(goal: GoalId, d: DaySummary, ctx: GoalContext): boolean {
-  return countedDay(d) && possibleOn(goal, ctx.plan, d.start) && GOALS[goal].kept(d, ctx);
+  return (
+    pickedOn(goal, d.start, ctx) &&
+    countedDay(d) &&
+    possibleOn(goal, ctx.plan, d.start) &&
+    GOALS[goal].kept(d, ctx)
+  );
 }
 
 /** A finished, ordinary day on which the plan allowed the goal and it did not hold. */
@@ -113,6 +155,14 @@ function possibleDays(goal: GoalId, plan: LifeBlock[], weekStartTs: number): num
     if (possibleOn(goal, plan, day.getTime())) days.push(day.getTime());
   }
   return days;
+}
+
+/**
+ * The `possible` days from the first one the goal was picked on that week. Days
+ * after it was dropped stay in, so dropping a goal never lowers its target.
+ */
+function daysSincePick(goal: GoalId, possible: number[], week: number, ctx: GoalContext) {
+  return possible.filter((t) => pickedWithin(goal, week, t, ctx));
 }
 
 /**
@@ -137,7 +187,7 @@ export function fullTarget(
 export type GoalWeek = {
   weekStart: number;
   kept: number;
-  /** This week's target; settling-in and days off shrink it. */
+  /** This week's target; settling-in, days off and days before the pick shrink it. */
   target: number;
   /** The day (YYYY-MM-DD) the kept days first reached the target, or null. */
   metOn: string | null;
@@ -145,7 +195,7 @@ export type GoalWeek = {
 
 /**
  * Each week a goal was tracked in, oldest first. A week is left out while
- * John is still settling in, or when every day the goal allows was off.
+ * John is still settling in, or when no day the goal allows is left to count.
  */
 export function goalWeeks(
   goal: GoalId,
@@ -156,9 +206,12 @@ export function goalWeeks(
   const weeks: GoalWeek[] = [];
   for (const [start, days] of byWeek(summaries)) {
     if (!days.some((d) => !d.baseline)) continue;
-    const skipped = new Set(days.filter((d) => d.baseline || d.vacation).map((d) => d.start));
+    // A day off counts while the goal is picked, and on the day it is dropped:
+    // else the swap could undo a week that day off had met.
+    const off = (d: DaySummary) => d.vacation && pickedWithin(goal, d.start - 1, d.start, ctx);
+    const skipped = new Set(days.filter((d) => d.baseline || off(d)).map((d) => d.start));
     const possible = possibleDays(goal, ctx.plan, start);
-    const left = possible.filter((t) => !skipped.has(t)).length;
+    const left = daysSincePick(goal, possible, start, ctx).filter((t) => !skipped.has(t)).length;
     if (left === 0) continue;
     const target = scaledWeekTarget(
       clampTarget(goal, targets, start, possible.length),
@@ -177,7 +230,7 @@ export function goalWeeks(
 }
 
 /** Why a goal has no week to count right now. */
-export type GoalPause = 'settling' | 'days-off' | 'no-time';
+export type GoalPause = 'settling' | 'days-off' | 'no-time' | 'picked-late';
 
 export type GoalProgress = {
   goal: GoalId;
@@ -196,10 +249,12 @@ export type GoalProgress = {
 function pauseReason(
   goal: GoalId,
   summaries: DaySummary[],
-  plan: LifeBlock[],
+  ctx: GoalContext,
   thisWeek: number,
 ): GoalPause {
-  if (possibleDays(goal, plan, thisWeek).length === 0) return 'no-time';
+  const possible = possibleDays(goal, ctx.plan, thisWeek);
+  if (possible.length === 0) return 'no-time';
+  if (daysSincePick(goal, possible, thisWeek, ctx).length === 0) return 'picked-late';
   const away = summaries.some((d) => weekStart(d.start) === thisWeek && d.vacation && !d.baseline);
   return away ? 'days-off' : 'settling';
 }
@@ -218,7 +273,7 @@ export function goalProgress(
   return {
     goal,
     week,
-    paused: week ? null : pauseReason(goal, summaries, ctx.plan, thisWeek),
+    paused: week ? null : pauseReason(goal, summaries, ctx, thisWeek),
     keptWeeks,
     milestones: MILESTONES.filter((m) => keptWeeks >= m),
     next: MILESTONES.find((m) => keptWeeks < m) ?? null,

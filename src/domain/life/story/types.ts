@@ -1,7 +1,7 @@
 import type { DaySummary } from '../../gamification/summary';
 import type { CareerByDay, RankId } from '../career';
 import type { DayPay } from '../economy';
-import type { GoalId, GoalTargets } from '../goals';
+import type { GoalId, GoalSpans, GoalTargets } from '../goals';
 import type { VisitorId } from '../room';
 import type { Hobby, JohnActivity, LifeBlock } from '../schedule';
 import type { WishId } from './wishes';
@@ -22,7 +22,10 @@ export type LifeEvent =
 
 /** The goals the user picked with John, as the story needs them. */
 export type GoalsInStory = {
+  /** Picked now, in order. */
   ids: readonly GoalId[];
+  /** When goals were picked, those dropped since included. */
+  spans: GoalSpans;
   /** Personal goal for daily distractive minutes, if set. */
   minutes: number | null;
   targets: GoalTargets;

@@ -27,6 +27,15 @@ reach JS, see plan §3) and without changing the economy (ADR 0007).
   week it starts from, and a change only reaches forward: weeks already kept,
   and the milestones they earned, keep the target they were kept with. The week
   the settling-in ends asks for less.
+- **Picks are dated by day.** `goalSpans` stores, per goal, the days it was
+  picked (`from`, and `until` exclusive) as local dates, so travel can't move
+  them. A goal counts only inside its spans. Week dates would erase a milestone the old goal earned this week, or credit
+  the new goal with days before it was picked. The week a goal is picked asks
+  for less, by the days before the pick. Days after a drop do not lower the
+  target, so dropping a goal never earns it a milestone. A goal picked again
+  carries on from its kept weeks, and the story still tells the milestones of
+  goals the user dropped. A goal without spans has always counted, so the store
+  stays at v6.
 - **The journey has milestones at 1, 2 and 4 kept weeks**, which need not be
   in a row. A missed week costs nothing. Milestones are life events (ADR 0008)
   and change only cosmetics: room touches and album photos. They pay nothing.
