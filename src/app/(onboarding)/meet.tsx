@@ -1,68 +1,76 @@
 import { useRouter } from 'expo-router';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
-import Animated from 'react-native-reanimated';
+import { useReducedMotion } from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AppText, Button, Screen } from '@/ui/components';
-import { enter } from '@/ui/motion';
+import type { GoalId } from '@/domain/life/goals';
+import { GoalChips } from '@/features/onboarding/GoalChips';
+import { GOAL_CHIP, INTRO_LINES } from '@/features/onboarding/intro';
+import { JohnBubble, JohnTyping } from '@/features/onboarding/JohnBubble';
+import { useReveal } from '@/features/onboarding/useReveal';
+import { useAppStore } from '@/stores/app-store';
+import { Button, Screen } from '@/ui/components';
 import { RoomScene } from '@/ui/pixel/RoomScene';
 import { radius, space, useTheme } from '@/ui/theme';
 
-const POINTS = [
-  {
-    title: 'He works while you work',
-    body: 'Your distracting apps stay locked, and John earns money.',
-  },
-  {
-    title: 'He lives while you live',
-    body: 'Keep your free-time limit and he earns Life Points for new hobbies.',
-  },
-  {
-    title: 'He never suffers',
-    body: 'A rough day only trims a bonus. Nothing he owns is ever taken away.',
-  },
-];
+const EMPTY = {};
 
-/** John moves into an empty flat: the first thing the user will furnish. */
+/** John, just moved into an empty flat, asks what the two of you want more of. */
 export default function Meet() {
   const router = useRouter();
   const { width } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
   const { colors } = useTheme();
+  const reduceMotion = useReducedMotion();
+  const goals = useAppStore((s) => s.goals);
+  const setGoals = useAppStore((s) => s.setGoals);
+
+  // John replies to each goal in the order it was picked.
+  const replies = goals.map((g) => GOAL_CHIP[g].reply);
+  const lines = [...INTRO_LINES, ...replies];
+  const shown = useReveal(lines, reduceMotion);
+  const asked = shown >= INTRO_LINES.length;
+
+  const toggle = (goal: GoalId) =>
+    setGoals(goals.includes(goal) ? goals.filter((g) => g !== goal) : [...goals, goal]);
 
   return (
     <Screen
-      padTop
-      footer={<Button label="Help John settle in" onPress={() => router.push('/permissions')} />}
-    >
-      <AppText variant="title" align="center">
-        This is John. He just moved in.
-      </AppText>
-      <Animated.View entering={enter(1)} style={[styles.room, { backgroundColor: colors.raised }]}>
-        <RoomScene
-          activity="idle"
-          furniture={EMPTY}
-          hour={10}
-          width={width - space.md * 2}
-          accessibilityLabel="John standing in his empty new flat"
+      followEnd
+      header={
+        <View style={[styles.room, { paddingTop: insets.top + space.sm }]}>
+          <View style={[styles.roomFrame, { backgroundColor: colors.raised }]}>
+            <RoomScene
+              activity="idle"
+              furniture={EMPTY}
+              hour={10}
+              width={Math.min(width - space.md * 2, 320)}
+              accessibilityLabel="John standing in his empty new flat"
+            />
+          </View>
+        </View>
+      }
+      footer={
+        <Button
+          label="Continue"
+          disabled={goals.length === 0}
+          onPress={() => router.push('/permissions')}
         />
-      </Animated.View>
-      <View style={styles.points}>
-        {POINTS.map((p, i) => (
-          <Animated.View key={p.title} entering={enter(i + 2)} style={styles.point}>
-            <AppText variant="heading">{p.title}</AppText>
-            <AppText variant="body" tone="secondary">
-              {p.body}
-            </AppText>
-          </Animated.View>
-        ))}
-      </View>
+      }
+    >
+      {INTRO_LINES.slice(0, shown).map((line) => (
+        <JohnBubble key={line} text={line} />
+      ))}
+      {asked ? <GoalChips picked={goals} onToggle={toggle} /> : null}
+      {replies.slice(0, shown - INTRO_LINES.length).map((line) => (
+        <JohnBubble key={line} text={line} />
+      ))}
+      {shown < lines.length && !reduceMotion ? <JohnTyping /> : null}
     </Screen>
   );
 }
 
-const EMPTY = {};
-
 const styles = StyleSheet.create({
-  room: { alignSelf: 'center', borderRadius: radius.lg, overflow: 'hidden' },
-  points: { gap: space.md },
-  point: { gap: 2 },
+  room: { alignItems: 'center', paddingHorizontal: space.md },
+  roomFrame: { borderRadius: radius.lg, overflow: 'hidden' },
 });
