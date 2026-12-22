@@ -170,8 +170,8 @@ Automated
       per milestone (`goal-story.test.ts`).
 - [x] Each milestone adds its room touch and album photo (`room.test.ts`,
       `album.test.ts`).
-- [ ] The weekly check-in moves a target by one day within bounds, or swaps a
-      goal.
+- [x] The weekly check-in moves a target by one day within bounds, or swaps a
+      goal (`goals.test.ts`, `app-store.test.ts`, `copy.test.ts`).
 
 UI (argent, iOS simulator)
 
@@ -188,4 +188,5 @@ UI (argent, iOS simulator)
 - [x] Diary and payday card show goal lines.
 - [x] Room touches and album photos show for reached milestones
       (`docs/qa/goals-room.png`, `docs/qa/goals-album.png`).
-- [ ] The weekly summary reviews each goal and the check-in choice sticks.
+- [x] The weekly summary reviews each goal and the check-in choice sticks
+      after a restart (`docs/qa/goals-checkin.png`).

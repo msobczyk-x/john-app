@@ -32,6 +32,8 @@ export type GoalReview = {
   kept: number;
   /** The reviewed week's target, already shrunk by settling-in and days off. */
   target: number;
+  /** The week asked for less than the goal's usual target. */
+  short: boolean;
   answer: CheckInAnswer | null;
   /** Empty once answered. Has one swap per goal that could take this one's place. */
   offers: CheckInAnswer[];
@@ -99,6 +101,7 @@ export function goalReviews(input: CheckInInput): GoalReview[] {
       ...swaps,
     ];
     const { kept, target } = tracked;
-    return [{ goal, kept, target, answer, offers: answer ? [] : offers }];
+    const short = target < fullTarget(goal, targets, ctx.plan, start);
+    return [{ goal, kept, target, short, answer, offers: answer ? [] : offers }];
   });
 }

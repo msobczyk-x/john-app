@@ -1,4 +1,5 @@
 import { raiseFor, rankById, type RankId } from '@/domain/life/career';
+import type { CheckInAnswer } from '@/domain/life/check-in';
 import { FINAL_MILESTONE, GOALS, type GoalId } from '@/domain/life/goals';
 import type { Mood } from '@/domain/life/happiness';
 import { HOBBY_LEVELS } from '@/domain/life/mastery';
@@ -113,6 +114,32 @@ export const GOAL_DAYS: Record<GoalId, [one: string, many: string]> = {
   'more-hobby': ['evening', 'evenings'],
   'be-present': ['good day', 'good days'],
 };
+
+/** John's question in the weekly check-in, after a week that met its target or not. */
+export function checkInQuestion(met: boolean): string {
+  return met
+    ? 'We made it! How do we go on?'
+    : "Not every week works out, and that's fine. How do we go on?";
+}
+
+type CheckInChange = Exclude<CheckInAnswer, { choice: 'swap' }>;
+
+/** A choice on its button, e.g. "A bit harder: 6 nights a week". */
+export function checkInChoice(goal: GoalId, offer: CheckInChange): string {
+  if (offer.choice === 'keep') return 'Keep it as it is';
+  const lead = offer.choice === 'harder' ? 'A bit harder' : 'Ease off';
+  return `${lead}: ${plural(offer.target, ...GOAL_DAYS[goal])} a week`;
+}
+
+/** What John says to an answer, and from when it counts if that is after `today` (YYYY-MM-DD). */
+export function checkInReply(goal: GoalId, answer: CheckInAnswer, today: string): string {
+  if (answer.choice === 'keep') return 'Good. We keep going just like this.';
+  if (answer.choice === 'swap')
+    return `Something new, then. Our goal is now "${GOALS[answer.to].title}".`;
+  const aim = `${plural(answer.target, ...GOAL_DAYS[goal])} a week`;
+  const line = answer.choice === 'harder' ? `${aim}. I'm up for it.` : `${aim}. That suits me too.`;
+  return answer.starts > today ? `${line} We start on Monday.` : line;
+}
 
 /** A goal milestone as one line, e.g. "Sleep better: two kept weeks". */
 export function goalMilestoneCopy(goal: GoalId, milestone: number): string {
