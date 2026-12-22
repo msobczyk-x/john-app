@@ -1,4 +1,4 @@
-import { album, photoScene } from '../life/album';
+import { album, type AlbumPhoto, photoScene } from '../life/album';
 import type { LifeEvent } from '../life/story/types';
 
 const events: LifeEvent[] = [
@@ -52,5 +52,64 @@ describe('album', () => {
       life: { props: ['gardening'], season: 'winter', tree: true },
     });
     expect(photoScene({ ...junior, day: junior.day! }).activity).toBe('working');
+  });
+});
+
+describe('goal pages', () => {
+  const goalEvent: LifeEvent = {
+    id: 'goal:sleep-better:2',
+    day: '2026-11-15',
+    kind: 'goal',
+    goal: 'sleep-better',
+    milestone: 2,
+  };
+
+  it('open the album with a locked page per milestone of each picked goal', () => {
+    const pages = album([...events, goalEvent], ['sleep-better', 'be-present']);
+    expect(pages.slice(0, 6).map((p) => [p.id, p.day])).toEqual([
+      ['goal:sleep-better:1', null],
+      ['goal:sleep-better:2', '2026-11-15'],
+      ['goal:sleep-better:4', null],
+      ['goal:be-present:1', null],
+      ['goal:be-present:2', null],
+      ['goal:be-present:4', null],
+    ]);
+    expect(pages).toHaveLength(28 + 6);
+  });
+
+  it('show only the earned pages of an earlier goal, after the picked ones', () => {
+    const pages = album([...events, goalEvent], ['be-present']);
+    expect(pages.slice(0, 5).map((p) => [p.id, p.day])).toEqual([
+      ['goal:be-present:1', null],
+      ['goal:be-present:2', null],
+      ['goal:be-present:4', null],
+      ['goal:sleep-better:2', '2026-11-15'],
+      ['visitor:cat', '2026-11-09'],
+    ]);
+  });
+
+  it('hold one page per milestone, dated by the first event, even if it is told twice', () => {
+    const again: LifeEvent = { ...goalEvent, day: '2026-11-29' };
+    for (const picked of [[], ['sleep-better']] as const) {
+      const pages = album([again, goalEvent, goalEvent], picked);
+      expect(pages.filter((p) => p.id === goalEvent.id).map((p) => p.day)).toEqual(['2026-11-15']);
+    }
+  });
+
+  it('hold no pages for a goal that was never picked', () => {
+    const goalsIn = (pages: AlbumPhoto[]) => [
+      ...new Set(pages.flatMap((p) => (p.kind === 'goal' ? [p.goal] : []))),
+    ];
+    // Sleep better was picked earlier: its event is the proof. The other three never were.
+    expect(goalsIn(album([goalEvent], ['be-present']))).toEqual(['be-present', 'sleep-better']);
+    expect(goalsIn(album(events, []))).toEqual([]);
+  });
+
+  it('picture the keepsake as it stood at that milestone', () => {
+    const page = album([goalEvent], ['sleep-better'])[1];
+    expect(photoScene({ ...page, day: page.day! })).toMatchObject({
+      activity: 'sleeping',
+      life: { touches: [{ goal: 'sleep-better', level: 2 }] },
+    });
   });
 });

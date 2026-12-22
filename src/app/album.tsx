@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { album, type AlbumPhoto, photoScene } from '@/domain/life/album';
 import { rankById } from '@/domain/life/career';
 import { VISITORS } from '@/domain/life/room';
-import { formatStoryDay, masteryCopy, roomLabel } from '@/features/life/copy';
+import { formatStoryDay, goalMilestoneCopy, masteryCopy, roomLabel } from '@/features/life/copy';
 import { useLife } from '@/features/life/useLife';
 import { AppText, Card, Icon } from '@/ui/components';
 import { icons } from '@/ui/icons';
@@ -24,15 +24,20 @@ function caption(photo: AlbumPhoto): string {
       return `Promoted to ${rankById(photo.rank).title}`;
     case 'mastery':
       return masteryCopy(photo.hobby, photo.level);
+    case 'goal':
+      return goalMilestoneCopy(photo.goal, photo.milestone);
   }
 }
 
-/** A photo for each visitor, promotion and hobby level John has reached. Opened from Progress. */
+/** A photo for each goal milestone, visitor, promotion and hobby level John has reached. Opened from Progress. */
 export default function Album() {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const life = useLife();
-  const photos = album(life.story);
+  const photos = album(
+    life.story,
+    life.goals.map((g) => g.goal),
+  );
   const taken = photos.filter((p) => p.day).length;
   const cell = (width - space.md * 2 - space.sm * (COLUMNS - 1)) / COLUMNS;
 
@@ -99,6 +104,7 @@ function Photo({
             scene.activity,
             scene.life.visitors,
             scene.life.tree,
+            scene.life.touches,
           )}`}
         />
       </View>
