@@ -175,13 +175,13 @@ ReduceMotionEnabled` + restart: all 3 lines and the chips show at once, no
     weeks once for all goals (under 1 ms at a year of history), and pinning
     the payday button outside the scroll
 
-- [ ] T4: John's voice and goal milestone events — covers R5
+- [x] T4: John's voice and goal milestone events — covers R5
       done when:
   - story tests: goal moments only for the chosen goals, deterministic picks,
     `goal` milestone event once per milestone, payday card line
   - simulator: Diary and payday card show a goal line with demo history
   - `pnpm check` exits 0
-    branch: plan/john-goals/t4-voice · base: plan/john-goals/t3-journey · PR: —
+    branch: plan/john-goals/t4-voice · base: plan/john-goals/t3-journey · PR: https://github.com/msobczyk-x/john-app/pull/4
     evidence:
   - story tests → pass → `pnpm exec jest goal-story.test.ts`:
     - no goal lines without goals, and only lines about the picked goals;
@@ -220,22 +220,150 @@ ReduceMotionEnabled` + restart: all 3 lines and the chips show at once, no
       and visitors repeat the same pattern; a separate cleanup), and computing
       goal weeks once across the two rules (negligible).
 
-- [ ] T5: Room touches and album photos for milestones — covers R6
+T1–T4 were merged into `main` on 2026-12-22 (PRs #1–#4, merge commits). T5 and T6
+were then split to fit the 300-line budget. T6a is new: the story is derived from
+the goals picked now, so without it a swap would erase the old goal's milestones
+and credit the new goal for weeks before it was picked.
+
+- [ ] T5a: Show goal keepsakes in John's room — covers R6 (room), R9
+      kind: behavior
+      size: ~210 lines · files: src/domain/life/room.ts, src/ui/pixel/room.ts,
+      src/features/life/copy.ts, src/features/life/useLife.ts, src/app/(tabs)/index.tsx,
+      scripts/render-room.mjs, scripts/render-day.mjs, and the two room tests
+      review: `goalTouches` as a pure selector over story events, and the ledge art
+      context: the code is already in the tree, uncommitted; finish it, do not start
+      over. `goalTouches(events, picked)` reads goal events from the story, but its
+      tests still call an older signature that took goal progress. `pnpm check` fails
+      on lint, types and those tests. A touch is a cosmetic: it is never taken away.
       done when:
-  - room and album tests: each goal's milestones add its room touch and photo,
-    locked placeholders before
-  - `pnpm room <dir>` renders previews with the touches; simulator shows the
-    room and the album with demo history
+  - `pnpm exec jest room` passes, with cases for: a keepsake only once a goal has a
+    milestone, picked goals first in pick order, an earlier goal keeping its
+    keepsake, at most 3, and the level at milestones 1/2/4
+  - `pnpm room <dir>` renders the goals-first, goals-three and goals-others-lamp
+    previews with the keepsakes visible and not overlapping other wall items
+  - simulator with demo history: Home shows the ledge, and the room's
+    accessibility label names the goals
   - `pnpm check` exits 0
-    branch: plan/john-goals/t5-room · base: plan/john-goals/t4-voice · PR: —
+    branch: plan/john-goals/t5-room · base: main · PR: —
+    evidence:
+  - room tests → pass → `pnpm exec jest room` → 68 passed (first milestone, pick
+    order, an earlier goal keeps its keepsake, at most 3, levels at 1/2/4)
+  - previews → pass → `pnpm room <dir>`: a plain keepsake, a ribbon at the second
+    milestone, gold at the last; none covers a wall item (tall ones touch the
+    poster's lower edge)
+  - simulator, demo history → pass → argent on iPhone 17 (iOS 26.5): the ledge
+    shows the moon with its ribbon and the clipboard; the room label ends "A
+    little shelf keeps mementos of our goals: Sleep better and Focus at work.";
+    `docs/qa/goals-room.png`
+  - `pnpm check` → pass → exit 0, 273 tests
+  - review: 2 findings fixed (a visiting friend hid the ribbon; the phone keepsake
+    merged with the poster's frame)
+  - simplify: the ledge joins the existing wall decor layers
+
+- [ ] T5b: Add a photo per goal milestone to the album — covers R6 (album), R9
+      kind: behavior
+      size: ~120 lines · files: src/domain/life/album.ts, src/app/album.tsx,
+      src/app/(tabs)/progress.tsx, `src/domain/__tests__/album.test.ts`,
+      docs/test-gates.md
+      review: which goal pages exist (picked goals locked or taken, earlier goals only
+      when taken) and their order
+      context: the finished-looking first version is saved in
+      `/Users/maciejsobczyk/Developer/Personal/screen-time-block/.git/john-goals-t5b.patch` and is applied
+      before you start; finish it. `pnpm check` fails on a type error in `album.ts`, and
+      one test ("hold no pages for goals the user did not pick") predates earlier goals
+      keeping their pages. `LifeEvent`s of kind goal are the source of truth
+      done when:
+  - `pnpm exec jest album` passes, with cases for: a locked page per milestone of
+    each picked goal, the date once reached, an earlier goal showing only the pages
+    it earned, no pages for a goal never picked, and the scene showing the keepsake
+    at that milestone's level
+  - simulator with demo history: the album shows a taken and a locked goal photo
+  - docs/test-gates.md Gate F ticks the two room-and-album boxes and the
+    goal-moments box that T4 proved (`goal-story.test.ts`)
+  - `pnpm check` exits 0
+    branch: plan/john-goals/t5b-album · base: plan/john-goals/t5-room · PR: —
     evidence:
 
-- [ ] T6: Weekly check-in — covers R7, R9 (Gate F ticked)
+- [ ] T6a: Count a goal only while it is picked — covers R7 (swap), R9
+      kind: behavior
+      size: ~220 lines · files: src/domain/life/goals.ts, src/domain/life/story/goals.ts,
+      src/domain/life/story/types.ts, src/stores/app-store.ts, src/features/life/useLife.ts,
+      their tests, docs/adr/0010-shared-goals.md
+      review: weeks are filtered by the time a goal was picked, and history from before
+      this change reads exactly as it did
+      context: `lifeStory` and `goalProgress` derive everything from `goals` (picked
+      now). Store dated picks beside it as `goalSpans: Partial<Record<GoalId,
+{ from: number; until: number | null }[]>>`, week starts, oldest first, `until`
+      exclusive. A picked goal with no span counts from the start, so existing installs
+      need no migration (zustand merges the `{}` default) and STORE_VERSION stays 6. Add
+      a store action `swapGoal(from goal, to goal, week)` that replaces the goal in place
+      in `goals`, closes its span and opens one for the new goal. A goal picked again
+      carries on from the kept weeks it had. Story lines and milestone events cover
+      every goal ever picked, inside its spans; Home progress covers picked goals.
+      Onboarding toggles goals freely through `setGoals` and must leave no spans.
+      `goalTouches` and `album` already accept events of earlier goals.
       done when:
-  - tests: target moves by one day within bounds, swap replaces a goal, each
-    choice is stored, and the check-in is offered once per week
-  - simulator: the weekly summary shows each goal, and "make it a bit harder" changes
-    the Home card target; "swap" opens the goal chips
-  - Gate F ticked with evidence; `pnpm check` exits 0
-    branch: plan/john-goals/t6-checkin · base: plan/john-goals/t5-room · PR: —
+  - tests: after a swap the old goal keeps its milestone events, keepsake and
+    photos; the new goal has 0 kept weeks and no lines or events before its week; a
+    goal picked again resumes its count; with no spans, results are unchanged
+  - store test: `swapGoal` keeps the goal's position, ignores a goal already picked,
+    and a swap out and back in the same week leaves no empty or duplicate span
+  - ADR 0010 records dated picks and why
+  - `pnpm check` exits 0
+    branch: plan/john-goals/t6a-spans · base: plan/john-goals/t5b-album · PR: —
+    evidence:
+
+- [ ] T6b: Decide the weekly check-in's choices — covers R7 (rules), R9
+      kind: behavior
+      size: ~220 lines · files: src/domain/life/check-in.ts (new), its test,
+      src/stores/app-store.ts, src/features/life/useLife.ts or a small hook
+      review: when a goal is offered for check-in, and the week a change starts
+      context: pure rules plus stored answers, no screens. The check-in reviews the last
+      finished Monday–Sunday week, the one `weeklyReflection` shows when it is not
+      `partial`. A picked goal is offered when `goalWeeks` has that week for it and it
+      has not been answered for that week. Store answers as `goalCheckIns:
+Partial<Record<GoalId, number>>` (the reviewed week's start). Choices: keep, harder
+      (+1 day), easier (−1 day), swap. The current full target comes from `fullTarget`;
+      bounds are 1 and the days the plan allows that week, and a choice out of bounds is
+      not offered. A new target starts this week, unless this week already meets the old
+      or the new target, in which case it starts next Monday: no milestone may be added
+      to or removed from a day already told. A swap starts this week, and is not
+      offered when all goals are picked (never, with 5 goals and 3 picks). Goals and
+      their targets: `setGoalTarget`, `swapGoal`.
+      done when:
+  - tests: harder and easier move the target by one day; each is not offered at its
+    bound (including focus with its workdays); keep changes nothing but is stored;
+    swap replaces the goal; a goal is offered once per week and again the next week;
+    nothing is offered for a partial, settling-in or fully-away week; a change starts
+    next week when this week is already met under either target
+  - `pnpm check` exits 0
+    branch: plan/john-goals/t6b-choices · base: plan/john-goals/t6a-spans · PR: —
+    evidence:
+
+- [ ] T6c: Show the check-in in the weekly summary — covers R7 (UI), R9
+      kind: behavior
+      size: ~280 lines · files: src/app/reflection.tsx, a new component under
+      src/features/life/, src/features/life/copy.ts, src/features/onboarding/GoalChips.tsx,
+      docs/test-gates.md
+      review: the check-in card's states (asking, answered, swapping) and tap handling
+      inside the story pager
+      context: the weekly summary is `src/app/reflection.tsx`, a horizontal story whose
+      cards are wrapped in a Pressable that pages on tap; buttons inside a card must not
+      page, and VoiceOver must reach them. Add one card per goal tracked that week,
+      before the end card: kept days against that week's target, then John's question
+      with the offered choices, then his short reply once answered, saying when a change
+      starts if that is next Monday. Swap opens the onboarding goal chips limited to
+      goals not picked. An answered goal shows its result, not the question. Copy is in
+      John's voice and never blames. Reuse `GOAL_DAYS`, `plural`, `Button`. The cards
+      have dark backgrounds in both themes.
+      done when:
+  - simulator with demo history: the weekly summary shows each goal's kept days; "a
+    bit harder" changes the Home card's target; "swap" opens the goal chips and Home
+    shows the new goal; after reopening the summary and after restarting the app the
+    choices are still there and the question is not asked again
+  - `describe` shows the goal, its result and each choice as a labelled button
+  - `argent e2e run qa-onboarding-first-run --platform ios` passes twice in a row
+  - docs/test-gates.md Gate F has every box ticked with evidence
+  - `pnpm check` exits 0
+    branch: plan/john-goals/t6c-checkin · base: plan/john-goals/t6b-choices · PR: —
     evidence:
