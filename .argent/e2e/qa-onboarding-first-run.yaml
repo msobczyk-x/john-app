@@ -4,7 +4,7 @@ requires:
 steps:
   - echo: 'Start: dev build of john., already onboarded, on Home (Gate C onboarding e2e)'
   - launch: com.maciejsobczyk.screentimeblock
-  - await: { visible: { text: Today's pay so far }, timeout: 20000 }
+  - await: { visible: { text: 'Life points' }, timeout: 20000 }
   - await: { idle: true }
 
   - echo: 'Setup: open Day and use the dev-only Reset app action'
@@ -83,7 +83,8 @@ steps:
 
   - echo: 'Your day: keep defaults, Start the settling-in week; expect Home with John moved in'
   - tap: { text: Start the settling-in week }
-  - await: { visible: { text: Today's pay so far }, timeout: 15000 }
+  - await: { visible: { text: 'Life points' }, timeout: 15000 }
   - await: { idle: true }
   - assert: { visible: { text: Settling in · day 1 of 7 } }
   - assert: { visible: { text: 'Money: 0' } }
+  - assert: { visible: { text: 'Sleep better. Starts counting once John has settled in' } }

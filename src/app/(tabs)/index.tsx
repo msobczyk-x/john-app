@@ -15,6 +15,7 @@ import {
   roomLabel,
   STATUS,
 } from '@/features/life/copy';
+import { GoalsCard } from '@/features/life/GoalsCard';
 import { SavingsCard } from '@/features/life/SavingsCard';
 import { useLife } from '@/features/life/useLife';
 import { WishCard } from '@/features/life/WishCard';
@@ -151,6 +152,12 @@ export default function Home() {
             {daysLeft} day{daysLeft === 1 ? '' : 's'}.
           </AppText>
         </Card>
+      ) : null}
+
+      {life.goals.length > 0 ? (
+        <Animated.View entering={enter(3)}>
+          <GoalsCard goals={life.goals} settling={daysLeft > 0} />
+        </Animated.View>
       ) : null}
 
       {today ? (

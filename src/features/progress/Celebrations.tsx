@@ -1,6 +1,6 @@
 import * as Haptics from 'expo-haptics';
 import { useEffect, useState } from 'react';
-import { Modal, StyleSheet, View } from 'react-native';
+import { Modal, ScrollView, StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import { ACHIEVEMENTS } from '@/domain/gamification/achievements';
@@ -92,126 +92,129 @@ export function Celebrations() {
   return (
     <Modal visible={payday} transparent animationType="fade" statusBarTranslucent>
       <View style={styles.scrim}>
-        <Animated.View entering={appear()}>
-          {/* On a dark UI the card needs the raised surface to lift off the scrim. */}
-          <Card style={[styles.levelCard, dark && { backgroundColor: colors.raised }]}>
-            <View style={[styles.payArt, { backgroundColor: colors.surface }]}>
-              <PixelScene scene={scene} size={128} />
-            </View>
-            <AppText variant="label" tone="secondary" align="center">
-              {earned ? 'Payday' : "John's day"}
-            </AppText>
-            {amounts.length ? (
-              <AppText variant={amounts.length > 1 ? 'title' : 'display'} align="center">
-                {amounts.join('\n')}
-              </AppText>
-            ) : null}
-            {recap.length ? (
-              <AppText variant="caption" tone="secondary" align="center">
-                {recap.join(' · ')}
-              </AppText>
-            ) : null}
-            {moments.map((m) => (
-              <AppText key={m.id} variant="body" align="center" style={styles.moment}>
-                {m.text}
-              </AppText>
-            ))}
-            {wishes.map(({ e, w }) => (
-              <View key={e.id} style={[styles.section, { borderTopColor: colors.hairline }]}>
-                <AppText variant="caption" tone="muted" align="center">
-                  Wish come true
-                </AppText>
-                <View style={styles.achievement}>
-                  <View style={[styles.iconTile, { backgroundColor: colors.surface }]}>
-                    <Icon name={iconFor(w.id)} size={20} color={colors.accent} />
-                  </View>
-                  <AppText variant="heading" style={styles.wishText}>
-                    {w.want}
-                  </AppText>
-                </View>
-                <AppText variant="heading" tone="accent" align="center">
-                  +{formatCoins(e.lifePoints)} Life Points
-                </AppText>
+        {/* A catch-up payday can hold more than fits, so the card scrolls. */}
+        <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+          <Animated.View entering={appear()}>
+            {/* On a dark UI the card needs the raised surface to lift off the scrim. */}
+            <Card style={[styles.levelCard, dark && { backgroundColor: colors.raised }]}>
+              <View style={[styles.payArt, { backgroundColor: colors.surface }]}>
+                <PixelScene scene={scene} size={128} />
               </View>
-            ))}
-            {promotions.map((e) => {
-              const copy = promotionCopy(e.rank);
-              return (
+              <AppText variant="label" tone="secondary" align="center">
+                {earned ? 'Payday' : "John's day"}
+              </AppText>
+              {amounts.length ? (
+                <AppText variant={amounts.length > 1 ? 'title' : 'display'} align="center">
+                  {amounts.join('\n')}
+                </AppText>
+              ) : null}
+              {recap.length ? (
+                <AppText variant="caption" tone="secondary" align="center">
+                  {recap.join(' · ')}
+                </AppText>
+              ) : null}
+              {moments.map((m) => (
+                <AppText key={m.id} variant="body" align="center" style={styles.moment}>
+                  {m.text}
+                </AppText>
+              ))}
+              {wishes.map(({ e, w }) => (
                 <View key={e.id} style={[styles.section, { borderTopColor: colors.hairline }]}>
                   <AppText variant="caption" tone="muted" align="center">
-                    Promotion
+                    Wish come true
                   </AppText>
                   <View style={styles.achievement}>
                     <View style={[styles.iconTile, { backgroundColor: colors.surface }]}>
-                      <Icon name={icons.briefcase} size={20} color={colors.accent} />
+                      <Icon name={iconFor(w.id)} size={20} color={colors.accent} />
                     </View>
-                    <AppText variant="heading">{copy.title}</AppText>
-                  </View>
-                  <AppText variant="heading" tone="accent" align="center">
-                    {copy.raise}
-                  </AppText>
-                </View>
-              );
-            })}
-            {masteries.length ? (
-              <View style={[styles.section, { borderTopColor: colors.hairline }]}>
-                <AppText variant="caption" tone="muted" align="center">
-                  Getting better
-                </AppText>
-                {masteries.map((e) => (
-                  <View key={e.id} style={styles.achievement}>
-                    <View style={[styles.iconTile, { backgroundColor: colors.surface }]}>
-                      <Icon name={iconFor(e.hobby)} size={20} color={colors.accent} />
-                    </View>
-                    <AppText variant="heading">{masteryCopy(e.hobby, e.level)}</AppText>
-                  </View>
-                ))}
-              </View>
-            ) : null}
-            {visitors.length ? (
-              <View style={[styles.section, { borderTopColor: colors.hairline }]}>
-                <AppText variant="caption" tone="muted" align="center">
-                  {visitors.length === 1 ? 'A visitor' : 'Visitors'}
-                </AppText>
-                {visitors.map(({ e, v }) => (
-                  <View key={e.id} style={styles.achievement}>
-                    <View style={[styles.iconTile, { backgroundColor: colors.surface }]}>
-                      <Icon name={iconFor(v.id)} size={20} color={colors.accent} />
-                    </View>
-                    <AppText variant="body" style={styles.wishText}>
-                      {v.arrival}
+                    <AppText variant="heading" style={styles.wishText}>
+                      {w.want}
                     </AppText>
                   </View>
-                ))}
-              </View>
-            ) : null}
-            {unlocked.length ? (
-              <View style={[styles.section, { borderTopColor: colors.hairline }]}>
-                <AppText variant="caption" tone="muted" align="center">
-                  {unlocked.length === 1 ? 'New achievement' : 'New achievements'}
-                </AppText>
-                {unlocked.map((a) => (
-                  <View key={a.id} style={styles.achievement}>
-                    <View style={[styles.iconTile, { backgroundColor: colors.surface }]}>
-                      <Icon name={iconFor(a.id)} size={20} color={colors.accent} />
+                  <AppText variant="heading" tone="accent" align="center">
+                    +{formatCoins(e.lifePoints)} Life Points
+                  </AppText>
+                </View>
+              ))}
+              {promotions.map((e) => {
+                const copy = promotionCopy(e.rank);
+                return (
+                  <View key={e.id} style={[styles.section, { borderTopColor: colors.hairline }]}>
+                    <AppText variant="caption" tone="muted" align="center">
+                      Promotion
+                    </AppText>
+                    <View style={styles.achievement}>
+                      <View style={[styles.iconTile, { backgroundColor: colors.surface }]}>
+                        <Icon name={icons.briefcase} size={20} color={colors.accent} />
+                      </View>
+                      <AppText variant="heading">{copy.title}</AppText>
                     </View>
-                    <AppText variant="heading">{a.title}</AppText>
+                    <AppText variant="heading" tone="accent" align="center">
+                      {copy.raise}
+                    </AppText>
                   </View>
-                ))}
-              </View>
-            ) : null}
-            {earned ? (
-              <AppText variant="caption" tone="muted" align="center">
-                {lastPaid.multiplier > 1.001
-                  ? `John's pay was boosted ×${lastPaid.multiplier.toFixed(2)} because you stayed off your phone.`
-                  : lastPaid.money
-                    ? 'John got paid for yesterday. Cut back on distractions to boost tomorrow.'
-                    : 'A day off for John, and the Life Points go toward his hobbies.'}
-              </AppText>
-            ) : null}
-            <Button label="Nice" onPress={() => lastPaid && markStorySeen(lastPaid.day)} />
-          </Card>
-        </Animated.View>
+                );
+              })}
+              {masteries.length ? (
+                <View style={[styles.section, { borderTopColor: colors.hairline }]}>
+                  <AppText variant="caption" tone="muted" align="center">
+                    Getting better
+                  </AppText>
+                  {masteries.map((e) => (
+                    <View key={e.id} style={styles.achievement}>
+                      <View style={[styles.iconTile, { backgroundColor: colors.surface }]}>
+                        <Icon name={iconFor(e.hobby)} size={20} color={colors.accent} />
+                      </View>
+                      <AppText variant="heading">{masteryCopy(e.hobby, e.level)}</AppText>
+                    </View>
+                  ))}
+                </View>
+              ) : null}
+              {visitors.length ? (
+                <View style={[styles.section, { borderTopColor: colors.hairline }]}>
+                  <AppText variant="caption" tone="muted" align="center">
+                    {visitors.length === 1 ? 'A visitor' : 'Visitors'}
+                  </AppText>
+                  {visitors.map(({ e, v }) => (
+                    <View key={e.id} style={styles.achievement}>
+                      <View style={[styles.iconTile, { backgroundColor: colors.surface }]}>
+                        <Icon name={iconFor(v.id)} size={20} color={colors.accent} />
+                      </View>
+                      <AppText variant="body" style={styles.wishText}>
+                        {v.arrival}
+                      </AppText>
+                    </View>
+                  ))}
+                </View>
+              ) : null}
+              {unlocked.length ? (
+                <View style={[styles.section, { borderTopColor: colors.hairline }]}>
+                  <AppText variant="caption" tone="muted" align="center">
+                    {unlocked.length === 1 ? 'New achievement' : 'New achievements'}
+                  </AppText>
+                  {unlocked.map((a) => (
+                    <View key={a.id} style={styles.achievement}>
+                      <View style={[styles.iconTile, { backgroundColor: colors.surface }]}>
+                        <Icon name={iconFor(a.id)} size={20} color={colors.accent} />
+                      </View>
+                      <AppText variant="heading">{a.title}</AppText>
+                    </View>
+                  ))}
+                </View>
+              ) : null}
+              {earned ? (
+                <AppText variant="caption" tone="muted" align="center">
+                  {lastPaid.multiplier > 1.001
+                    ? `John's pay was boosted ×${lastPaid.multiplier.toFixed(2)} because you stayed off your phone.`
+                    : lastPaid.money
+                      ? 'John got paid for yesterday. Cut back on distractions to boost tomorrow.'
+                      : 'A day off for John, and the Life Points go toward his hobbies.'}
+                </AppText>
+              ) : null}
+              <Button label="Nice" onPress={() => lastPaid && markStorySeen(lastPaid.day)} />
+            </Card>
+          </Animated.View>
+        </ScrollView>
         <Confetti burstKey={burst} />
       </View>
     </Modal>
@@ -219,12 +222,13 @@ export function Celebrations() {
 }
 
 const styles = StyleSheet.create({
-  scrim: {
-    flex: 1,
+  scrim: { flex: 1, backgroundColor: 'rgba(22,21,19,0.55)' },
+  scroll: {
+    flexGrow: 1,
     alignItems: 'center',
     justifyContent: 'center',
     padding: space.lg,
-    backgroundColor: 'rgba(22,21,19,0.55)',
+    paddingVertical: space.xl * 2,
   },
   levelCard: { alignItems: 'center', gap: space.sm, padding: space.lg, minWidth: 280 },
   payArt: { borderRadius: radius.md, overflow: 'hidden', marginBottom: space.sm },

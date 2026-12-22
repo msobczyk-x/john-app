@@ -182,7 +182,7 @@ UI (argent, iOS simulator)
       with no typing dots.
 - [x] Onboarding QA e2e test updated and passing twice
       (`.argent/e2e/qa-onboarding-first-run.yaml`).
-- [ ] Home shows a journey card per goal, with the learning copy while
+- [x] Home shows a journey card per goal, with the learning copy while
       settling in.
 - [ ] Diary and payday card show goal lines.
 - [ ] Room touches and album photos show for reached milestones.
