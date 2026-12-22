@@ -1,4 +1,7 @@
 import type { DaySummary } from '../gamification/summary';
+import { album } from '../life/album';
+import { swapSpans } from '../life/goals';
+import { goalTouches } from '../life/room';
 import { DEFAULT_DAY } from '../life/schedule';
 import { GOAL_VOICE, goalsRule } from '../life/story/goals';
 import { MOMENTS_PER_DAY } from '../life/story/moments';
@@ -41,7 +44,7 @@ function context(summaries: DaySummary[], goals?: Partial<GoalsInStory>): LifeCo
     career: {},
     baseline: null,
     day: DEFAULT_DAY,
-    goals: goals && { ids: [], minutes: null, targets: {}, ...goals },
+    goals: goals && { ids: [], spans: {}, minutes: null, targets: {}, ...goals },
   };
 }
 
@@ -140,5 +143,40 @@ describe('goal lines among the day’s moments', () => {
   it('are not told for a day that has not finished', () => {
     const history = days(3, (i) => (i === 2 ? { final: false } : {}));
     expect(lines(lifeStory(context(history, { ids: ['be-present'] })))).toEqual([]);
+  });
+});
+
+describe('swapped goals', () => {
+  // Be present met its first two weeks on days 2 and 9; the swap is that Thursday.
+  const spans = swapSpans({}, 'be-present', 'sleep-better', dayOf(10));
+  const ids = ['sleep-better'] as const;
+  const story = lifeStory(context(days(28), { ids, spans }));
+
+  it('keep the milestones, keepsake and photos they earned, and gain none', () => {
+    const old = milestones(story).filter(([goal]) => goal === 'be-present');
+    expect(old).toEqual([
+      ['be-present', 1, dayOf(2)],
+      ['be-present', 2, dayOf(9)],
+    ]);
+    expect(goalTouches(story, ids)).toContainEqual({ goal: 'be-present', level: 2 });
+    const photos = album(story, ids).filter((p) => p.kind === 'goal' && p.goal === 'be-present');
+    expect(photos.map((p) => p.day)).toEqual([dayOf(2), dayOf(9)]);
+    expect(lines(story).filter((e) => e.key.includes('be-present') && e.day >= dayOf(10))).toEqual(
+      [],
+    );
+  });
+
+  it('give the new goal no line or milestone from before its first day', () => {
+    const isNew = (e: LifeEvent) => JSON.stringify(e).includes('sleep-better') && e.day < dayOf(12);
+    expect(story.filter(isNew)).toEqual([]);
+    // Its first run is three nights long, counted from the swap.
+    expect(lines(story).find((e) => e.key.includes('sleep-better'))?.day).toBe(dayOf(12));
+  });
+
+  it('start a run over after days the goal was not picked', () => {
+    const away = swapSpans(spans, 'sleep-better', 'be-present', dayOf(11));
+    const back = swapSpans(away, 'be-present', 'sleep-better', dayOf(13));
+    const events = lifeStory(context(days(15), { ids, spans: back }));
+    expect(lines(events).filter((e) => e.key === 'goal:sleep-better:run')).toEqual([]);
   });
 });

@@ -50,7 +50,7 @@ function story(summaries: DaySummary[], goals: GoalId[] = []): LifeEvent[] {
     career: careerByDay(summaries, DEFAULT_DAY),
     baseline: 360,
     day: DEFAULT_DAY,
-    goals: { ids: goals, minutes: null, targets: {} },
+    goals: { ids: goals, minutes: null, spans: {}, targets: {} },
   });
 }
 

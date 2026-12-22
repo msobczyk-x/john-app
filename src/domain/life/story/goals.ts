@@ -8,6 +8,7 @@ import {
   keptOn,
   milestoneDays,
   missedOn,
+  pickedOn,
 } from '../goals';
 import type { JohnActivity } from '../schedule';
 import type { MomentKind } from './moments';
@@ -117,13 +118,20 @@ export const GOAL_MOMENTS: readonly MomentKind[] = GOAL_IDS.flatMap((goal) =>
 );
 
 function goalContext(ctx: LifeContext): GoalContext {
-  return { plan: ctx.day, goalMinutes: ctx.goals?.minutes ?? null };
+  return { plan: ctx.day, goalMinutes: ctx.goals?.minutes ?? null, spans: ctx.goals?.spans };
+}
+
+/** Every goal the user ever picked: those picked now first, then earlier ones. */
+function everPicked({ goals }: LifeContext): GoalId[] {
+  if (!goals) return [];
+  return [...goals.ids, ...GOAL_IDS.filter((g) => goals.spans[g] && !goals.ids.includes(g))];
 }
 
 /**
  * The days a goal earned a line, and why; `met` wins over `run`. Only a day
- * the goal could have been kept and was not breaks a run: days off and days
- * without the goal's block (a weekend, for work) leave it standing.
+ * the goal could have been kept and was not, or on which it was not picked,
+ * breaks a run: days off and days without the goal's block (a weekend, for
+ * work) leave it standing.
  */
 function triggers(goal: GoalId, summaries: DaySummary[], g: GoalContext, targets?: GoalTargets) {
   const byDay = new Map<string, Trigger>();
@@ -132,7 +140,7 @@ function triggers(goal: GoalId, summaries: DaySummary[], g: GoalContext, targets
     if (keptOn(goal, d, g)) {
       run += 1;
       if (run === GOAL_RUN) byDay.set(d.day, 'run');
-    } else if (d.baseline || missedOn(goal, d, g)) {
+    } else if (d.baseline || !pickedOn(goal, d.start, g) || missedOn(goal, d, g)) {
       run = 0;
     }
   }
@@ -142,11 +150,11 @@ function triggers(goal: GoalId, summaries: DaySummary[], g: GoalContext, targets
   return byDay;
 }
 
-/** Each day's goal line, for the first goal (in the order picked) that earned one. */
+/** Each day's goal line, for the first goal (in `everPicked` order) that earned one. */
 export function goalLines(ctx: LifeContext): Map<string, GoalLine> {
   const g = goalContext(ctx);
   const lines = new Map<string, GoalLine>();
-  for (const goal of ctx.goals?.ids ?? []) {
+  for (const goal of everPicked(ctx)) {
     for (const [day, trigger] of triggers(goal, ctx.summaries, g, ctx.goals?.targets)) {
       if (!lines.has(day)) lines.set(day, { goal, trigger });
     }
@@ -154,10 +162,10 @@ export function goalLines(ctx: LifeContext): Map<string, GoalLine> {
   return lines;
 }
 
-/** A milestone event for each kept-week milestone of the goals the user picked. */
+/** A milestone event for each kept-week milestone of the goals the user ever picked. */
 export const goalsRule: LifeRule = (ctx) => {
   const g = goalContext(ctx);
-  return (ctx.goals?.ids ?? []).flatMap((goal) =>
+  return everPicked(ctx).flatMap((goal) =>
     milestoneDays(goal, ctx.summaries, g, ctx.goals?.targets).map(
       ({ milestone, day }): LifeEvent => ({
         id: `goal:${goal}:${milestone}`,

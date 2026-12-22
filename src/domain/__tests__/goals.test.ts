@@ -9,6 +9,7 @@ import {
   keptOn,
   milestoneDays,
   startingDay,
+  swapSpans,
   withTarget,
 } from '../life/goals';
 import { DEFAULT_DAY } from '../life/schedule';
@@ -263,5 +264,57 @@ describe('target changes', () => {
     expect(twice['focus-work']).toEqual([{ target: 2, from: start(7) }]);
     expect(fullTarget('focus-work', twice, DEFAULT_DAY, start(0))).toBe(4);
     expect(fullTarget('focus-work', twice, DEFAULT_DAY, start(14))).toBe(2);
+  });
+});
+
+describe('swapped goals', () => {
+  const twoWeeks = [...week(0), ...week(7)];
+  const swapAt = (i: number) => ({
+    ...ctx,
+    spans: swapSpans({}, 'sleep-better', 'be-present', dayOf(i)),
+  });
+
+  it('count the new goal from its first day, against a smaller first target', () => {
+    const swapped = swapAt(10);
+    const today = [...week(0), good(7), good(8), good(9), good(10, { final: false })];
+    const p = goalProgress('be-present', today, swapped, start(10));
+    expect(p.keptWeeks).toBe(0);
+    // 4 of 7 days left: round(3 × 4/7) = 2.
+    expect(p.week).toEqual(expect.objectContaining({ kept: 0, target: 2 }));
+    expect(goalWeeks('be-present', twoWeeks, swapped)).toEqual([
+      expect.objectContaining({ kept: 4, metOn: dayOf(11) }),
+    ]);
+  });
+
+  it('do not lower the old goal’s target, even by days off after the drop', () => {
+    const off = week(7, (i) => ({ vacation: i > 11 }));
+    const [, w] = goalWeeks('sleep-better', [...week(0), ...off], swapAt(11));
+    expect(w).toEqual(expect.objectContaining({ kept: 4, target: 5, metOn: null }));
+  });
+
+  it('keep a week that a day off on the swap day had already met', () => {
+    // Three kept nights, one missed, then away from Friday to Sunday: 5 × 4/7 asks for 3.
+    const days = week(0, (i) => (i === 3 ? { unlocksByBlock: { sleep: 1 } } : { vacation: i > 3 }));
+    expect(milestoneDays('sleep-better', days, ctx)).toEqual([{ milestone: 1, day: dayOf(2) }]);
+    expect(milestoneDays('sleep-better', days, swapAt(6))).toEqual([
+      { milestone: 1, day: dayOf(2) },
+    ]);
+  });
+
+  it('carry on from the kept weeks when picked again', () => {
+    const spans = swapSpans(swapAt(7).spans, 'be-present', 'sleep-better', dayOf(14));
+    const days = [...twoWeeks, ...week(14)];
+    expect(milestoneDays('sleep-better', days, { ...ctx, spans })).toEqual([
+      { milestone: 1, day: dayOf(4) },
+      { milestone: 2, day: dayOf(18) },
+    ]);
+  });
+
+  it('wait for Monday when picked with no day left to count', () => {
+    const spans = swapSpans({}, 'sleep-better', 'focus-work', dayOf(5));
+    const at = (n: number, now: number) =>
+      goalProgress('focus-work', twoWeeks.slice(0, n), { ...ctx, spans }, start(now));
+    expect(at(6, 5)).toEqual(expect.objectContaining({ week: null, paused: 'picked-late' }));
+    expect(at(8, 7).week).toEqual(expect.objectContaining({ kept: 1, target: 4 }));
   });
 });

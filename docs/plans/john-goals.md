@@ -260,7 +260,7 @@ and credit the new goal for weeks before it was picked.
     merged with the poster's frame)
   - simplify: the ledge joins the existing wall decor layers
 
-- [ ] T5b: Add a photo per goal milestone to the album — covers R6 (album), R9
+- [x] T5b: Add a photo per goal milestone to the album — covers R6 (album), R9
       kind: behavior
       size: ~120 lines · files: src/domain/life/album.ts, src/app/album.tsx,
       src/app/(tabs)/progress.tsx, `src/domain/__tests__/album.test.ts`,
@@ -281,7 +281,7 @@ and credit the new goal for weeks before it was picked.
   - docs/test-gates.md Gate F ticks the two room-and-album boxes and the
     goal-moments box that T4 proved (`goal-story.test.ts`)
   - `pnpm check` exits 0
-    branch: plan/john-goals/t5b-album · base: plan/john-goals/t5-room · PR: —
+    branch: plan/john-goals/t5b-album · base: plan/john-goals/t5-room · PR: https://github.com/msobczyk-x/john-app/pull/6
     evidence:
   - album tests → pass → `pnpm exec jest album` → 9 passed, all five cases covered
   - simulator, demo history → pass → argent on iPhone 17 (iOS 26.5): 8 of 34
@@ -294,33 +294,58 @@ and credit the new goal for weeks before it was picked.
   - simplify: `album()` lists picked goals, earlier earned pages, then fixed pages
 
 - [ ] T6a: Count a goal only while it is picked — covers R7 (swap), R9
-      kind: behavior
-      size: ~220 lines · files: src/domain/life/goals.ts, src/domain/life/story/goals.ts,
-      src/domain/life/story/types.ts, src/stores/app-store.ts, src/features/life/useLife.ts,
-      their tests, docs/adr/0010-shared-goals.md
-      review: weeks are filtered by the time a goal was picked, and history from before
-      this change reads exactly as it did
-      context: `lifeStory` and `goalProgress` derive everything from `goals` (picked
-      now). Store dated picks beside it as `goalSpans: Partial<Record<GoalId,
-{ from: number; until: number | null }[]>>`, week starts, oldest first, `until`
-      exclusive. A picked goal with no span counts from the start, so existing installs
-      need no migration (zustand merges the `{}` default) and STORE_VERSION stays 6. Add
-      a store action `swapGoal(from goal, to goal, week)` that replaces the goal in place
-      in `goals`, closes its span and opens one for the new goal. A goal picked again
-      carries on from the kept weeks it had. Story lines and milestone events cover
-      every goal ever picked, inside its spans; Home progress covers picked goals.
-      Onboarding toggles goals freely through `setGoals` and must leave no spans.
-      `goalTouches` and `album` already accept events of earlier goals.
-      done when:
-  - tests: after a swap the old goal keeps its milestone events, keepsake and
-    photos; the new goal has 0 kept weeks and no lines or events before its week; a
-    goal picked again resumes its count; with no spans, results are unchanged
-  - store test: `swapGoal` keeps the goal's position, ignores a goal already picked,
-    and a swap out and back in the same week leaves no empty or duplicate span
-  - ADR 0010 records dated picks and why
-  - `pnpm check` exits 0
-    branch: plan/john-goals/t6a-spans · base: plan/john-goals/t5b-album · PR: —
-    evidence:
+  - kind: behavior
+  - size: ~250 lines · files: src/domain/life/goals.ts, src/domain/life/story/goals.ts,
+    src/domain/life/story/types.ts, src/stores/app-store.ts, src/features/life/useLife.ts,
+    GoalsCard copy, their tests, docs/adr/0010-shared-goals.md
+  - review: which days count for a swapped goal, and that history without swaps reads
+    exactly as it did
+  - context: `lifeStory` and `goalProgress` derive everything from `goals` (picked now).
+    Store dated picks beside it as `goalSpans`: per goal, a list of
+    `{ from: string | null; until: string | null }`, local days (YYYY-MM-DD, so a time
+    zone change moves nothing), oldest first, `until`
+    exclusive. Days, not weeks: a week-dated swap would erase a milestone the old goal
+    already earned this week, or backdate one for the new goal. A picked goal with no
+    span has always counted, so existing installs need no migration (zustand merges
+    the `{}` default) and STORE_VERSION stays 6.
+    Counting rules: a day outside the spans is never kept and ends a run. In the week
+    a goal is picked, the target shrinks by the days before the week's first picked
+    day, as settling-in does (`scaledWeekTarget`). Days after a goal is dropped, or in
+    a gap after it was picked that week, do NOT shrink the target, so dropping a goal
+    can never earn it a milestone. When the first week has no countable day left (focus
+    picked on a Saturday), progress is paused with a new reason saying it starts Monday.
+    Store action `swapGoal(from goal, to goal, day)` replaces the goal in place in
+    `goals`, closes its span and opens one for the new goal. A goal picked again
+    carries on from the kept weeks it had. Story lines and milestone events cover every
+    goal ever picked (picked now first, then earlier ones), inside its spans; Home
+    progress covers picked goals. Onboarding toggles goals freely through `setGoals`
+    and must leave no spans. `goalTouches` and `album` already accept events of
+    earlier goals.
+  - done when:
+    - tests: after a mid-week swap the old goal keeps every milestone event, keepsake
+      and photo it had, and gains none; the new goal has 0 kept weeks and no lines or
+      events before its first day; a goal picked again resumes its count; with no
+      spans, results are unchanged; a goal picked on a day with nothing left to count
+      that week is paused until Monday
+    - store test: `swapGoal` keeps the goal's position, ignores a goal already picked
+      and a goal not picked, and a swap out and back on the same day leaves no empty or
+      duplicate span
+    - ADR 0010 records dated picks and why
+    - `pnpm check` exits 0
+  - branch: plan/john-goals/t6a-spans · base: plan/john-goals/t5b-album · PR: —
+  - evidence:
+    - swap tests → pass → `pnpm exec jest goals goal-story app-store album room` → 121
+      passed; also pass with TZ set to Tokyo and Los Angeles
+    - scratch fuzz → pass → 0 milestones added or removed in ~52,000 swaps with no day
+      off on the swap day; histories without swaps equal the previous version. A day
+      off already lowers its week's target afterwards, swap or not
+    - store tests → pass → place kept, invalid swaps ignored, no empty or double span
+    - ADR 0010 → pass → "Picks are dated by day"
+    - `pnpm check` → pass → exit 0, 290 tests
+    - review: 1 finding fixed (timestamps moved the swap day after travel; spans are
+      now local dates)
+    - known: when two goals earned a line on one past day, a swap can change which
+      one the diary shows
 
 - [ ] T6b: Decide the weekly check-in's choices — covers R7 (rules), R9
       kind: behavior
@@ -330,15 +355,18 @@ and credit the new goal for weeks before it was picked.
       context: pure rules plus stored answers, no screens. The check-in reviews the last
       finished Monday–Sunday week, the one `weeklyReflection` shows when it is not
       `partial`. A picked goal is offered when `goalWeeks` has that week for it and it
-      has not been answered for that week. Store answers as `goalCheckIns:
-Partial<Record<GoalId, number>>` (the reviewed week's start). Choices: keep, harder
+      has not been answered for that week. Store answers as `goalCheckIns`,
+      per goal the reviewed week's start. Choices: keep, harder
       (+1 day), easier (−1 day), swap. The current full target comes from `fullTarget`;
       bounds are 1 and the days the plan allows that week, and a choice out of bounds is
       not offered. A new target starts this week, unless this week already meets the old
       or the new target, in which case it starts next Monday: no milestone may be added
-      to or removed from a day already told. A swap starts this week, and is not
+      to or removed from a day already told. A swap starts today, and is not
       offered when all goals are picked (never, with 5 goals and 3 picks). Goals and
-      their targets: `setGoalTarget`, `swapGoal`.
+      their targets: `setGoalTarget`, `swapGoal`. First store target changes by local
+      week-start date (YYYY-MM-DD) as `goalSpans` does, not by timestamp, which a time
+      zone change shifts; nothing in the UI has written a `goalTargets` change yet.
+      Store the answered week as a local date too.
       done when:
   - tests: harder and easier move the target by one day; each is not offered at its
     bound (including focus with its workdays); keep changes nothing but is stored;

@@ -3,7 +3,14 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
 import type { AppGroup } from '@/domain/groups/types';
-import { type GoalId, type GoalTargets, MAX_GOALS, withTarget } from '@/domain/life/goals';
+import {
+  type GoalId,
+  type GoalSpans,
+  type GoalTargets,
+  MAX_GOALS,
+  swapSpans,
+  withTarget,
+} from '@/domain/life/goals';
 import { DEFAULT_DAY, type LifeBlock } from '@/domain/life/schedule';
 import type { Placements, Slot } from '@/domain/life/shop';
 
@@ -15,6 +22,8 @@ type AppState = {
   goals: GoalId[];
   /** Weekly targets the user tuned in the check-in. */
   goalTargets: GoalTargets;
+  /** The days each goal was picked, once a swap changed the picks. */
+  goalSpans: GoalSpans;
   baselineStartedAt: number | null;
   /** The first group is the distraction list; John's day decides when it is shielded. */
   groups: AppGroup[];
@@ -28,7 +37,10 @@ type AppState = {
   /** Owned items the user put in John's home, per slot. */
   placements: Placements;
   markStorySeen: (day: string) => void;
+  /** The onboarding pick. It starts the goals over; `swapGoal` changes them later. */
   setGoals: (goals: GoalId[]) => void;
+  /** Replace a picked goal with one not picked, from `day` (YYYY-MM-DD) onward. */
+  swapGoal: (from: GoalId, to: GoalId, day: string) => void;
   /** Set a goal's weekly target for the weeks starting at `from` onward. */
   setGoalTarget: (goal: GoalId, target: number, from: number) => void;
   /** Ends onboarding and starts the settling-in (baseline) week now. */
@@ -46,6 +58,7 @@ const initial = {
   onboardingDone: false,
   goals: [] as GoalId[],
   goalTargets: {} as GoalTargets,
+  goalSpans: {} as GoalSpans,
   baselineStartedAt: null,
   groups: [],
   day: DEFAULT_DAY,
@@ -59,7 +72,16 @@ export const useAppStore = create<AppState>()(
   persist(
     (set) => ({
       ...initial,
-      setGoals: (goals) => set({ goals: goals.slice(0, MAX_GOALS) }),
+      setGoals: (goals) => set({ goals: goals.slice(0, MAX_GOALS), goalSpans: {} }),
+      swapGoal: (from, to, day) =>
+        set((s) =>
+          s.goals.includes(from) && !s.goals.includes(to)
+            ? {
+                goals: s.goals.map((g) => (g === from ? to : g)),
+                goalSpans: swapSpans(s.goalSpans, from, to, day),
+              }
+            : s,
+        ),
       setGoalTarget: (goal, target, from) =>
         set((s) => ({ goalTargets: withTarget(s.goalTargets, goal, target, from) })),
       markStorySeen: (day) =>
