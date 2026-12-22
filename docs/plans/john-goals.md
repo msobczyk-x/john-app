@@ -225,7 +225,7 @@ were then split to fit the 300-line budget. T6a is new: the story is derived fro
 the goals picked now, so without it a swap would erase the old goal's milestones
 and credit the new goal for weeks before it was picked.
 
-- [ ] T5a: Show goal keepsakes in John's room — covers R6 (room), R9
+- [x] T5a: Show goal keepsakes in John's room — covers R6 (room), R9
       kind: behavior
       size: ~210 lines · files: src/domain/life/room.ts, src/ui/pixel/room.ts,
       src/features/life/copy.ts, src/features/life/useLife.ts, src/app/(tabs)/index.tsx,
@@ -244,7 +244,7 @@ and credit the new goal for weeks before it was picked.
   - simulator with demo history: Home shows the ledge, and the room's
     accessibility label names the goals
   - `pnpm check` exits 0
-    branch: plan/john-goals/t5-room · base: main · PR: —
+    branch: plan/john-goals/t5-room · base: main · PR: https://github.com/msobczyk-x/john-app/pull/5
     evidence:
   - room tests → pass → `pnpm exec jest room` → 68 passed (first milestone, pick
     order, an earlier goal keeps its keepsake, at most 3, levels at 1/2/4)
@@ -283,6 +283,15 @@ and credit the new goal for weeks before it was picked.
   - `pnpm check` exits 0
     branch: plan/john-goals/t5b-album · base: plan/john-goals/t5-room · PR: —
     evidence:
+  - album tests → pass → `pnpm exec jest album` → 9 passed, all five cases covered
+  - simulator, demo history → pass → argent on iPhone 17 (iOS 26.5): 8 of 34
+    photos; "Sleep better" first and two kept weeks and "Focus at work" first kept
+    week are dated, the other goal pages are locked; `docs/qa/goals-album.png`
+  - Gate F → pass → the goal-moments, room-and-album and album UI boxes are ticked,
+    and each cited test and screenshot exists
+  - `pnpm check` → pass → exit 0, 278 tests
+  - review: 1 finding fixed (a test name did not say what it proved)
+  - simplify: `album()` lists picked goals, earlier earned pages, then fixed pages
 
 - [ ] T6a: Count a goal only while it is picked — covers R7 (swap), R9
       kind: behavior
