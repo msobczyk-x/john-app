@@ -17,12 +17,14 @@ export function useProgressStart(): number {
 export function useProgress(): Progress {
   const groups = useAppStore((s) => s.groups);
   const vacationDays = useAppStore((s) => s.vacationDays);
+  const day = useAppStore((s) => s.day);
   const now = useRuntimeStore((s) => s.now);
   const started = useProgressStart();
   const history = useHistory(startOfDay(started));
 
   return useMemo(
-    () => computeProgress({ groups, ...history, baselineStartedAt: started, now, vacationDays }),
-    [groups, history, started, now, vacationDays],
+    () =>
+      computeProgress({ groups, ...history, baselineStartedAt: started, now, vacationDays, day }),
+    [groups, history, started, now, vacationDays, day],
   );
 }

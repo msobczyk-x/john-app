@@ -1,0 +1,185 @@
+import type { DaySummary } from '../gamification/summary';
+import {
+  fullTarget,
+  GOAL_IDS,
+  GOALS,
+  type GoalContext,
+  goalProgress,
+  goalWeeks,
+  keptOn,
+  milestoneDays,
+} from '../life/goals';
+import { DEFAULT_DAY } from '../life/schedule';
+
+/** 2026-11-02 is a Monday. */
+const start = (i: number) => new Date(2026, 10, 2 + i).getTime();
+const dayOf = (i: number) => {
+  const d = new Date(start(i));
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+
+/** A day that keeps every goal. */
+function good(i: number, over: Partial<DaySummary> = {}): DaySummary {
+  return {
+    day: dayOf(i),
+    start: start(i),
+    final: true,
+    baseline: false,
+    groups: [{ groupId: 'd', used: 120, limit: 240, reached: false }],
+    totalUsed: 120,
+    urgesResisted: 0,
+    unlocks: 0,
+    unlocksByBlock: {},
+    mediumUnlocks: 0,
+    hardPasses: 0,
+    brokeEnforcement: false,
+    vacation: false,
+    success: true,
+    ...over,
+  };
+}
+
+const ctx: GoalContext = { plan: DEFAULT_DAY, goalMinutes: null };
+const week = (from: number, over: (i: number) => Partial<DaySummary> = () => ({})) =>
+  Array.from({ length: 7 }, (_, k) => good(from + k, over(from + k)));
+const kept = (goal: keyof typeof GOALS, d: DaySummary, c = ctx) => keptOn(goal, d, c);
+
+describe('kept days', () => {
+  const monday = 0;
+  const saturday = 5;
+  const reached = { groups: [{ groupId: 'd', used: 300, limit: 240, reached: true }] };
+
+  it('scroll less: the free-time limit held, and the personal goal when one is set', () => {
+    expect(kept('scroll-less', good(monday))).toBe(true);
+    expect(kept('scroll-less', good(monday, reached))).toBe(false);
+    expect(kept('scroll-less', good(monday, { groups: [] }))).toBe(false);
+    expect(kept('scroll-less', good(monday), { ...ctx, goalMinutes: 60 })).toBe(false);
+    expect(kept('scroll-less', good(monday), { ...ctx, goalMinutes: 120 })).toBe(true);
+  });
+
+  it('sleep better: nothing unlocked during the sleep block', () => {
+    expect(kept('sleep-better', good(monday))).toBe(true);
+    expect(kept('sleep-better', good(monday, { unlocksByBlock: { work: 2 } }))).toBe(true);
+    expect(kept('sleep-better', good(monday, { unlocksByBlock: { sleep: 1 } }))).toBe(false);
+  });
+
+  it('focus at work: a workday with no unlock during the work block', () => {
+    expect(kept('focus-work', good(monday))).toBe(true);
+    expect(kept('focus-work', good(monday, { unlocksByBlock: { work: 1 } }))).toBe(false);
+    // The default plan has no work on Saturday.
+    expect(kept('focus-work', good(saturday))).toBe(false);
+  });
+
+  it('more hobby time: a hobby block on a day the limit held', () => {
+    expect(kept('more-hobby', good(monday))).toBe(true);
+    expect(kept('more-hobby', good(monday, reached))).toBe(false);
+    expect(kept('more-hobby', good(monday), { ...ctx, plan: [] })).toBe(false);
+  });
+
+  it('be present: a good day', () => {
+    expect(kept('be-present', good(monday))).toBe(true);
+    expect(kept('be-present', good(monday, { success: false }))).toBe(false);
+  });
+});
+
+describe('goal weeks', () => {
+  it('leaves out the settling-in week and counts only finished ordinary days', () => {
+    const settling = week(0, () => ({ baseline: true }));
+    const next = week(7, (i) => ({ vacation: i === 7, final: i !== 13 }));
+    const weeks = goalWeeks('be-present', [...settling, ...next], ctx);
+    expect(weeks).toHaveLength(1);
+    // 7 days minus a vacation day and today (not final).
+    expect(weeks[0].kept).toBe(5);
+    expect(weeks[0].metOn).toBe(dayOf(10));
+  });
+
+  it('asks for less in the week settling in ends', () => {
+    const days = week(0, (i) => ({ baseline: i < 4 }));
+    const [w] = goalWeeks('scroll-less', days, ctx);
+    // 3 of 7 days left: round(5 × 3/7) = 2.
+    expect(w.target).toBe(2);
+    expect(w.kept).toBe(3);
+    expect(w.metOn).toBe(dayOf(5));
+  });
+
+  it('skips a week whose only days left have no work block', () => {
+    // Settling in runs Monday to Friday; the weekend has no work.
+    const days = week(0, (i) => ({ baseline: i < 5 }));
+    expect(goalWeeks('focus-work', days, ctx)).toEqual([]);
+    expect(goalWeeks('scroll-less', days, ctx)[0].target).toBe(1);
+  });
+
+  it('asks for less when days are taken off', () => {
+    const days = week(0, (i) => ({ vacation: i < 3 }));
+    const [w] = goalWeeks('scroll-less', days, ctx);
+    // 4 of 7 days left: round(5 × 4/7) = 3, and all 4 were kept.
+    expect(w).toEqual(expect.objectContaining({ target: 3, kept: 4, metOn: dayOf(5) }));
+    expect(
+      goalWeeks(
+        'scroll-less',
+        week(0, () => ({ vacation: true })),
+        ctx,
+      ),
+    ).toEqual([]);
+  });
+
+  it('caps focus at the workdays in the plan and honours user targets', () => {
+    expect(fullTarget('focus-work', {}, DEFAULT_DAY, start(0))).toBe(4);
+    expect(fullTarget('focus-work', { 'focus-work': 7 }, DEFAULT_DAY, start(0))).toBe(5);
+    expect(fullTarget('be-present', { 'be-present': 0 }, DEFAULT_DAY, start(0))).toBe(1);
+    expect(fullTarget('sleep-better', { 'sleep-better': 6 }, DEFAULT_DAY, start(0))).toBe(6);
+  });
+
+  it('every goal has a default target and a title', () => {
+    for (const id of GOAL_IDS) {
+      expect(GOALS[id].target).toBeGreaterThan(0);
+      expect(GOALS[id].title).not.toBe('');
+    }
+  });
+});
+
+describe('journey', () => {
+  const slip = { unlocksByBlock: { sleep: 1 } };
+  const keptWeek = (from: number) => week(from);
+  const missedWeek = (from: number) => week(from, () => slip);
+
+  it('reaches milestones at 1, 2 and 4 kept weeks that need not be in a row', () => {
+    const days = [
+      ...keptWeek(0),
+      ...missedWeek(7),
+      ...keptWeek(14),
+      ...keptWeek(21),
+      ...keptWeek(28),
+    ];
+    const at = (now: number) => goalProgress('sleep-better', days, ctx, start(now));
+    const p = at(34);
+    expect(p.keptWeeks).toBe(4);
+    expect(p.milestones).toEqual([1, 2, 4]);
+    expect(p.next).toBeNull();
+    expect(p.week?.metOn).toBe(dayOf(32));
+
+    const early = goalProgress('sleep-better', days.slice(0, 14), ctx, start(13));
+    expect(early.milestones).toEqual([1]);
+    expect(early.next).toBe(2);
+    expect(early.week?.metOn).toBeNull();
+
+    expect(milestoneDays('sleep-better', days, ctx)).toEqual([
+      // The 5th kept night of each counted week.
+      { milestone: 1, day: dayOf(4) },
+      { milestone: 2, day: dayOf(18) },
+      { milestone: 4, day: dayOf(32) },
+    ]);
+  });
+
+  it('a missed week costs nothing', () => {
+    const days = [...keptWeek(0), ...missedWeek(7), ...missedWeek(14)];
+    expect(goalProgress('sleep-better', days, ctx, start(20)).milestones).toEqual([1]);
+  });
+
+  it('has no week while John is settling in', () => {
+    const days = week(0, () => ({ baseline: true }));
+    const p = goalProgress('be-present', days, ctx, start(3));
+    expect(p.week).toBeNull();
+    expect(p.keptWeeks).toBe(0);
+  });
+});

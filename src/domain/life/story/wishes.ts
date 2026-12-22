@@ -1,6 +1,7 @@
 import type { LifeEvent, LifeRule } from './types';
-import type { DaySummary } from '../../gamification/summary';
-import { DAY_MS, startOfDay } from '../../time';
+import { countedDay, type DaySummary, limitKept } from '../../gamification/summary';
+import { DAY_MS } from '../../time';
+import { byWeek, scaledWeekTarget, weekStart } from '../weeks';
 
 export type WishId = 'calm-evenings' | 'good-days' | 'hold-the-line' | 'cut-back' | 'urges';
 
@@ -17,10 +18,8 @@ export type Wish = {
   progress: (days: DaySummary[], baseline: number | null) => number;
 };
 
-/** Finished days that are not settling in and not a day off. */
-const counted = (days: DaySummary[]) => days.filter((d) => d.final && !d.baseline && !d.vacation);
+const counted = (days: DaySummary[]) => days.filter(countedDay);
 const dayCount = (n: number) => (n === 1 ? '1 day' : `${n} days`);
-const limitKept = (d: DaySummary) => d.groups.length > 0 && d.groups.every((g) => !g.reached);
 
 export const WISHES: readonly Wish[] = [
   {
@@ -69,14 +68,6 @@ export const WISHES: readonly Wish[] = [
   },
 ];
 
-/** Monday 00:00 of the week containing `ts`. */
-export function weekStart(ts: number): number {
-  const d = new Date(startOfDay(ts));
-  const offset = (d.getDay() + 6) % 7;
-  d.setDate(d.getDate() - offset);
-  return d.getTime();
-}
-
 /** Each week John wishes for one thing, rotating through the list. */
 export function wishForWeek(start: number): Wish {
   const index = Math.floor(start / (7 * DAY_MS));
@@ -92,16 +83,6 @@ export type WishStatus = {
   done: boolean;
 };
 
-/** Days grouped by the week they fall in, oldest week first. */
-function byWeek(summaries: DaySummary[]): Map<number, DaySummary[]> {
-  const weeks = new Map<number, DaySummary[]>();
-  for (const s of summaries) {
-    const start = weekStart(s.start);
-    weeks.set(start, [...(weeks.get(start) ?? []), s]);
-  }
-  return weeks;
-}
-
 const WEEK_DAYS = 7;
 
 /**
@@ -112,7 +93,7 @@ const WEEK_DAYS = 7;
 function weekTarget(wish: Wish, days: DaySummary[]): number | null {
   if (!days.some((d) => !d.baseline)) return null;
   const left = WEEK_DAYS - days.filter((d) => d.baseline).length;
-  return Math.max(1, Math.round((wish.target * left) / WEEK_DAYS));
+  return scaledWeekTarget(wish.target, WEEK_DAYS, left);
 }
 
 /** This week's wish, its target and how far along it is, or null while John is settling in. */

@@ -1,0 +1,176 @@
+import { blockHours, type LifeBlock } from './schedule';
+import { byWeek, scaledWeekTarget, weekStart } from './weeks';
+import { countedDay, type DaySummary, limitKept } from '../gamification/summary';
+
+/** What the user and John want more of together. Each is counted in kept days. */
+export const GOAL_IDS = [
+  'scroll-less',
+  'sleep-better',
+  'focus-work',
+  'more-hobby',
+  'be-present',
+] as const;
+export type GoalId = (typeof GOAL_IDS)[number];
+
+export const MAX_GOALS = 3;
+/** Kept weeks (not necessarily in a row) at which the journey reaches a milestone. */
+export const MILESTONES: readonly number[] = [1, 2, 4];
+
+/** User-tuned weekly targets; a goal without one uses its default. */
+export type GoalTargets = Partial<Record<GoalId, number>>;
+
+export type GoalContext = {
+  plan: LifeBlock[];
+  /** Personal goal for daily distractive minutes, if set. */
+  goalMinutes: number | null;
+};
+
+type GoalRule = {
+  title: string;
+  /** Kept days a full week asks for by default. */
+  target: number;
+  /** The goal can only be kept on days the plan has this block. */
+  block?: 'work' | 'hobby' | 'sleep';
+  kept: (d: DaySummary, ctx: GoalContext) => boolean;
+};
+
+const calm = (d: DaySummary, kind: 'work' | 'sleep') => (d.unlocksByBlock[kind] ?? 0) === 0;
+
+export const GOALS: Record<GoalId, GoalRule> = {
+  'scroll-less': {
+    title: 'Scroll less',
+    target: 5,
+    kept: (d, ctx) => limitKept(d) && (ctx.goalMinutes === null || d.totalUsed <= ctx.goalMinutes),
+  },
+  'sleep-better': {
+    title: 'Sleep better',
+    target: 5,
+    block: 'sleep',
+    kept: (d) => calm(d, 'sleep'),
+  },
+  'focus-work': { title: 'Focus at work', target: 4, block: 'work', kept: (d) => calm(d, 'work') },
+  'more-hobby': { title: 'More hobby time', target: 4, block: 'hobby', kept: limitKept },
+  'be-present': { title: 'Be present', target: 3, kept: (d) => d.success },
+};
+
+/** Whether the plan lets the goal be kept on the day starting at `dayStart`. */
+function possibleOn(goal: GoalId, plan: LifeBlock[], dayStart: number): boolean {
+  const block = GOALS[goal].block;
+  return !block || blockHours(plan, block, dayStart) > 0;
+}
+
+/** A finished, ordinary day on which the plan allowed the goal and it held. */
+export function keptOn(goal: GoalId, d: DaySummary, ctx: GoalContext): boolean {
+  return countedDay(d) && possibleOn(goal, ctx.plan, d.start) && GOALS[goal].kept(d, ctx);
+}
+
+/** Local midnight of each day in the week starting `weekStartTs` the goal can be kept on. */
+function possibleDays(goal: GoalId, plan: LifeBlock[], weekStartTs: number): number[] {
+  const days: number[] = [];
+  for (let i = 0; i < 7; i++) {
+    const day = new Date(weekStartTs);
+    day.setDate(day.getDate() + i);
+    if (possibleOn(goal, plan, day.getTime())) days.push(day.getTime());
+  }
+  return days;
+}
+
+/** The user's target, else the default, within 1…the days the goal can be kept. */
+function clampTarget(goal: GoalId, targets: GoalTargets, possible: number): number {
+  return Math.min(Math.max(1, possible), Math.max(1, targets[goal] ?? GOALS[goal].target));
+}
+
+/** The full-week target for a goal in the week starting `weekStartTs`. */
+export function fullTarget(
+  goal: GoalId,
+  targets: GoalTargets,
+  plan: LifeBlock[],
+  weekStartTs: number,
+): number {
+  return clampTarget(goal, targets, possibleDays(goal, plan, weekStartTs).length);
+}
+
+export type GoalWeek = {
+  weekStart: number;
+  kept: number;
+  /** This week's target; settling-in and days off shrink it. */
+  target: number;
+  /** The day (YYYY-MM-DD) the kept days first reached the target, or null. */
+  metOn: string | null;
+};
+
+/**
+ * Each week a goal was tracked in, oldest first. A week is left out while
+ * John is still settling in, or when every day the goal allows was off.
+ */
+export function goalWeeks(
+  goal: GoalId,
+  summaries: DaySummary[],
+  ctx: GoalContext,
+  targets: GoalTargets = {},
+): GoalWeek[] {
+  const weeks: GoalWeek[] = [];
+  for (const [start, days] of byWeek(summaries)) {
+    if (!days.some((d) => !d.baseline)) continue;
+    const skipped = new Set(days.filter((d) => d.baseline || d.vacation).map((d) => d.start));
+    const possible = possibleDays(goal, ctx.plan, start);
+    const left = possible.filter((t) => !skipped.has(t)).length;
+    if (left === 0) continue;
+    const target = scaledWeekTarget(
+      clampTarget(goal, targets, possible.length),
+      possible.length,
+      left,
+    );
+    const keptDays = days.filter((d) => keptOn(goal, d, ctx));
+    weeks.push({
+      weekStart: start,
+      kept: keptDays.length,
+      target,
+      metOn: keptDays[target - 1]?.day ?? null,
+    });
+  }
+  return weeks;
+}
+
+export type GoalProgress = {
+  goal: GoalId;
+  /** This week, or null while John is settling in or away all week. */
+  week: GoalWeek | null;
+  /** Weeks met so far, this one included once it is met. */
+  keptWeeks: number;
+  /** Milestones reached, e.g. [1, 2]. */
+  milestones: number[];
+  /** The next milestone, or null once all are reached. */
+  next: number | null;
+};
+
+export function goalProgress(
+  goal: GoalId,
+  summaries: DaySummary[],
+  ctx: GoalContext,
+  now: number,
+  targets: GoalTargets = {},
+): GoalProgress {
+  const weeks = goalWeeks(goal, summaries, ctx, targets);
+  const keptWeeks = weeks.filter((w) => w.metOn).length;
+  const thisWeek = weekStart(now);
+  return {
+    goal,
+    week: weeks.find((w) => w.weekStart === thisWeek) ?? null,
+    keptWeeks,
+    milestones: MILESTONES.filter((m) => keptWeeks >= m),
+    next: MILESTONES.find((m) => keptWeeks < m) ?? null,
+  };
+}
+
+/** The day each milestone was reached: the day its kept week met the target. */
+export function milestoneDays(
+  goal: GoalId,
+  summaries: DaySummary[],
+  ctx: GoalContext,
+  targets: GoalTargets = {},
+): { milestone: number; day: string }[] {
+  return goalWeeks(goal, summaries, ctx, targets)
+    .flatMap((w) => (w.metOn ? [w.metOn] : []))
+    .flatMap((day, i) => (MILESTONES.includes(i + 1) ? [{ milestone: i + 1, day }] : []));
+}

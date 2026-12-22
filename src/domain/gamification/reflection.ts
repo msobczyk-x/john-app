@@ -2,7 +2,8 @@ import type { RankId } from '../life/career';
 import type { Hobby } from '../life/schedule';
 import { MOMENTS } from '../life/story/moments';
 import type { LifeEvent } from '../life/story/types';
-import { weekStart, type WishStatus } from '../life/story/wishes';
+import type { WishStatus } from '../life/story/wishes';
+import { weekStart } from '../life/weeks';
 import { DAY_MS } from '../time';
 import type { DaySummary } from './summary';
 

@@ -14,6 +14,7 @@ new ADR supersedes it, and the old one's status says so.
 | [0007](0007-economy-derived-earnings-purchase-ledger.md) | Derived earnings, purchase ledger, no punishment | Accepted |
 | [0008](0008-life-event-stream.md)                        | One life-event stream for what happens to John   | Accepted |
 | [0009](0009-career-raise-in-base-pay.md)                 | Career raise is part of base pay                 | Accepted |
+| [0010](0010-shared-goals.md)                             | Shared goals, counted in kept days               | Accepted |
 
 ## Template
 

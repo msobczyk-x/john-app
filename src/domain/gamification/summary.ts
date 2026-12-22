@@ -1,5 +1,6 @@
 import type { ShieldPress } from '../friction/requests';
 import type { AppGroup, FrictionMode } from '../groups/types';
+import { type BlockKind, type LifeBlock, occurrenceAt } from '../life/schedule';
 import { DAY_MS, dayKey, startOfDay } from '../time';
 import { type StoredMonitorEvent, usedMinutes } from '../usage/usage';
 
@@ -31,6 +32,8 @@ export type DaySummary = {
   totalUsed: number;
   urgesResisted: number;
   unlocks: number;
+  /** Unlocks and emergency passes per block kind, on the day the block started. */
+  unlocksByBlock: Partial<Record<BlockKind, number>>;
   mediumUnlocks: number;
   hardPasses: number;
   brokeEnforcement: boolean;
@@ -51,7 +54,36 @@ export type HistoryInput = {
   now: number;
   /** Day keys (YYYY-MM-DD) the user took off. */
   vacationDays?: string[];
+  /** John's day plan, to tell which block an unlock fell in. */
+  day?: LifeBlock[];
 };
+
+/**
+ * Unlocks per block kind, keyed by the day the block started on, so an unlock
+ * at 02:00 counts against the night that began the evening before.
+ */
+function unlocksByBlockDay(
+  unlocks: UnlockRecord[],
+  plan: LifeBlock[],
+): Map<string, Partial<Record<BlockKind, number>>> {
+  const byDay = new Map<string, Partial<Record<BlockKind, number>>>();
+  for (const u of unlocks) {
+    const occurrence = occurrenceAt(plan, new Date(u.timestamp));
+    if (!occurrence) continue;
+    const key = dayKey(occurrence.startedAt);
+    const tally = byDay.get(key) ?? {};
+    tally[occurrence.block.kind] = (tally[occurrence.block.kind] ?? 0) + 1;
+    byDay.set(key, tally);
+  }
+  return byDay;
+}
+
+/** A finished, ordinary day: not today, not settling in, not a day off. */
+export const countedDay = (d: DaySummary) => d.final && !d.baseline && !d.vacation;
+
+/** Every free-time limit held. */
+export const limitKept = (d: DaySummary) =>
+  d.groups.length > 0 && d.groups.every((g) => !g.reached);
 
 function inDay(ts: number, start: number) {
   return ts >= start && ts < start + DAY_MS;
@@ -61,6 +93,7 @@ function inDay(ts: number, start: number) {
 export function buildDaySummaries(input: HistoryInput): DaySummary[] {
   const { groups, events, presses, unlocks, gaps, baselineStartedAt, baselineDays, now } = input;
   const vacation = new Set(input.vacationDays ?? []);
+  const unlocksByBlock = unlocksByBlockDay(unlocks, input.day ?? []);
   const enabled = groups.filter((g) => g.enabled);
   const firstDay = startOfDay(baselineStartedAt);
   const today = startOfDay(now);
@@ -88,6 +121,7 @@ export function buildDaySummaries(input: HistoryInput): DaySummary[] {
       urgesResisted: presses.filter((p) => p.button === 'primary' && inDay(p.timestamp, start))
         .length,
       unlocks: dayUnlocks.filter((u) => u.kind === 'unlock').length,
+      unlocksByBlock: unlocksByBlock.get(day) ?? {},
       mediumUnlocks: dayUnlocks.filter((u) => u.kind === 'unlock' && u.mode === 'medium').length,
       hardPasses,
       brokeEnforcement,

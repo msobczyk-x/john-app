@@ -2,6 +2,7 @@ import { computeProgress } from '../gamification/progress';
 import { computeStreak, MAX_FREEZES } from '../gamification/streaks';
 import { baselineMinutes, buildDaySummaries, type DaySummary } from '../gamification/summary';
 import type { AppGroup } from '../groups/types';
+import { DEFAULT_DAY } from '../life/schedule';
 import { dayKey } from '../time';
 
 const group: AppGroup = {
@@ -28,6 +29,7 @@ function summary(over: Partial<DaySummary> = {}): DaySummary {
     totalUsed: 10,
     urgesResisted: 0,
     unlocks: 0,
+    unlocksByBlock: {},
     mediumUnlocks: 0,
     hardPasses: 0,
     brokeEnforcement: false,
@@ -114,6 +116,35 @@ describe('buildDaySummaries', () => {
       ],
     });
     expect(s.map((d) => d.success)).toEqual([false, false, true]);
+  });
+
+  it('tallies unlocks by the block they fell in, on the day it started', () => {
+    const unlock = (timestamp: number, kind: 'unlock' | 'hard-pass' = 'unlock') => ({
+      groupId: 'g1',
+      mode: 'soft' as const,
+      kind,
+      timestamp,
+    });
+    const s = buildDaySummaries({
+      ...base,
+      events: [],
+      day: DEFAULT_DAY,
+      // Monday: work at 10:00, a hobby-time unlock at 18:00, sleep at 23:00 and 03:00 the
+      // next morning (Monday's night). 03:00 Monday itself belongs to Sunday's night.
+      unlocks: [
+        unlock(at(0, 3)),
+        unlock(at(0, 10)),
+        unlock(at(0, 18)),
+        unlock(at(0, 23), 'hard-pass'),
+        unlock(at(1, 3)),
+      ],
+    });
+    expect(s[0].unlocksByBlock).toEqual({ work: 1, hobby: 1, sleep: 2 });
+    expect(s[1].unlocksByBlock).toEqual({});
+    // Without a plan nothing is attributed to a block.
+    expect(buildDaySummaries({ ...base, events: [], unlocks: [unlock(at(0, 10))] })[0]).toEqual(
+      expect.objectContaining({ unlocksByBlock: {} }),
+    );
   });
 });
 
