@@ -430,7 +430,7 @@ and credit the new goal for weeks before it was picked.
     scroll to the choices and clipped a chip. All fixed and checked again
   - unverified: VoiceOver itself; "We start on Monday" on a device (tests only)
 
-- [ ] T7: Offer a swap only to goals John's day has time for — covers R7
+- [x] T7: Offer a swap only to goals John's day has time for — covers R7
   - kind: behavior
   - size: ~35 lines · files: src/domain/life/goals.ts, src/domain/life/check-in.ts,
     src/domain/**tests**/goals.test.ts
@@ -440,6 +440,6 @@ and credit the new goal for weeks before it was picked.
   - done when:
     - test: without a hobby block, more hobby time is not a swap offer
     - `pnpm check` exits 0
-  - branch: plan/john-goals/t7-swap-no-time · base: plan/john-goals/t6c-checkin · PR: —
+  - branch: plan/john-goals/t7-swap-no-time · base: plan/john-goals/t6c-checkin · PR: https://github.com/msobczyk-x/john-app/pull/10
   - evidence:
     - `pnpm check` → pass → exit 0, 304 tests, the new case included
