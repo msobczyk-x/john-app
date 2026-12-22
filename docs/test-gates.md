@@ -166,9 +166,10 @@ Automated
 - [x] Unlocks are tallied by the work or sleep block they fell in
       (`gamification.test.ts`).
 - [x] Store v6 turns the old single goal into `goals` (`migrations.test.ts`).
-- [ ] Goal moments in John's voice only for the chosen goals; one `goal` event
-      per milestone.
-- [ ] Each milestone adds its room touch and album photo.
+- [x] Goal moments in John's voice only for the chosen goals; one `goal` event
+      per milestone (`goal-story.test.ts`).
+- [x] Each milestone adds its room touch and album photo (`room.test.ts`,
+      `album.test.ts`).
 - [ ] The weekly check-in moves a target by one day within bounds, or swaps a
       goal.
 
@@ -185,5 +186,6 @@ UI (argent, iOS simulator)
 - [x] Home shows a journey card per goal, with the learning copy while
       settling in.
 - [x] Diary and payday card show goal lines.
-- [ ] Room touches and album photos show for reached milestones.
+- [x] Room touches and album photos show for reached milestones
+      (`docs/qa/goals-room.png`, `docs/qa/goals-album.png`).
 - [ ] The weekly summary reviews each goal and the check-in choice sticks.

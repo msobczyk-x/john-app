@@ -149,7 +149,7 @@ export default function ProgressScreen() {
             <View style={styles.flex}>
               <AppText variant="heading">John&apos;s album</AppText>
               <AppText variant="caption" tone="muted">
-                A photo for every visitor, promotion and hobby level
+                A photo for every goal milestone, visitor, promotion and hobby level
               </AppText>
             </View>
             <Icon name={icons.chevron} />
