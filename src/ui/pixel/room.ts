@@ -1,5 +1,6 @@
 import type { Season } from '@/domain/life/calendar';
-import type { RoomLife, VisitorId } from '@/domain/life/room';
+import type { GoalId } from '@/domain/life/goals';
+import type { GoalTouch, RoomLife, VisitorId } from '@/domain/life/room';
 import type { Hobby, JohnActivity } from '@/domain/life/schedule';
 
 import type { Frame, Layer, Sprite } from './sprites';
@@ -341,7 +342,9 @@ const ITEMS: Record<string, Sprite> = {
 /** Where the December tree stands: front left, beside John. */
 const TREE_X = 6;
 
-const SHELF_PLANK = ['kkkkkkkkkkkk', 'kDDDDDDDDDDk'];
+/** A wall plank `w` wide: an outline over dark wood. */
+const plank = (w: number): Sprite => ['k'.repeat(w), `k${'D'.repeat(w - 2)}k`];
+const SHELF_PLANK = plank(12);
 const SHELF_Y = 23;
 
 const SLOT_ITEMS: Record<RoomSlot, string[]> = {
@@ -528,6 +531,43 @@ const PROPS: Record<Hobby, { sprite: Sprite; x: number; y: number; front: boolea
   gardening: { sprite: PROP_SEEDLINGS, x: 30, y: 40, front: true },
 };
 
+/** Each goal's keepsake, 4 wide and at most 5 tall, standing on the ledge under the left wall picture. */
+const KEEPSAKES: Record<GoalId, Sprite> = {
+  // The phone, parked in a little wooden dock; low enough to stay clear of a dark picture frame.
+  'scroll-less': ['.kk.', 'kllk', 'kddk', 'kkkk'],
+  // A crescent-moon night light.
+  'sleep-better': ['.kk.', 'kYYk', 'kYk.', 'kYYk', '.kk.'],
+  // A clipboard with every box ticked.
+  'focus-work': ['.kk.', 'kaak', 'kaGk', 'kGak', 'kkkk'],
+  // A cup of brushes and pencils.
+  'more-hobby': ['.RO.', '.kk.', 'kddk', 'kddk', 'kkkk'],
+  // A framed photo of John with a friend.
+  'be-present': ['kkkk', 'kssk', 'kcPk', 'kkkk', '.kk.'],
+};
+/** The keepsake in gold, for a goal whose journey is complete. */
+const gild = (art: Sprite): Sprite => art.map((row) => row.replaceAll('k', 'E'));
+const LEDGE = plank(16);
+const LEDGE_X = 4;
+const LEDGE_Y = 24;
+/** Tied on the ledge's top edge, under the keepsake, where a visitor's head does not reach. */
+const RIBBON = ['RR'];
+
+/**
+ * The goal ledge: one keepsake per goal. The second milestone ties a ribbon
+ * on the ledge under it, the last one gilds its outline.
+ */
+function ledgeLayers(touches: readonly GoalTouch[]): Layer[] {
+  if (touches.length === 0) return [];
+  const layers: Layer[] = [{ sprite: LEDGE, x: LEDGE_X, y: LEDGE_Y }];
+  touches.forEach(({ goal, level }, i) => {
+    const x = LEDGE_X + 1 + i * 5;
+    const sprite = level >= 3 ? gild(KEEPSAKES[goal]) : KEEPSAKES[goal];
+    layers.push({ sprite, x, y: LEDGE_Y - sprite.length });
+    if (level >= 2) layers.push({ sprite: RIBBON, x: x + 1, y: LEDGE_Y });
+  });
+  return layers;
+}
+
 /** Rank decor on John's desk, in room coordinates; only drawn while he works. */
 const DESK_DECOR: Layer[][] = [
   [],
@@ -701,6 +741,8 @@ export function roomFrame(
     const { life, activity, night } = story;
     if (!(night && life.season === 'summer'))
       layers.push({ sprite: WINDOW_SEASON[life.season], x: 25, y: 4 });
+    // Last of the decor, so only someone standing in front hides it.
+    decor.push(...ledgeLayers(life.touches));
     for (const hobby of life.props) {
       if (hobby === activity) continue;
       const { front: inFront, ...layer } = PROPS[hobby];

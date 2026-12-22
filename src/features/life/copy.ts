@@ -2,7 +2,7 @@ import { raiseFor, rankById, type RankId } from '@/domain/life/career';
 import { FINAL_MILESTONE, GOALS, type GoalId } from '@/domain/life/goals';
 import type { Mood } from '@/domain/life/happiness';
 import { HOBBY_LEVELS } from '@/domain/life/mastery';
-import { type VisitorId, VISITORS } from '@/domain/life/room';
+import { type GoalTouch, type VisitorId, VISITORS } from '@/domain/life/room';
 import { BLOCK_LABEL, type Hobby, type JohnActivity, type LifeBlock } from '@/domain/life/schedule';
 import { formatClock } from '@/domain/life/shield';
 
@@ -30,11 +30,16 @@ export function roomLabel(
   activity: JohnActivity,
   visitors: readonly VisitorId[],
   tree = false,
+  touches: readonly GoalTouch[] = [],
 ): string {
   const lines = VISITORS.filter((v) => visitors.includes(v.id)).map(
     (v) => `${v.name} ${VISITOR_WHERE[v.id]}.`,
   );
   const extras = tree ? ['A Christmas tree stands in the corner.'] : [];
+  if (touches.length > 0) {
+    const names = touches.map((t) => GOALS[t.goal].title);
+    extras.push(`A little shelf keeps mementos of our goals: ${listJoin(names)}.`);
+  }
   return [`${STATUS[activity]} in his apartment.`, ...lines, ...extras].join(' ');
 }
 
@@ -121,4 +126,11 @@ const COUNT_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seve
 /** Small counts as words ("three"); larger ones stay digits. */
 export function countWord(n: number): string {
   return COUNT_WORDS[n] ?? String(n);
+}
+
+/** "a", "a and b", "a, b and c". */
+export function listJoin(items: readonly string[]): string {
+  return items.length < 2
+    ? (items[0] ?? '')
+    : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`;
 }

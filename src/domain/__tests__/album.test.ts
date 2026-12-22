@@ -44,7 +44,7 @@ describe('album', () => {
     const [cat, , , junior] = album(events);
     expect(photoScene({ ...cat, day: cat.day! })).toEqual({
       activity: 'idle',
-      life: { visitors: ['cat'], desk: 0, props: [], season: 'autumn', tree: false },
+      life: { visitors: ['cat'], desk: 0, props: [], season: 'autumn', tree: false, touches: [] },
     });
     const gardening = album(events).find((p) => p.id === 'mastery:gardening:2')!;
     expect(photoScene({ ...gardening, day: gardening.day! })).toMatchObject({

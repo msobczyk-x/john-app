@@ -1,7 +1,8 @@
 import { computeStreak } from '../gamification/streaks';
 import type { DaySummary } from '../gamification/summary';
 import { careerByDay } from '../life/career';
-import { type LifeState, roomLife } from '../life/room';
+import type { GoalId } from '../life/goals';
+import { goalTouches, type LifeState, roomLife } from '../life/room';
 import { DEFAULT_DAY } from '../life/schedule';
 import { lifeStory } from '../life/story/story';
 import type { LifeEvent } from '../life/story/types';
@@ -40,7 +41,7 @@ const slip: Partial<DaySummary> = {
   unlocks: 2,
 };
 
-function story(summaries: DaySummary[]): LifeEvent[] {
+function story(summaries: DaySummary[], goals: GoalId[] = []): LifeEvent[] {
   const streak = computeStreak(summaries);
   return lifeStory({
     summaries,
@@ -49,6 +50,7 @@ function story(summaries: DaySummary[]): LifeEvent[] {
     career: careerByDay(summaries, DEFAULT_DAY),
     baseline: 360,
     day: DEFAULT_DAY,
+    goals: { ids: goals, minutes: null, targets: {} },
   });
 }
 
@@ -159,5 +161,68 @@ describe('visitor events', () => {
     const ids = events.filter((e) => e.kind === 'visitor').map((e) => e.id);
     expect(new Set(ids).size).toBe(ids.length);
     expect(ids).toHaveLength(3);
+  });
+});
+
+describe('goal touches', () => {
+  const reached = (goal: GoalId, milestone: number): LifeEvent => ({
+    id: `goal:${goal}:${milestone}`,
+    day: SUMMER,
+    kind: 'goal',
+    goal,
+    milestone,
+  });
+
+  it('give a goal its keepsake only once it has a milestone', () => {
+    const picked = ['focus-work', 'sleep-better'] as const;
+    expect(goalTouches([], picked)).toEqual([]);
+    expect(goalTouches([reached('sleep-better', 1)], picked)).toEqual([
+      { goal: 'sleep-better', level: 1 },
+    ]);
+  });
+
+  it.each([
+    [1, [1]],
+    [2, [1, 2]],
+    [3, [1, 2, 4]],
+  ])('are at level %i after milestones %j', (level, milestones) => {
+    const events = milestones.map((m) => reached('focus-work', m));
+    expect(goalTouches(events, ['focus-work'])).toEqual([{ goal: 'focus-work', level }]);
+  });
+
+  it('put the picked goals first, in the order picked, then an earlier goal', () => {
+    const events = [
+      reached('scroll-less', 1),
+      reached('be-present', 1),
+      reached('focus-work', 1),
+      reached('scroll-less', 2),
+    ];
+    expect(goalTouches(events, ['focus-work', 'be-present'])).toEqual([
+      { goal: 'focus-work', level: 1 },
+      { goal: 'be-present', level: 1 },
+      { goal: 'scroll-less', level: 2 },
+    ]);
+  });
+
+  it('hold at most three, dropping earlier goals before picked ones', () => {
+    const events = (['scroll-less', 'more-hobby', 'be-present', 'focus-work'] as const).map((g) =>
+      reached(g, 1),
+    );
+    expect(goalTouches(events, ['focus-work', 'be-present']).map((t) => t.goal)).toEqual([
+      'focus-work',
+      'be-present',
+      'scroll-less',
+    ]);
+  });
+
+  it('reach the room from a kept week in the story, and not a day sooner', () => {
+    const touchesAfter = (n: number) => {
+      const days = Array.from({ length: n }, (_, i) => summary(i));
+      const events = story(days, ['sleep-better']);
+      return roomLife(calm, 'intern', {}, SUMMER, goalTouches(events, ['sleep-better'])).touches;
+    };
+    // Sleep better asks for 5 kept nights a week.
+    expect(touchesAfter(4)).toEqual([]);
+    expect(touchesAfter(5)).toEqual([{ goal: 'sleep-better', level: 1 }]);
   });
 });

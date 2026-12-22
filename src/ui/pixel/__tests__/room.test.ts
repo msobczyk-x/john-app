@@ -2,7 +2,7 @@ import type { RoomLife } from '@/domain/life/room';
 import { roomLabel } from '@/features/life/copy';
 
 import { ROOM_H, roomFrame, SLOT_ITEMS, visitorSpots } from '../room';
-import { composeFrame, type SceneName, SCENES } from '../sprites';
+import { composeFrame, PALETTE, type SceneName, SCENES } from '../sprites';
 
 const FULL = Object.fromEntries(
   Object.entries(SLOT_ITEMS).map(([slot, items]) => [slot, items[0]]),
@@ -17,13 +17,21 @@ const djb2 = (s: string) => {
 const grid = (frame: ReturnType<typeof roomFrame>) =>
   JSON.stringify(composeFrame(frame, SIZE.width, ROOM_H + SIZE.top));
 
-const NOTHING: RoomLife = { visitors: [], desk: 0, props: [], season: 'summer', tree: false };
+const NOTHING: RoomLife = {
+  visitors: [],
+  desk: 0,
+  props: [],
+  season: 'summer',
+  tree: false,
+  touches: [],
+};
 const EVERYTHING: RoomLife = {
   visitors: ['cat', 'friend', 'bird'],
   desk: 2,
   props: ['reading', 'guitar', 'training', 'painting'],
   season: 'winter',
   tree: true,
+  touches: [],
 };
 const SEASONS = ['winter', 'spring', 'summer', 'autumn'] as const;
 
@@ -118,6 +126,47 @@ describe('roomFrame', () => {
     expect(at(['guitar'])).toBe(at([]));
     expect(at(['reading'])).not.toBe(at([]));
   });
+
+  it('keeps goal keepsakes on the ledge under the left wall picture', () => {
+    const john = SCENES.working[0];
+    const touches = [
+      { goal: 'sleep-better', level: 1 },
+      { goal: 'focus-work', level: 2 },
+      { goal: 'be-present', level: 3 },
+    ] as const;
+    const cells = changed(
+      roomFrame(john, FULL, SIZE, {
+        life: { ...NOTHING, touches: [...touches] },
+        activity: 'working',
+      }),
+      roomFrame(john, FULL, SIZE, { life: NOTHING, activity: 'working' }),
+    );
+    expect(cells.length).toBeGreaterThan(0);
+    for (const { x, y } of cells) {
+      expect(x - DX).toBeGreaterThanOrEqual(4);
+      expect(x - DX).toBeLessThanOrEqual(19);
+      expect(y - SIZE.top).toBeGreaterThanOrEqual(19);
+      expect(y - SIZE.top).toBeLessThanOrEqual(27);
+    }
+  });
+
+  it('adds a ribbon, clear of a visiting friend, at the second milestone and gilds the keepsake at the last', () => {
+    const john = SCENES.idle[0];
+    const at = (level: number) =>
+      composeFrame(
+        roomFrame(john, {}, SIZE, {
+          life: { ...NOTHING, visitors: ['friend'], touches: [{ goal: 'focus-work', level }] },
+          activity: 'idle',
+        }),
+        SIZE.width,
+        ROOM_H + SIZE.top,
+      );
+    const count = (g: (string | null)[][], color: string) =>
+      g.flat().filter((c) => c === color).length;
+    const [one, two, three] = [at(1), at(2), at(3)];
+    expect(count(two, PALETTE.R)).toBe(count(one, PALETTE.R) + 2);
+    expect(count(three, PALETTE.E)).toBeGreaterThan(count(two, PALETTE.E));
+  });
 });
 
 describe('visitorSpots', () => {
@@ -159,6 +208,18 @@ describe('roomLabel', () => {
   it('mentions the December tree', () => {
     expect(roomLabel('idle', [], true)).toBe(
       'John is taking it easy in his apartment. A Christmas tree stands in the corner.',
+    );
+  });
+
+  it('names the goals whose keepsakes are on the shelf', () => {
+    expect(
+      roomLabel('idle', [], false, [
+        { goal: 'sleep-better', level: 1 },
+        { goal: 'focus-work', level: 2 },
+        { goal: 'be-present', level: 3 },
+      ]),
+    ).toBe(
+      'John is taking it easy in his apartment. A little shelf keeps mementos of our goals: Sleep better, Focus at work and Be present.',
     );
   });
 });

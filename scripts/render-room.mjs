@@ -27,6 +27,7 @@ const ALL = {
   props: ['reading', 'guitar', 'training', 'painting', 'gardening'],
   season: 'autumn',
   tree: false,
+  touches: [],
 };
 const FURNISHED = {
   floorLeft: 'plant-small',
@@ -77,7 +78,7 @@ const CASES = {
   'working-desk1': [
     'working',
     FURNISHED,
-    { visitors: ['cat'], desk: 1, props: [], season: 'autumn', tree: false },
+    { visitors: ['cat'], desk: 1, props: [], season: 'autumn', tree: false, touches: [] },
   ],
   'working-packed': ['working', PACKED, ALL],
   empty: ['working', {}, undefined],
@@ -102,6 +103,30 @@ const CASES = {
   spring: ['coffee', FURNISHED, { ...ALL, season: 'spring' }],
   summer: ['working', ALT, { ...ALL, season: 'summer' }],
   'summer-night': ['sleeping', FURNISHED, { ...ALL, season: 'summer' }],
+  'goals-first': ['working', FURNISHED, { ...ALL, touches: [{ goal: 'sleep-better', level: 1 }] }],
+  'goals-three': [
+    'idle',
+    PACKED,
+    {
+      ...ALL,
+      touches: [
+        { goal: 'sleep-better', level: 3 },
+        { goal: 'focus-work', level: 2 },
+        { goal: 'be-present', level: 1 },
+      ],
+    },
+  ],
+  'goals-others-lamp': [
+    'reading',
+    ALT,
+    {
+      ...ALL,
+      touches: [
+        { goal: 'scroll-less', level: 2 },
+        { goal: 'more-hobby', level: 3 },
+      ],
+    },
+  ],
 };
 
 const SCALE = 6;
