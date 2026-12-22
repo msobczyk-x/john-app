@@ -54,3 +54,42 @@ describe('swapGoal', () => {
     expect(picks()).toEqual({ goals: ['sleep-better'], goalSpans: {} });
   });
 });
+
+describe('answerCheckIn', () => {
+  const { setGoals, answerCheckIn, reset } = useAppStore.getState();
+  beforeEach(() => {
+    reset();
+    setGoals(['scroll-less', 'sleep-better']);
+  });
+
+  it('stores keep and changes nothing else', () => {
+    const before = useAppStore.getState();
+    const goalCheckIns = { 'sleep-better': { week: day(0), choice: 'keep' } } as const;
+    answerCheckIn('sleep-better', goalCheckIns['sleep-better']);
+    expect(useAppStore.getState()).toEqual({ ...before, goalCheckIns });
+  });
+
+  it('moves the target once per week, and again the next week', () => {
+    const harder = { week: day(0), choice: 'harder', target: 6, starts: day(7) } as const;
+    const easier = { week: day(7), choice: 'easier', target: 5, starts: day(14) } as const;
+    answerCheckIn('sleep-better', harder);
+    answerCheckIn('sleep-better', { ...harder, target: 7 });
+    answerCheckIn('sleep-better', easier);
+    const { goalTargets, goalCheckIns } = useAppStore.getState();
+    expect(goalTargets['sleep-better']).toEqual([
+      { target: 6, from: day(7) },
+      { target: 5, from: day(14) },
+    ]);
+    expect(goalCheckIns).toEqual({ 'sleep-better': easier });
+    setGoals(['sleep-better']);
+    expect(useAppStore.getState().goalTargets).toEqual({});
+  });
+
+  it('swaps the goal, and ignores a swap to a goal already picked', () => {
+    const swap = { week: day(0), choice: 'swap', to: 'be-present', starts: day(8) } as const;
+    answerCheckIn('sleep-better', swap);
+    answerCheckIn('scroll-less', swap);
+    expect(picks().goals).toEqual(['scroll-less', 'be-present']);
+    expect(useAppStore.getState().goalCheckIns).toEqual({ 'sleep-better': swap });
+  });
+});

@@ -27,6 +27,9 @@ reach JS, see plan §3) and without changing the economy (ADR 0007).
   week it starts from, and a change only reaches forward: weeks already kept,
   and the milestones they earned, keep the target they were kept with. The week
   the settling-in ends asks for less.
+- **Check-in answers are stored per goal.** `goalCheckIns` keeps each goal's
+  latest answer with the week it reviewed, so a goal is asked about once a week.
+  A new target starts this week, or next Monday when this week is already met.
 - **Picks are dated by day.** `goalSpans` stores, per goal, the days it was
   picked (`from`, and `until` exclusive) as local dates, so travel can't move
   them. A goal counts only inside its spans. Week dates would erase a milestone the old goal earned this week, or credit

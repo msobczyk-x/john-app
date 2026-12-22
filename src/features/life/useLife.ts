@@ -1,5 +1,6 @@
 import { usePurchases } from '@/backend/queries';
 import { type Career, careerByDay, careerNow } from '@/domain/life/career';
+import { type GoalReview, goalReviews } from '@/domain/life/check-in';
 import { type DayPay, dailyPay, type Wallet, wallet } from '@/domain/life/economy';
 import { type GoalProgress, goalProgress } from '@/domain/life/goals';
 import { glowingRunByDay, happiness, type Mood, moodFor } from '@/domain/life/happiness';
@@ -47,6 +48,8 @@ export type Life = {
   room: RoomLife;
   /** Where each of the user's goals stands this week and on its path. */
   goals: GoalProgress[];
+  /** Last week's goals for the weekly check-in, if any. */
+  goalReviews: GoalReview[];
 };
 
 /** John's life right now, derived from history, the day plan and purchases. */
@@ -57,6 +60,7 @@ export function useLife(): Life {
   const goals = useAppStore((s) => s.goals);
   const goalTargets = useAppStore((s) => s.goalTargets);
   const goalSpans = useAppStore((s) => s.goalSpans);
+  const goalCheckIns = useAppStore((s) => s.goalCheckIns);
   const startedAt = useAppStore((s) => s.baselineStartedAt) ?? undefined;
   const vacationDays = useAppStore((s) => s.vacationDays);
   const placements = useAppStore((s) => s.placements);
@@ -126,5 +130,13 @@ export function useLife(): Life {
       goalTouches(story, goals),
     ),
     goals: goals.map((g) => goalProgress(g, progress.summaries, goalContext, now, goalTargets)),
+    goalReviews: goalReviews({
+      goals,
+      summaries: progress.summaries,
+      ctx: goalContext,
+      targets: goalTargets,
+      checkIns: goalCheckIns,
+      now,
+    }),
   };
 }
