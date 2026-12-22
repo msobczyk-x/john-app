@@ -343,6 +343,7 @@ describe('goal reviews', () => {
       goal: 'sleep-better',
       kept: 7,
       target: 5,
+      short: false,
       answer: null,
       offers: [
         { week: dayOf(0), choice: 'keep' },
@@ -398,7 +399,9 @@ describe('goal reviews', () => {
     const checkIns = { 'sleep-better': swap };
     const swapped = input(['scroll-less', 'be-present'], { checkIns, ctx: { ...ctx, spans } });
     const [other, ...rest] = goalReviews(swapped);
-    expect(rest).toEqual([{ goal: 'sleep-better', kept: 5, target: 4, answer: swap, offers: [] }]);
+    expect(rest).toEqual([
+      { goal: 'sleep-better', kept: 5, target: 4, short: true, answer: swap, offers: [] },
+    ]);
     const offered = other.offers.flatMap((o) => (o.choice === 'swap' ? o.to : []));
     expect(offered).toEqual(['focus-work', 'more-hobby']);
     const next = goalReviews({ ...swapped, summaries: days(0, 14), now: start(14) });

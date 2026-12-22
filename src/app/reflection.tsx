@@ -2,6 +2,7 @@ import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { type ReactNode, useRef, useState } from 'react';
 import {
+  type GestureResponderEvent,
   type NativeScrollEvent,
   type NativeSyntheticEvent,
   Pressable,
@@ -17,6 +18,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { weekRecap, weeklyReflection } from '@/domain/gamification/reflection';
 import { currentWish } from '@/domain/life/story/wishes';
 import { formatCoins, formatMinutes, masteryCopy, promotionCopy } from '@/features/life/copy';
+import { GoalCheckIn } from '@/features/life/GoalCheckIn';
 import { useLife } from '@/features/life/useLife';
 import { useProgress } from '@/features/progress/useProgress';
 import { useRuntimeStore } from '@/stores/runtime-store';
@@ -138,7 +140,17 @@ export default function Reflection() {
         </>
       ),
     });
-  const endIndex = 4 + recapCards.length;
+  const checkInIndex = 4 + recapCards.length;
+  const endIndex = checkInIndex + life.goalReviews.length;
+  const goTo = (i: number) => {
+    const next = Math.max(0, Math.min(endIndex, i));
+    scroller.current?.scrollTo({ x: next * width, animated: true });
+    setIndex(next);
+  };
+  /** Left third of the screen goes back, the rest forward. */
+  const turnFrom = (i: number) => (e: GestureResponderEvent) =>
+    // Not `locationX`, which is relative to the text or bubble under the finger.
+    goTo(e.nativeEvent.pageX < width / 3 ? i - 1 : i + 1);
   const cards: ReactNode[] = [
     <Card key="time" active={index === 0}>
       <AppText variant="label" tone="lightMuted">
@@ -230,6 +242,15 @@ export default function Reflection() {
         {c.body}
       </Card>
     )),
+    ...life.goalReviews.map((review, k) => (
+      <Card key={review.goal} active={index === checkInIndex + k}>
+        <GoalCheckIn
+          review={review}
+          onPress={turnFrom(checkInIndex + k)}
+          onNext={() => goTo(checkInIndex + k + 1)}
+        />
+      </Card>
+    )),
     <Card key="end" active={index === endIndex}>
       <Animated.View entering={appear()} style={styles.companion}>
         <PixelScene
@@ -248,11 +269,6 @@ export default function Reflection() {
 
   const onScrollEnd = (e: NativeSyntheticEvent<NativeScrollEvent>) =>
     setIndex(Math.round(e.nativeEvent.contentOffset.x / width));
-  const goTo = (i: number) => {
-    const next = Math.max(0, Math.min(cards.length - 1, i));
-    scroller.current?.scrollTo({ x: next * width, animated: true });
-    setIndex(next);
-  };
 
   return (
     <View style={styles.root}>
@@ -268,9 +284,13 @@ export default function Reflection() {
         {cards.map((card, i) => (
           <Pressable
             key={i}
+            // An accessible parent would hide the buttons on the later cards from VoiceOver.
+            accessible={i < checkInIndex}
             accessibilityRole="button"
-            accessibilityLabel={i < cards.length - 1 ? 'Next' : undefined}
-            onPress={(e) => goTo(e.nativeEvent.locationX < width / 3 ? i - 1 : i + 1)}
+            accessibilityLabel="Next"
+            // A check-in card scrolls, which it can't inside a pressed parent: it turns the page itself.
+            disabled={i >= checkInIndex && i < endIndex}
+            onPress={turnFrom(i)}
             style={{ width, paddingTop: insets.top + 56, paddingBottom: insets.bottom + space.lg }}
           >
             {card}
