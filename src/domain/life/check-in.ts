@@ -5,6 +5,7 @@ import {
   type GoalId,
   type GoalTargets,
   goalWeeks,
+  hasTimeFor,
   withTarget,
 } from './goals';
 import { weekStart } from './weeks';
@@ -85,10 +86,11 @@ export function goalReviews(input: CheckInInput): GoalReview[] {
     return latest && latest.week >= week ? latest : null;
   };
   const swappedIn = GOAL_IDS.map(answerFor).map((a) => a?.choice === 'swap' && a.to);
-  // A goal swapped away in this check-in can't come straight back.
-  const swaps = GOAL_IDS.filter((g) => !goals.includes(g) && !answerFor(g)).map(
-    (to) => ({ week, choice: 'swap', to, starts: dayKey(now) }) as const,
-  );
+  // A goal swapped away in this check-in can't come straight back, and one
+  // without time in John's day could never be kept, reviewed or swapped out.
+  const swaps = GOAL_IDS.filter(
+    (g) => !goals.includes(g) && !answerFor(g) && hasTimeFor(g, ctx.plan, weekStart(now)),
+  ).map((to) => ({ week, choice: 'swap', to, starts: dayKey(now) }) as const);
   return GOAL_IDS.flatMap((goal) => {
     const answer = answerFor(goal);
     if (goals.includes(goal) ? swappedIn.includes(goal) : answer?.choice !== 'swap') return [];

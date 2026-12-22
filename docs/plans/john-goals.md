@@ -429,3 +429,17 @@ and credit the new goal for weeks before it was picked.
   - review: taps between buttons turned the page; the largest text size could not
     scroll to the choices and clipped a chip. All fixed and checked again
   - unverified: VoiceOver itself; "We start on Monday" on a device (tests only)
+
+- [ ] T7: Offer a swap only to goals John's day has time for — covers R7
+  - kind: behavior
+  - size: ~35 lines · files: src/domain/life/goals.ts, src/domain/life/check-in.ts,
+    src/domain/**tests**/goals.test.ts
+  - review: which goals the swap picker lists
+  - context: found in the T6c review. With the hobby block removed, a swap to "More
+    hobby time" gave a goal that could not be reviewed or swapped out again.
+  - done when:
+    - test: without a hobby block, more hobby time is not a swap offer
+    - `pnpm check` exits 0
+  - branch: plan/john-goals/t7-swap-no-time · base: plan/john-goals/t6c-checkin · PR: —
+  - evidence:
+    - `pnpm check` → pass → exit 0, 304 tests, the new case included
