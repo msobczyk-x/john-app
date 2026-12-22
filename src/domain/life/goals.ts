@@ -157,6 +157,11 @@ function possibleDays(goal: GoalId, plan: LifeBlock[], weekStartTs: number): num
   return days;
 }
 
+/** Whether John's day has any time for the goal, e.g. a hobby block for more hobby time. */
+export function hasTimeFor(goal: GoalId, plan: LifeBlock[], weekStartTs: number): boolean {
+  return possibleDays(goal, plan, weekStartTs).length > 0;
+}
+
 /**
  * The `possible` days from the first one the goal was picked on that week. Days
  * after it was dropped stay in, so dropping a goal never lowers its target.

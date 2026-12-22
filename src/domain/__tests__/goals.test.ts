@@ -371,6 +371,16 @@ describe('goal reviews', () => {
     expect(offer(input([...GOAL_IDS]), 'swap')).toBeUndefined();
   });
 
+  it('do not offer a swap to a goal John’s day has no time for', () => {
+    const plan = DEFAULT_DAY.filter((b) => b.kind !== 'hobby');
+    const swapsWith = (c: GoalContext) =>
+      goalReviews(input(['sleep-better', 'focus-work'], { ctx: c }))[0].offers.flatMap((o) =>
+        o.choice === 'swap' ? [o.to] : [],
+      );
+    expect(swapsWith(ctx)).toEqual(['scroll-less', 'more-hobby', 'be-present']);
+    expect(swapsWith({ ...ctx, plan })).toEqual(['scroll-less', 'be-present']);
+  });
+
   it('start a change next Monday when this week’s 3 days are met under either target', () => {
     const starts = (n: number) =>
       ['easier', 'harder'].map((choice) =>
