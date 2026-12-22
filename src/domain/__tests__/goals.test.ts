@@ -1,9 +1,11 @@
 import type { DaySummary } from '../gamification/summary';
+import { type CheckInInput, goalReviews } from '../life/check-in';
 import {
   fullTarget,
   GOAL_IDS,
   GOALS,
   type GoalContext,
+  type GoalId,
   goalProgress,
   goalWeeks,
   keptOn,
@@ -129,7 +131,7 @@ describe('goal weeks', () => {
   it('caps focus at the workdays in the plan and honours user targets', () => {
     expect(fullTarget('focus-work', {}, DEFAULT_DAY, start(0))).toBe(4);
     const set = (goal: keyof typeof GOALS, target: number) =>
-      withTarget({}, goal, target, start(0));
+      withTarget({}, goal, target, dayOf(0));
     expect(fullTarget('focus-work', set('focus-work', 7), DEFAULT_DAY, start(0))).toBe(5);
     expect(fullTarget('be-present', set('be-present', 0), DEFAULT_DAY, start(0))).toBe(1);
     expect(fullTarget('sleep-better', set('sleep-better', 6), DEFAULT_DAY, start(0))).toBe(6);
@@ -243,7 +245,7 @@ describe('target changes', () => {
     const days = [...week(0), ...week(7, (i) => ({ success: i !== 9 && i !== 10 }))];
     const before = goalWeeks('be-present', days, ctx);
     // Raised to 5 from the second week: the first week stays kept at 3.
-    const harder = withTarget({}, 'be-present', 5, start(7));
+    const harder = withTarget({}, 'be-present', 5, dayOf(7));
     const after = goalWeeks('be-present', days, ctx, harder);
     expect(after[0]).toEqual(before[0]);
     expect(after[1]).toEqual(expect.objectContaining({ kept: 5, target: 5 }));
@@ -254,14 +256,14 @@ describe('target changes', () => {
   });
 
   it('replaces a change for the same or a later week', () => {
-    const once = withTarget({}, 'focus-work', 3, start(7));
+    const once = withTarget({}, 'focus-work', 3, dayOf(7));
     const twice = withTarget(
-      withTarget(once, 'focus-work', 5, start(14)),
+      withTarget(once, 'focus-work', 5, dayOf(14)),
       'focus-work',
       2,
-      start(7),
+      dayOf(7),
     );
-    expect(twice['focus-work']).toEqual([{ target: 2, from: start(7) }]);
+    expect(twice['focus-work']).toEqual([{ target: 2, from: dayOf(7) }]);
     expect(fullTarget('focus-work', twice, DEFAULT_DAY, start(0))).toBe(4);
     expect(fullTarget('focus-work', twice, DEFAULT_DAY, start(14))).toBe(2);
   });
@@ -316,5 +318,98 @@ describe('swapped goals', () => {
       goalProgress('focus-work', twoWeeks.slice(0, n), { ...ctx, spans }, start(now));
     expect(at(6, 5)).toEqual(expect.objectContaining({ week: null, paused: 'picked-late' }));
     expect(at(8, 7).week).toEqual(expect.objectContaining({ kept: 1, target: 4 }));
+  });
+});
+
+const days = (from: number, to: number, over: Partial<DaySummary> = {}) =>
+  Array.from({ length: to - from }, (_, k) => good(from + k, over));
+
+/** Monday morning after one finished week with nothing answered. */
+const input = (goals: GoalId[], over: Partial<CheckInInput> = {}): CheckInInput => ({
+  goals,
+  summaries: [...days(0, 7), ...days(7, 8, { final: false })],
+  ctx,
+  targets: {},
+  checkIns: {},
+  now: start(7) + 9 * 3600_000,
+  ...over,
+});
+const offer = (i: CheckInInput, choice: string) =>
+  goalReviews(i)[0].offers.find((o) => o.choice === choice);
+
+describe('goal reviews', () => {
+  it('show last week’s kept days and move the target by one day from this week', () => {
+    expect(goalReviews(input(['sleep-better', 'scroll-less', 'focus-work']))[1]).toEqual({
+      goal: 'sleep-better',
+      kept: 7,
+      target: 5,
+      answer: null,
+      offers: [
+        { week: dayOf(0), choice: 'keep' },
+        { week: dayOf(0), choice: 'harder', target: 6, starts: dayOf(7) },
+        { week: dayOf(0), choice: 'easier', target: 4, starts: dayOf(7) },
+        { week: dayOf(0), choice: 'swap', to: 'more-hobby', starts: dayOf(7) },
+        { week: dayOf(0), choice: 'swap', to: 'be-present', starts: dayOf(7) },
+      ],
+    });
+  });
+
+  it('move the full target when days off had shrunk the reviewed week’s', () => {
+    const summaries = [...days(0, 3), ...days(3, 7, { vacation: true })];
+    const [r] = goalReviews(input(['sleep-better'], { summaries }));
+    expect([r.target, r.offers[2]]).toEqual([2, expect.objectContaining({ target: 4 })]);
+  });
+
+  it('do not offer a target out of bounds, or a swap with every goal picked', () => {
+    const at = (goal: GoalId, target: number) =>
+      input([goal], { targets: withTarget({}, goal, target, dayOf(0)) });
+    expect(offer(at('sleep-better', 7), 'harder')).toBeUndefined();
+    expect(offer(at('focus-work', 4), 'harder')).toEqual(expect.objectContaining({ target: 5 }));
+    expect(offer(at('focus-work', 5), 'harder')).toBeUndefined();
+    expect(offer(at('focus-work', 1), 'easier')).toBeUndefined();
+    expect(offer(input([...GOAL_IDS]), 'swap')).toBeUndefined();
+  });
+
+  it('start a change next Monday when this week’s 3 days are met under either target', () => {
+    const starts = (n: number) =>
+      ['easier', 'harder'].map((choice) =>
+        offer(input(['be-present'], { summaries: days(0, 7 + n), now: start(7 + n) }), choice),
+      );
+    const from = (i: number) => expect.objectContaining({ starts: dayOf(i) });
+    expect(starts(1)).toEqual([from(7), from(7)]);
+    expect(starts(2)).toEqual([from(14), from(7)]);
+    expect(starts(3)).toEqual([from(14), from(14)]);
+  });
+
+  it('ask once per week, and again the next week', () => {
+    const checkIns = { 'be-present': { week: dayOf(0), choice: 'keep' } } as const;
+    expect(goalReviews(input(['be-present'], { checkIns }))).toEqual([
+      expect.objectContaining({ kept: 7, answer: checkIns['be-present'], offers: [] }),
+    ]);
+    const next = input(['be-present'], { checkIns, summaries: days(0, 14), now: start(14) });
+    expect(goalReviews(next)[0].answer).toBeNull();
+    expect(offer(next, 'keep')).toEqual({ week: dayOf(7), choice: 'keep' });
+  });
+
+  it('keep a goal swapped away in this check-in, and leave out the one back in its place', () => {
+    const swap = { week: dayOf(0), choice: 'swap', to: 'be-present', starts: dayOf(7) } as const;
+    const earlier = swapSpans({}, 'be-present', 'sleep-better', dayOf(2));
+    const spans = swapSpans(earlier, 'sleep-better', 'be-present', dayOf(7));
+    const checkIns = { 'sleep-better': swap };
+    const swapped = input(['scroll-less', 'be-present'], { checkIns, ctx: { ...ctx, spans } });
+    const [other, ...rest] = goalReviews(swapped);
+    expect(rest).toEqual([{ goal: 'sleep-better', kept: 5, target: 4, answer: swap, offers: [] }]);
+    const offered = other.offers.flatMap((o) => (o.choice === 'swap' ? o.to : []));
+    expect(offered).toEqual(['focus-work', 'more-hobby']);
+    const next = goalReviews({ ...swapped, summaries: days(0, 14), now: start(14) });
+    expect(next.map((r) => r.goal)).toEqual(['scroll-less', 'be-present']);
+  });
+
+  it('are empty for a partial, settling-in or fully away week', () => {
+    const none = (summaries: DaySummary[]) => goalReviews(input(['be-present'], { summaries }));
+    expect(none([])).toEqual([]);
+    expect(none(days(7, 8, { final: false }))).toEqual([]);
+    expect(none(days(0, 7, { baseline: true }))).toEqual([]);
+    expect(none(days(0, 7, { vacation: true }))).toEqual([]);
   });
 });

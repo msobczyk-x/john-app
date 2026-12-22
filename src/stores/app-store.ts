@@ -3,6 +3,7 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
 import type { AppGroup } from '@/domain/groups/types';
+import type { CheckInAnswer, GoalCheckIns } from '@/domain/life/check-in';
 import {
   type GoalId,
   type GoalSpans,
@@ -24,6 +25,8 @@ type AppState = {
   goalTargets: GoalTargets;
   /** The days each goal was picked, once a swap changed the picks. */
   goalSpans: GoalSpans;
+  /** Each goal's latest answer in the weekly check-in. */
+  goalCheckIns: GoalCheckIns;
   baselineStartedAt: number | null;
   /** The first group is the distraction list; John's day decides when it is shielded. */
   groups: AppGroup[];
@@ -41,8 +44,10 @@ type AppState = {
   setGoals: (goals: GoalId[]) => void;
   /** Replace a picked goal with one not picked, from `day` (YYYY-MM-DD) onward. */
   swapGoal: (from: GoalId, to: GoalId, day: string) => void;
-  /** Set a goal's weekly target for the weeks starting at `from` onward. */
-  setGoalTarget: (goal: GoalId, target: number, from: number) => void;
+  /** Set a goal's weekly target from the week whose Monday is `from` (YYYY-MM-DD) onward. */
+  setGoalTarget: (goal: GoalId, target: number, from: string) => void;
+  /** Apply and store one of a goal review's offers. Only the first answer for a week counts. */
+  answerCheckIn: (goal: GoalId, answer: CheckInAnswer) => void;
   /** Ends onboarding and starts the settling-in (baseline) week now. */
   completeOnboarding: () => void;
   upsertGroup: (group: AppGroup) => void;
@@ -59,6 +64,7 @@ const initial = {
   goals: [] as GoalId[],
   goalTargets: {} as GoalTargets,
   goalSpans: {} as GoalSpans,
+  goalCheckIns: {} as GoalCheckIns,
   baselineStartedAt: null,
   groups: [],
   day: DEFAULT_DAY,
@@ -70,9 +76,10 @@ const initial = {
 
 export const useAppStore = create<AppState>()(
   persist(
-    (set) => ({
+    (set, get) => ({
       ...initial,
-      setGoals: (goals) => set({ goals: goals.slice(0, MAX_GOALS), goalSpans: {} }),
+      setGoals: (goals) =>
+        set({ goals: goals.slice(0, MAX_GOALS), goalSpans: {}, goalTargets: {}, goalCheckIns: {} }),
       swapGoal: (from, to, day) =>
         set((s) =>
           s.goals.includes(from) && !s.goals.includes(to)
@@ -84,6 +91,17 @@ export const useAppStore = create<AppState>()(
         ),
       setGoalTarget: (goal, target, from) =>
         set((s) => ({ goalTargets: withTarget(s.goalTargets, goal, target, from) })),
+      answerCheckIn: (goal, answer) => {
+        const { goals, goalCheckIns, setGoalTarget, swapGoal } = get();
+        if (!goals.includes(goal) || goalCheckIns[goal]?.week === answer.week) return;
+        if (answer.choice === 'swap') {
+          if (goals.includes(answer.to)) return;
+          swapGoal(goal, answer.to, answer.starts);
+        } else if (answer.choice !== 'keep') {
+          setGoalTarget(goal, answer.target, answer.starts);
+        }
+        set({ goalCheckIns: { ...goalCheckIns, [goal]: answer } });
+      },
       markStorySeen: (day) =>
         set((s) => ({
           seenStoryDay: s.seenStoryDay && s.seenStoryDay > day ? s.seenStoryDay : day,

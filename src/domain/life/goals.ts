@@ -19,8 +19,8 @@ export const MILESTONES: readonly number[] = [1, 2, 4];
 /** The last milestone: the end of the journey. */
 export const FINAL_MILESTONE = MILESTONES[MILESTONES.length - 1];
 
-/** A weekly target the user set, for the weeks starting at `from` onward. */
-export type TargetChange = { target: number; from: number };
+/** A weekly target the user set, from the week whose Monday is `from` (local YYYY-MM-DD) onward. */
+export type TargetChange = { target: number; from: string };
 
 /**
  * User-tuned weekly targets, oldest change first. A change only reaches
@@ -34,7 +34,7 @@ export function withTarget(
   targets: GoalTargets,
   goal: GoalId,
   target: number,
-  from: number,
+  from: string,
 ): GoalTargets {
   const kept = (targets[goal] ?? []).filter((c) => c.from < from);
   return { ...targets, [goal]: [...kept, { target, from }] };
@@ -170,7 +170,8 @@ function daysSincePick(goal: GoalId, possible: number[], week: number, ctx: Goal
  * else the default, within 1…the days the goal can be kept.
  */
 function clampTarget(goal: GoalId, targets: GoalTargets, week: number, possible: number): number {
-  const set = targets[goal]?.findLast((c) => c.from <= week)?.target;
+  const monday = dayKey(week);
+  const set = targets[goal]?.findLast((c) => c.from <= monday)?.target;
   return Math.min(Math.max(1, possible), Math.max(1, set ?? GOALS[goal].target));
 }
 

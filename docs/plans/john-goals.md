@@ -293,7 +293,7 @@ and credit the new goal for weeks before it was picked.
   - review: 1 finding fixed (a test name did not say what it proved)
   - simplify: `album()` lists picked goals, earlier earned pages, then fixed pages
 
-- [ ] T6a: Count a goal only while it is picked — covers R7 (swap), R9
+- [x] T6a: Count a goal only while it is picked — covers R7 (swap), R9
   - kind: behavior
   - size: ~250 lines · files: src/domain/life/goals.ts, src/domain/life/story/goals.ts,
     src/domain/life/story/types.ts, src/stores/app-store.ts, src/features/life/useLife.ts,
@@ -332,7 +332,7 @@ and credit the new goal for weeks before it was picked.
       duplicate span
     - ADR 0010 records dated picks and why
     - `pnpm check` exits 0
-  - branch: plan/john-goals/t6a-spans · base: plan/john-goals/t5b-album · PR: —
+  - branch: plan/john-goals/t6a-spans · base: plan/john-goals/t5b-album · PR: https://github.com/msobczyk-x/john-app/pull/7
   - evidence:
     - swap tests → pass → `pnpm exec jest goals goal-story app-store album room` → 121
       passed; also pass with TZ set to Tokyo and Los Angeles
@@ -356,7 +356,10 @@ and credit the new goal for weeks before it was picked.
       finished Monday–Sunday week, the one `weeklyReflection` shows when it is not
       `partial`. A picked goal is offered when `goalWeeks` has that week for it and it
       has not been answered for that week. Store answers as `goalCheckIns`,
-      per goal the reviewed week's start. Choices: keep, harder
+      per goal its latest answer: the reviewed week (local date), the choice, the goal
+      swapped to if any, and the day or week it starts. The summary lists the goals to
+      review: picked goals tracked that week, plus a goal swapped away in this week's
+      check-in, each with its kept days, target and answer if given. Choices: keep, harder
       (+1 day), easier (−1 day), swap. The current full target comes from `fullTarget`;
       bounds are 1 and the days the plan allows that week, and a choice out of bounds is
       not offered. A new target starts this week, unless this week already meets the old
@@ -366,7 +369,6 @@ and credit the new goal for weeks before it was picked.
       their targets: `setGoalTarget`, `swapGoal`. First store target changes by local
       week-start date (YYYY-MM-DD) as `goalSpans` does, not by timestamp, which a time
       zone change shifts; nothing in the UI has written a `goalTargets` change yet.
-      Store the answered week as a local date too.
       done when:
   - tests: harder and easier move the target by one day; each is not offered at its
     bound (including focus with its workdays); keep changes nothing but is stored;
@@ -376,6 +378,14 @@ and credit the new goal for weeks before it was picked.
   - `pnpm check` exits 0
     branch: plan/john-goals/t6b-choices · base: plan/john-goals/t6a-spans · PR: —
     evidence:
+  - rule and store tests → pass → `pnpm exec jest goals app-store` covers each case
+    above, plus a goal swapped away in a check-in not coming straight back
+  - scratch probe → pass → store and story together: 0 milestones changed by ~2,800
+    random answers, in Warsaw and in Auckland time
+  - `pnpm check` → pass → exit 0, 300 tests
+  - review: 3 findings fixed (a goal swapped back in was reviewed at once; a goal
+    swapped away was offered on the other cards; starting the goals over kept the
+    old targets)
 
 - [ ] T6c: Show the check-in in the weekly summary — covers R7 (UI), R9
       kind: behavior
@@ -390,7 +400,9 @@ and credit the new goal for weeks before it was picked.
       before the end card: kept days against that week's target, then John's question
       with the offered choices, then his short reply once answered, saying when a change
       starts if that is next Monday. Swap opens the onboarding goal chips limited to
-      goals not picked. An answered goal shows its result, not the question. Copy is in
+      the goals in the review's swap offers. The data is `useLife().goalReviews`
+      (`src/domain/life/check-in.ts`); the store action is `answerCheckIn(goal, offer)`
+      with one of the review's offers as is. An answered goal shows its result, not the question. Copy is in
       John's voice and never blames. Reuse `GOAL_DAYS`, `plural`, `Button`. The cards
       have dark backgrounds in both themes.
       done when:
