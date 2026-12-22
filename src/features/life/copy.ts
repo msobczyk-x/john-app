@@ -1,5 +1,5 @@
 import { raiseFor, rankById, type RankId } from '@/domain/life/career';
-import type { GoalId } from '@/domain/life/goals';
+import { FINAL_MILESTONE, GOALS, type GoalId } from '@/domain/life/goals';
 import type { Mood } from '@/domain/life/happiness';
 import { HOBBY_LEVELS } from '@/domain/life/mastery';
 import { type VisitorId, VISITORS } from '@/domain/life/room';
@@ -108,3 +108,17 @@ export const GOAL_DAYS: Record<GoalId, [one: string, many: string]> = {
   'more-hobby': ['evening', 'evenings'],
   'be-present': ['good day', 'good days'],
 };
+
+/** A goal milestone as one line, e.g. "Sleep better: two kept weeks". */
+export function goalMilestoneCopy(goal: GoalId, milestone: number): string {
+  const weeks = milestone === 1 ? 'first kept week' : `${countWord(milestone)} kept weeks`;
+  const done = milestone === FINAL_MILESTONE ? ' · journey complete' : '';
+  return `${GOALS[goal].title}: ${weeks}${done}`;
+}
+
+const COUNT_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven'];
+
+/** Small counts as words ("three"); larger ones stay digits. */
+export function countWord(n: number): string {
+  return COUNT_WORDS[n] ?? String(n);
+}

@@ -6,7 +6,13 @@ import { VISITORS } from '@/domain/life/room';
 import { storyByDay } from '@/domain/life/story/story';
 import type { LifeEvent } from '@/domain/life/story/types';
 import { WISHES } from '@/domain/life/story/wishes';
-import { formatCoins, formatStoryDay, masteryCopy, promotionCopy } from '@/features/life/copy';
+import {
+  formatCoins,
+  formatStoryDay,
+  goalMilestoneCopy,
+  masteryCopy,
+  promotionCopy,
+} from '@/features/life/copy';
 import { useLife } from '@/features/life/useLife';
 import { AppText, Card, Icon } from '@/ui/components';
 import { iconFor, icons } from '@/ui/icons';
@@ -53,6 +59,7 @@ function DayEntry({ day, events }: { day: string; events: LifeEvent[] }) {
   const visitors = events.flatMap((e) =>
     e.kind === 'visitor' ? VISITORS.filter((v) => v.id === e.visitor).map((v) => ({ e, v })) : [],
   );
+  const goals = events.flatMap((e) => (e.kind === 'goal' ? [e] : []));
 
   return (
     <Card style={styles.entry}>
@@ -103,6 +110,17 @@ function DayEntry({ day, events }: { day: string; events: LifeEvent[] }) {
         return (
           <View key={e.id} style={styles.achievement} accessible accessibilityLabel={line}>
             <Icon name={iconFor(e.hobby)} size={18} color={colors.accent} />
+            <AppText variant="caption" tone="secondary" style={styles.wish}>
+              {line}
+            </AppText>
+          </View>
+        );
+      })}
+      {goals.map((e) => {
+        const line = goalMilestoneCopy(e.goal, e.milestone);
+        return (
+          <View key={e.id} style={styles.achievement} accessible accessibilityLabel={line}>
+            <Icon name={iconFor(e.goal)} size={18} color={colors.accent} />
             <AppText variant="caption" tone="secondary" style={styles.wish}>
               {line}
             </AppText>

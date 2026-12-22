@@ -3,7 +3,7 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
 import type { AppGroup } from '@/domain/groups/types';
-import { type GoalId, type GoalTargets, MAX_GOALS } from '@/domain/life/goals';
+import { type GoalId, type GoalTargets, MAX_GOALS, withTarget } from '@/domain/life/goals';
 import { DEFAULT_DAY, type LifeBlock } from '@/domain/life/schedule';
 import type { Placements, Slot } from '@/domain/life/shop';
 
@@ -29,7 +29,8 @@ type AppState = {
   placements: Placements;
   markStorySeen: (day: string) => void;
   setGoals: (goals: GoalId[]) => void;
-  setGoalTarget: (goal: GoalId, target: number) => void;
+  /** Set a goal's weekly target for the weeks starting at `from` onward. */
+  setGoalTarget: (goal: GoalId, target: number, from: number) => void;
   /** Ends onboarding and starts the settling-in (baseline) week now. */
   completeOnboarding: () => void;
   upsertGroup: (group: AppGroup) => void;
@@ -59,8 +60,8 @@ export const useAppStore = create<AppState>()(
     (set) => ({
       ...initial,
       setGoals: (goals) => set({ goals: goals.slice(0, MAX_GOALS) }),
-      setGoalTarget: (goal, target) =>
-        set((s) => ({ goalTargets: { ...s.goalTargets, [goal]: target } })),
+      setGoalTarget: (goal, target, from) =>
+        set((s) => ({ goalTargets: withTarget(s.goalTargets, goal, target, from) })),
       markStorySeen: (day) =>
         set((s) => ({
           seenStoryDay: s.seenStoryDay && s.seenStoryDay > day ? s.seenStoryDay : day,

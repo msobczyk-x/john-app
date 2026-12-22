@@ -84,6 +84,7 @@ export function useLife(): Life {
     baseline: progress.baseline,
     day,
     startedAt,
+    goals: { ids: goals, minutes: goal, targets: goalTargets },
   });
   const hobbies = ownedHobbies(purchases);
   const block = away ? null : blockAt(day, new Date(now));

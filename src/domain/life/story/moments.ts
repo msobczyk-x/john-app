@@ -10,6 +10,7 @@ import {
   seasonOf,
 } from '../calendar';
 import type { Hobby, JohnActivity, LifeBlock } from '../schedule';
+import { GOAL_MOMENTS, type GoalLine, goalLines } from './goals';
 import { hash } from './hash';
 import type { LifeContext, LifeEvent, LifeRule } from './types';
 
@@ -38,6 +39,8 @@ export type DayFact = {
   holiday: Holiday | null;
   /** Which day with John this was; day 1 is the day he moved in. */
   dayWithJohn: number;
+  /** The goal line the day earned, if any. */
+  goal: GoalLine | null;
 };
 
 export type MomentKind = {
@@ -117,6 +120,7 @@ export const MOMENTS: readonly MomentKind[] = [
       'His mum says he sounds lighter on the phone lately.',
     ],
   },
+  ...GOAL_MOMENTS,
   seasonMoment('winter', [
     'First snow of the winter. He pressed his nose to the window.',
     'Got the warm blanket out of the cupboard. Winter is here.',
@@ -263,6 +267,7 @@ function factFor(
   previousDay: string | null,
   workHours: number,
   movedIn: string,
+  goal: GoalLine | null,
   ctx: LifeContext,
 ): DayFact {
   const streak = ctx.streakAfterDay[s.day] ?? 0;
@@ -285,6 +290,7 @@ function factFor(
       previousDay !== null && seasonOf(previousDay) !== seasonOf(s.day) ? seasonOf(s.day) : null,
     holiday: holidayOn(s.day),
     dayWithJohn: dayWithJohn(s.day, movedIn),
+    goal,
   };
 }
 
@@ -317,12 +323,21 @@ function momentsFor(fact: DayFact, told: Map<string, number>): LifeEvent[] {
 export const momentsRule: LifeRule = (ctx) => {
   const hours = new Map(ctx.pay.map((p) => [p.day, p.workHours]));
   const told = new Map<string, number>();
+  const goals = goalLines(ctx);
   const movedIn = ctx.startedAt !== undefined ? dayKey(ctx.startedAt) : ctx.summaries[0]?.day;
   let previousStreak = 0;
   let previousDay: string | null = null;
   return ctx.summaries.flatMap((s) => {
     if (!s.final) return [];
-    const fact = factFor(s, previousStreak, previousDay, hours.get(s.day) ?? 0, movedIn, ctx);
+    const fact = factFor(
+      s,
+      previousStreak,
+      previousDay,
+      hours.get(s.day) ?? 0,
+      movedIn,
+      goals.get(s.day) ?? null,
+      ctx,
+    );
     previousStreak = ctx.streakAfterDay[s.day] ?? 0;
     previousDay = s.day;
     return momentsFor(fact, told);
