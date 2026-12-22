@@ -55,6 +55,7 @@ export function photoScene(photo: AlbumPhoto & { day: StoryDay }): {
     props: [],
     season: seasonOf(photo.day),
     tree: treeUp(photo.day),
+    touches: [],
   };
   switch (photo.kind) {
     case 'visitor':

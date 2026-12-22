@@ -83,6 +83,7 @@ export default function Home() {
               life.activity,
               visitors.map((v) => v.id),
               life.room.tree,
+              life.room.touches,
             )}
           />
         </View>

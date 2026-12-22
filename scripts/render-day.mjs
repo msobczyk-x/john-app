@@ -40,7 +40,14 @@ const FURNITURE = {
   ceiling: 'string-lights',
   shelf: 'radio',
 };
-const life = (visitors) => ({ visitors, desk: 1, props: [], season: 'winter', tree: true });
+const life = (visitors) => ({
+  visitors,
+  desk: 1,
+  props: [],
+  season: 'winter',
+  tree: true,
+  touches: [],
+});
 
 /** John's day, morning to night: [activity, sky, visitors]. */
 const DAY = [

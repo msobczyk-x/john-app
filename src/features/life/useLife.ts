@@ -4,7 +4,7 @@ import { type DayPay, dailyPay, type Wallet, wallet } from '@/domain/life/econom
 import { type GoalProgress, goalProgress } from '@/domain/life/goals';
 import { glowingRunByDay, happiness, type Mood, moodFor } from '@/domain/life/happiness';
 import { type HobbyMastery, masteryNow } from '@/domain/life/mastery';
-import { type RoomLife, roomLife } from '@/domain/life/room';
+import { goalTouches, type RoomLife, roomLife } from '@/domain/life/room';
 import {
   activityFor,
   blockAt,
@@ -121,6 +121,7 @@ export function useLife(): Life {
       careerToday.rank.id,
       mastery,
       dayKey(now),
+      goalTouches(story, goals),
     ),
     goals: goals.map((g) =>
       goalProgress(g, progress.summaries, { plan: day, goalMinutes: goal }, now, goalTargets),
