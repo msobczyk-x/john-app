@@ -347,7 +347,7 @@ and credit the new goal for weeks before it was picked.
     - known: when two goals earned a line on one past day, a swap can change which
       one the diary shows
 
-- [ ] T6b: Decide the weekly check-in's choices — covers R7 (rules), R9
+- [x] T6b: Decide the weekly check-in's choices — covers R7 (rules), R9
       kind: behavior
       size: ~220 lines · files: src/domain/life/check-in.ts (new), its test,
       src/stores/app-store.ts, src/features/life/useLife.ts or a small hook
@@ -376,7 +376,7 @@ and credit the new goal for weeks before it was picked.
     nothing is offered for a partial, settling-in or fully-away week; a change starts
     next week when this week is already met under either target
   - `pnpm check` exits 0
-    branch: plan/john-goals/t6b-choices · base: plan/john-goals/t6a-spans · PR: —
+    branch: plan/john-goals/t6b-choices · base: plan/john-goals/t6a-spans · PR: https://github.com/msobczyk-x/john-app/pull/8
     evidence:
   - rule and store tests → pass → `pnpm exec jest goals app-store` covers each case
     above, plus a goal swapped away in a check-in not coming straight back
@@ -416,3 +416,16 @@ and credit the new goal for weeks before it was picked.
   - `pnpm check` exits 0
     branch: plan/john-goals/t6c-checkin · base: plan/john-goals/t6b-choices · PR: —
     evidence:
+  - check-in → pass → argent on iPhone 17 (iOS 26.5), demo history: kept days per
+    goal; "A bit harder" moved Home from 5 to 6 nights, "Ease off" to 4; a swap put
+    the new goal on Home; all kept after a restart, and no goal is asked twice;
+    `docs/qa/goals-checkin.png`
+  - `describe` → pass → "Sleep better. 4 nights kept. We aimed for 3 in a short
+    week." and each choice as a button
+  - onboarding e2e → pass → twice in a row, 45 of 45 steps (needs argent 0.39.0;
+    0.32.0 rejects the file)
+  - Gate F → pass → every box ticked, cited files exist
+  - `pnpm check` → pass → exit 0, 303 tests
+  - review: taps between buttons turned the page; the largest text size could not
+    scroll to the choices and clipped a chip. All fixed and checked again
+  - unverified: VoiceOver itself; "We start on Monday" on a device (tests only)
