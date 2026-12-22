@@ -387,7 +387,7 @@ and credit the new goal for weeks before it was picked.
     swapped away was offered on the other cards; starting the goals over kept the
     old targets)
 
-- [ ] T6c: Show the check-in in the weekly summary — covers R7 (UI), R9
+- [x] T6c: Show the check-in in the weekly summary — covers R7 (UI), R9
       kind: behavior
       size: ~280 lines · files: src/app/reflection.tsx, a new component under
       src/features/life/, src/features/life/copy.ts, src/features/onboarding/GoalChips.tsx,
@@ -414,7 +414,7 @@ and credit the new goal for weeks before it was picked.
   - `argent e2e run qa-onboarding-first-run --platform ios` passes twice in a row
   - docs/test-gates.md Gate F has every box ticked with evidence
   - `pnpm check` exits 0
-    branch: plan/john-goals/t6c-checkin · base: plan/john-goals/t6b-choices · PR: —
+    branch: plan/john-goals/t6c-checkin · base: plan/john-goals/t6b-choices · PR: https://github.com/msobczyk-x/john-app/pull/9
     evidence:
   - check-in → pass → argent on iPhone 17 (iOS 26.5), demo history: kept days per
     goal; "A bit harder" moved Home from 5 to 6 nights, "Ease off" to 4; a swap put
